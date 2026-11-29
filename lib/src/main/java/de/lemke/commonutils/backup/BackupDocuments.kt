@@ -80,13 +80,13 @@ public class DefaultBackupDocuments @Inject constructor(
             }
         }
 
-    // Providers and system services throw an open-ended exception set; every failure must return a result, not crash.
-    @Suppress("TooGenericExceptionCaught")
     override suspend fun <T : Any> read(
         uri: Uri,
         consume: (InputStream) -> T,
     ): T? =
         withContext(io) {
+            // Providers and system services throw an open-ended exception set; every failure must return a result, not crash.
+            @Suppress("TooGenericExceptionCaught")
             try {
                 context.contentResolver.openInputStream(uri)?.use(consume)
             } catch (e: CancellationException) {
