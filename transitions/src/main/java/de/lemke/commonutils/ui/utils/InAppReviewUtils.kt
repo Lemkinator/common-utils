@@ -38,7 +38,6 @@ public fun AppCompatActivity.showInAppReviewOrFinish(cooldown: InAppReviewCooldo
 /** Requests the in-app review flow if the cooldown period has elapsed; silently skips otherwise. */
 public fun AppCompatActivity.showInAppReviewIfPossible(cooldown: InAppReviewCooldown): Unit = showInAppReview(cooldown)
 
-@Suppress("TooGenericExceptionCaught")
 private fun AppCompatActivity.showInAppReview(
     cooldown: InAppReviewCooldown,
     onNotAllowed: () -> Unit = {},
@@ -53,6 +52,7 @@ private fun AppCompatActivity.showInAppReview(
     // Stamp the cooldown before launching the flow so repeated rapid calls or process restarts
     // during the request do not hammer Play Core. The 14-day window is intentionally pessimistic.
     cooldown.markInAppReviewRequested()
+    @Suppress("TooGenericExceptionCaught")
     try {
         val manager = ReviewManagerFactory.create(this)
         manager.requestReviewFlow().addOnCompleteListener { task ->
