@@ -1134,7 +1134,6 @@ public final class de/lemke/commonutils/ui/utils/LaunchOutcome$Dropped : de/lemk
 	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/LaunchOutcome$Dropped;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
-	public fun isSettled ()Z
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -1143,7 +1142,6 @@ public final class de/lemke/commonutils/ui/utils/LaunchOutcome$Failed : de/lemke
 	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/LaunchOutcome$Failed;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
-	public fun isSettled ()Z
 	public fun toString ()Ljava/lang/String;
 }
 
@@ -1152,7 +1150,6 @@ public final class de/lemke/commonutils/ui/utils/LaunchOutcome$Started : de/lemk
 	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/LaunchOutcome$Started;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
-	public fun isSettled ()Z
 	public fun toString ()Ljava/lang/String;
 }
 

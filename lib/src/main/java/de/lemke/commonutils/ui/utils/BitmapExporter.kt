@@ -33,7 +33,6 @@ import kotlinx.coroutines.withContext
  * [BitmapShareFile.Failed]) and never throws, except [kotlinx.coroutines.CancellationException]. If a call throws anyway,
  * [BitmapExportStateHolder] ends in the failure [BitmapExport.Result] of that export kind.
  */
-@JvmDefaultWithoutCompatibility
 public interface BitmapExporter {
     /**
      * Writes [bitmap] as a PNG named after [fileName] to the public directory of [location].

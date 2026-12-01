@@ -19,11 +19,15 @@ import java.util.Properties
 pluginManagement {
     includeBuild("build-logic")
     repositories {
-        gradlePluginPortal()
-        google()
+        google {
+            content {
+                includeGroupByRegex("""com\.android.*""")
+                includeGroupByRegex("""com\.google.*""")
+                includeGroupByRegex("""androidx.*""")
+            }
+        }
         mavenCentral()
-        maven("https://jitpack.io")
-        maven("https://plugins.gradle.org/m2/")
+        gradlePluginPortal()
     }
 }
 plugins {
@@ -47,13 +51,26 @@ fun githubProperty(key: String): String =
 dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
     repositories {
-        google()
+        google {
+            content {
+                includeGroupByRegex("""com\.android.*""")
+                includeGroupByRegex("""com\.google.*""")
+                includeGroupByRegex("""androidx.*""")
+            }
+        }
         mavenCentral()
-        maven("https://jitpack.io")
-        maven("https://maven.pkg.github.com/tribalfs/oneui-design") {
-            credentials {
-                username = githubProperty("ghUsername")
-                password = githubProperty("ghAccessToken")
+        exclusiveContent {
+            forRepository {
+                maven("https://maven.pkg.github.com/tribalfs/oneui-design") {
+                    credentials {
+                        username = githubProperty("ghUsername")
+                        password = githubProperty("ghAccessToken")
+                    }
+                }
+            }
+            filter {
+                includeGroup("io.github.tribalfs")
+                includeGroupByRegex("""sesl\..*""")
             }
         }
     }

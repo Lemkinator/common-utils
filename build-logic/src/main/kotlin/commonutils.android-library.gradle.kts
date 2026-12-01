@@ -23,6 +23,7 @@ import dev.detekt.gradle.extensions.DetektExtension
 import java.io.File
 import org.gradle.api.file.Directory
 import org.gradle.api.provider.Provider
+import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
@@ -68,6 +69,7 @@ extensions.configure<LibraryExtension> {
 extensions.configure<KotlinAndroidProjectExtension> {
     explicitApi()
     compilerOptions.optIn.add(INTERNAL_API_MARKER)
+    compilerOptions.jvmDefault.set(JvmDefaultMode.NO_COMPATIBILITY)
 }
 
 // oneui-design replaces these AOSP AndroidX modules with Samsung's SESL forks, which
