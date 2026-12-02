@@ -166,7 +166,8 @@ class DrawerUtilsRobolectricTest {
         drawer.setupHeaderAndNavRail("About app")
         drawer.findViewById<View>(designR.id.oui_des_drawer_header_button).performClick()
 
-        shadowOf(activity).nextStartedActivity.component?.className shouldBe CommonUtilsAboutActivity::class.java.name
+        val started = shadowOf(activity).nextStartedActivityForResult
+        started.intent.shouldBePlainStartTo(CommonUtilsAboutActivity::class.java, started.options)
     }
 
     @Test

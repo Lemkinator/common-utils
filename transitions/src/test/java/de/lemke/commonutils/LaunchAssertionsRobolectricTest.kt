@@ -142,6 +142,36 @@ class LaunchAssertionsRobolectricTest {
     }
 
     @Test
+    fun `a launch without flags and options is a plain start`() {
+        launch().shouldBePlainStartTo(TargetActivity::class.java, null)
+    }
+
+    @Test
+    fun `a plain start that carries the single-top flag fails`() {
+        val error =
+            shouldThrow<AssertionError> {
+                launch(Intent.FLAG_ACTIVITY_SINGLE_TOP).shouldBePlainStartTo(TargetActivity::class.java, null)
+            }
+
+        error.message shouldContain "without single-top"
+    }
+
+    @Test
+    fun `a plain start with options fails`() {
+        val error = shouldThrow<AssertionError> { launch().shouldBePlainStartTo(TargetActivity::class.java, plainOptions) }
+
+        error.message shouldContain "without activity options but options were"
+    }
+
+    @Test
+    fun `a plain start of another class fails and names both classes`() {
+        val error = shouldThrow<AssertionError> { launch().shouldBePlainStartTo(Activity::class.java, null) }
+
+        error.message shouldContain "<android.app.Activity>"
+        error.message shouldContain "<$TARGET>"
+    }
+
+    @Test
     fun `a transform launch with the default name passes`() {
         launch().withTransform().shouldBeContainerTransformTo(TargetActivity::class.java, sceneOptions)
     }

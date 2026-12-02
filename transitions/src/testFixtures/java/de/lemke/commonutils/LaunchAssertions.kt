@@ -28,7 +28,7 @@ private const val ANIM_SCENE_TRANSITION = 5
 private val Bundle?.startsSceneTransition: Boolean get() = this?.getInt(ANIM_TYPE_KEY) == ANIM_SCENE_TRANSITION
 
 /**
- * Fails unless this started intent and its [options] match the pop-over launch of `popOverOrTransformToActivity` for [cls]
+ * Fails unless this started intent and its [options] match the pop-over launch of `popOverOrStartActivity` for [cls]
  * from a full-window screen: single-top, no container transform, and non-null options without a scene transition. The
  * pop-over position and size are not checked: One UI stores them through a hidden call that leaves nothing a JVM test can
  * read, so any plain options bundle passes. A Robolectric test passes the `intent` and `options` of the
@@ -45,8 +45,8 @@ public fun Intent.shouldBePopOverTo(
 }
 
 /**
- * Fails unless this started intent and its [options] match the pop-over launch of `transformToActivity` or
- * `popOverOrTransformToActivity` for [cls] from inside a pop-over: not single-top, so the page gets a new instance, no
+ * Fails unless this started intent and its [options] match the pop-over launch of `popOverOrStartActivity` for [cls]
+ * from inside a pop-over: not single-top, so the page gets a new instance, no
  * container transform, and non-null options without a scene transition. See [shouldBePopOverTo] for what is not checked.
  */
 public fun Intent.shouldBePopOverFromPopOverTo(
@@ -56,6 +56,24 @@ public fun Intent.shouldBePopOverFromPopOverTo(
     shouldBePlainPopOverTo(cls, options)
     if (flags and Intent.FLAG_ACTIVITY_SINGLE_TOP != 0) {
         throw AssertionError("Expected a pop-over launch of <${cls.name}> without single-top but the intent flags are $flags")
+    }
+}
+
+/**
+ * Fails unless this started intent and its [options] are the plain start of `popOverOrStartActivity` or
+ * `singleLaunchActivity` for [cls]: the target class, no single-top flag and no activity options. A Robolectric test passes
+ * the `intent` and `options` of the `ShadowActivity.IntentForResult` it reads.
+ */
+public fun Intent.shouldBePlainStartTo(
+    cls: Class<*>,
+    options: Bundle?,
+) {
+    shouldTarget(cls)
+    if (flags and Intent.FLAG_ACTIVITY_SINGLE_TOP != 0) {
+        throw AssertionError("Expected a plain start of <${cls.name}> without single-top but the intent flags are $flags")
+    }
+    if (options != null) {
+        throw AssertionError("Expected a plain start of <${cls.name}> without activity options but options were $options")
     }
 }
 

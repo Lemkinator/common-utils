@@ -24,7 +24,6 @@ import android.view.View
 import androidx.reflect.DeviceInfo
 import androidx.reflect.SeslBaseReflector
 import androidx.test.core.app.ApplicationProvider
-import de.lemke.commonutils.ui.utils.popOverOrTransformToActivity
 import de.lemke.commonutils.ui.utils.transformToActivity
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
@@ -186,25 +185,6 @@ class TransformFromPopOverRobolectricTest : LaunchLatchRobolectricTest() {
     }
 
     @Test
-    fun `a view pop-over-or-transform from a pop-over starts a pop-over page`() {
-        val activity = popOverActivity()
-
-        activity.originView().popOverOrTransformToActivity(Activity::class.java, "shared").shouldBeTrue()
-
-        activity.startedLaunch().shouldBePopOver()
-    }
-
-    @Test
-    fun `an activity pop-over-or-transform from a pop-over starts a pop-over page`() {
-        val activity = popOverActivity()
-        activity.originView()
-
-        activity.popOverOrTransformToActivity<Activity>(ORIGIN_VIEW_ID, "shared").shouldBeTrue()
-
-        activity.startedLaunch().shouldBePopOver()
-    }
-
-    @Test
     fun `a second launch from a pop-over is dropped`() {
         val activity = popOverActivity()
         val view = activity.originView()
@@ -248,26 +228,6 @@ class TransformFromPopOverRobolectricTest : LaunchLatchRobolectricTest() {
     }
 
     @Test
-    fun `a view pop-over-or-transform reads the window kind once`() {
-        val activity = popOverActivity()
-
-        activity.originView().popOverOrTransformToActivity(Activity::class.java).shouldBeTrue()
-
-        verify(exactly = 1) { SeslBaseReflector.invoke(any(), semIsPopOver) }
-    }
-
-    @Test
-    fun `an activity pop-over-or-transform by view id reads the window kind once`() {
-        platform(isPopOver = false)
-        val activity = resumed().get()
-        activity.originView()
-
-        activity.popOverOrTransformToActivity<Activity>(ORIGIN_VIEW_ID).shouldBeTrue()
-
-        verify(exactly = 1) { SeslBaseReflector.invoke(any(), semIsPopOver) }
-    }
-
-    @Test
     fun `a view transform without an activity starts plainly`() {
         platform(isPopOver = true)
         val application = ApplicationProvider.getApplicationContext<Application>()
@@ -275,20 +235,6 @@ class TransformFromPopOverRobolectricTest : LaunchLatchRobolectricTest() {
         View(
             application,
         ).transformToActivity(Intent(application, Activity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)).shouldBeTrue()
-
-        val started = shadowOf(application).nextStartedActivity.shouldNotBeNull()
-        started.component?.className shouldBe Activity::class.java.name
-        started.shouldHaveNoContainerTransform()
-    }
-
-    @Test
-    fun `a view pop-over-or-transform without an activity starts plainly`() {
-        platform(isPopOver = true)
-        val application = ApplicationProvider.getApplicationContext<Application>()
-
-        View(
-            application,
-        ).popOverOrTransformToActivity(Intent(application, Activity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)).shouldBeTrue()
 
         val started = shadowOf(application).nextStartedActivity.shouldNotBeNull()
         started.component?.className shouldBe Activity::class.java.name
