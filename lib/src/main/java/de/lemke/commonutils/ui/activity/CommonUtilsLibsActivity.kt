@@ -34,13 +34,11 @@ import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.platform.UriHandler
 import androidx.compose.ui.res.colorResource
 import androidx.compose.ui.res.stringResource
@@ -51,9 +49,6 @@ import com.mikepenz.aboutlibraries.ui.compose.variant.LibraryBadges
 import com.mikepenz.aboutlibraries.util.withContext
 import de.lemke.commonutils.R
 import de.lemke.commonutils.ui.utils.openURL
-import de.lemke.commonutils.ui.utils.prepareActivityTransformationTo
-import de.lemke.commonutils.ui.utils.setCustomBackAnimation
-import de.lemke.commonutils.ui.utils.setWindowTransparent
 import de.lemke.commonutils.ui.utils.toBrowsableUrl
 import dev.oneuiproject.oneui.R as iconsR
 import dev.oneuiproject.oneui.design.R as designR
@@ -62,11 +57,8 @@ import dev.oneuiproject.oneui.design.R as designR
 public class CommonUtilsLibsActivity : AppCompatActivity() {
     @OptIn(ExperimentalMaterial3Api::class)
     override fun onCreate(savedInstanceState: Bundle?) {
-        prepareActivityTransformationTo()
         super.onCreate(savedInstanceState)
-        setWindowTransparent(true)
         setContent {
-            LocalView.current.apply { LaunchedEffect(this) { setCustomBackAnimation(this@apply) } }
             MaterialTheme(
                 if (isSystemInDarkTheme()) {
                     darkColorScheme(

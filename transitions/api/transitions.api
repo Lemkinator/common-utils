@@ -12,6 +12,10 @@ public abstract interface class de/lemke/commonutils/ui/utils/InAppReview {
 	public abstract fun showOrFinish (Landroidx/appcompat/app/AppCompatActivity;)V
 }
 
+public final class de/lemke/commonutils/ui/utils/InAppReviewOnBackKt {
+	public static final fun showInAppReviewOnBack (Landroidx/appcompat/app/AppCompatActivity;Lde/lemke/commonutils/ui/utils/InAppReview;)V
+}
+
 public final class de/lemke/commonutils/ui/utils/InAppReviewUtilsKt {
 	public static final fun showInAppReviewIfPossible (Landroidx/appcompat/app/AppCompatActivity;Lde/lemke/commonutils/data/InAppReviewCooldown;)V
 	public static final fun showInAppReviewOrFinish (Landroidx/appcompat/app/AppCompatActivity;Lde/lemke/commonutils/data/InAppReviewCooldown;)V
@@ -24,27 +28,20 @@ public final class de/lemke/commonutils/ui/utils/PlayInAppReview : de/lemke/comm
 	public fun showOrFinish (Landroidx/appcompat/app/AppCompatActivity;)V
 }
 
-public final class de/lemke/commonutils/ui/utils/PopOverOrTransformUtilsKt {
-	public static final fun popOverOrTransformToActivity (Landroid/app/Activity;ILandroid/content/Intent;Ljava/lang/String;Ldev/oneuiproject/oneui/popover/PopOverOptions;JI)Z
-	public static final fun popOverOrTransformToActivity (Landroid/app/Activity;ILjava/lang/Class;Ljava/lang/String;Ldev/oneuiproject/oneui/popover/PopOverOptions;JI)Z
-	public static final fun popOverOrTransformToActivity (Landroid/view/View;Landroid/content/Intent;Ljava/lang/String;Ldev/oneuiproject/oneui/popover/PopOverOptions;JI)Z
-	public static final fun popOverOrTransformToActivity (Landroid/view/View;Ljava/lang/Class;Ljava/lang/String;Ldev/oneuiproject/oneui/popover/PopOverOptions;JI)Z
-	public static synthetic fun popOverOrTransformToActivity$default (Landroid/app/Activity;ILandroid/content/Intent;Ljava/lang/String;Ldev/oneuiproject/oneui/popover/PopOverOptions;JIILjava/lang/Object;)Z
-	public static synthetic fun popOverOrTransformToActivity$default (Landroid/app/Activity;ILjava/lang/Class;Ljava/lang/String;Ldev/oneuiproject/oneui/popover/PopOverOptions;JIILjava/lang/Object;)Z
-	public static synthetic fun popOverOrTransformToActivity$default (Landroid/view/View;Landroid/content/Intent;Ljava/lang/String;Ldev/oneuiproject/oneui/popover/PopOverOptions;JIILjava/lang/Object;)Z
-	public static synthetic fun popOverOrTransformToActivity$default (Landroid/view/View;Ljava/lang/Class;Ljava/lang/String;Ldev/oneuiproject/oneui/popover/PopOverOptions;JIILjava/lang/Object;)Z
+public final class de/lemke/commonutils/ui/utils/PopOverOrStartUtilsKt {
+	public static final fun popOverOrStartActivity (Landroid/app/Activity;Landroid/content/Intent;Ldev/oneuiproject/oneui/popover/PopOverOptions;)Z
+	public static final fun popOverOrStartActivity (Landroid/app/Activity;Ljava/lang/Class;Ldev/oneuiproject/oneui/popover/PopOverOptions;)Z
+	public static final fun popOverOrStartActivity (Landroid/view/View;Landroid/content/Intent;Ldev/oneuiproject/oneui/popover/PopOverOptions;)Z
+	public static final fun popOverOrStartActivity (Landroid/view/View;Ljava/lang/Class;Ldev/oneuiproject/oneui/popover/PopOverOptions;)Z
+	public static synthetic fun popOverOrStartActivity$default (Landroid/app/Activity;Landroid/content/Intent;Ldev/oneuiproject/oneui/popover/PopOverOptions;ILjava/lang/Object;)Z
+	public static synthetic fun popOverOrStartActivity$default (Landroid/app/Activity;Ljava/lang/Class;Ldev/oneuiproject/oneui/popover/PopOverOptions;ILjava/lang/Object;)Z
+	public static synthetic fun popOverOrStartActivity$default (Landroid/view/View;Landroid/content/Intent;Ldev/oneuiproject/oneui/popover/PopOverOptions;ILjava/lang/Object;)Z
+	public static synthetic fun popOverOrStartActivity$default (Landroid/view/View;Ljava/lang/Class;Ldev/oneuiproject/oneui/popover/PopOverOptions;ILjava/lang/Object;)Z
 }
 
 public final class de/lemke/commonutils/ui/utils/PredictiveBackGestureUtilsKt {
 	public static final fun addOnBackLogic (Landroidx/fragment/app/Fragment;Lkotlinx/coroutines/flow/StateFlow;Lkotlin/jvm/functions/Function0;)V
 	public static synthetic fun addOnBackLogic$default (Landroidx/fragment/app/Fragment;Lkotlinx/coroutines/flow/StateFlow;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
-	public static final fun getDefaultWindowBackground (Landroidx/appcompat/app/AppCompatActivity;)I
-	public static final fun getGestureInterpolator ()Landroid/view/animation/Interpolator;
-	public static final fun setCustomBackAnimation (Landroidx/appcompat/app/AppCompatActivity;Landroid/view/View;Lkotlinx/coroutines/flow/StateFlow;Lde/lemke/commonutils/data/InAppReviewCooldown;)V
-	public static final fun setCustomBackAnimation (Landroidx/appcompat/app/AppCompatActivity;Landroid/view/View;Lkotlinx/coroutines/flow/StateFlow;Lde/lemke/commonutils/ui/utils/InAppReview;)V
-	public static synthetic fun setCustomBackAnimation$default (Landroidx/appcompat/app/AppCompatActivity;Landroid/view/View;Lkotlinx/coroutines/flow/StateFlow;Lde/lemke/commonutils/data/InAppReviewCooldown;ILjava/lang/Object;)V
-	public static synthetic fun setCustomBackAnimation$default (Landroidx/appcompat/app/AppCompatActivity;Landroid/view/View;Lkotlinx/coroutines/flow/StateFlow;Lde/lemke/commonutils/ui/utils/InAppReview;ILjava/lang/Object;)V
-	public static final fun setWindowTransparent (Landroidx/appcompat/app/AppCompatActivity;Z)V
 }
 
 public abstract class de/lemke/commonutils/ui/utils/SingleLaunchResultLauncher : androidx/activity/result/ActivityResultLauncher {
@@ -68,34 +65,7 @@ public final class de/lemke/commonutils/ui/utils/SingleLaunchUtilsKt {
 	public static final fun singleLaunchSuspending (Landroidx/fragment/app/Fragment;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;)Z
 }
 
-public final class de/lemke/commonutils/ui/utils/SplashUtilsKt {
-	public static final fun configureCommonUtilsSplashScreen (Landroidx/appcompat/app/AppCompatActivity;Landroidx/core/splashscreen/SplashScreen;Landroid/view/View;Landroidx/core/splashscreen/SplashScreen$KeepOnScreenCondition;)V
-	public static synthetic fun configureCommonUtilsSplashScreen$default (Landroidx/appcompat/app/AppCompatActivity;Landroidx/core/splashscreen/SplashScreen;Landroid/view/View;Landroidx/core/splashscreen/SplashScreen$KeepOnScreenCondition;ILjava/lang/Object;)V
-}
-
-public final class de/lemke/commonutils/ui/utils/TransformToActivityUtilsKt {
-	public static final fun transformToActivity (Landroid/app/Activity;ILandroid/content/Intent;Ljava/lang/String;JI)Z
-	public static final fun transformToActivity (Landroid/app/Activity;ILjava/lang/Class;Ljava/lang/String;JI)Z
-	public static final fun transformToActivity (Landroid/app/Activity;Landroid/view/View;Landroid/content/Intent;Ljava/lang/String;JI)Z
-	public static final fun transformToActivity (Landroid/view/View;Landroid/content/Intent;Ljava/lang/String;JI)Z
-	public static final fun transformToActivity (Landroid/view/View;Ljava/lang/Class;Ljava/lang/String;JI)Z
-	public static synthetic fun transformToActivity$default (Landroid/app/Activity;ILandroid/content/Intent;Ljava/lang/String;JIILjava/lang/Object;)Z
-	public static synthetic fun transformToActivity$default (Landroid/app/Activity;ILjava/lang/Class;Ljava/lang/String;JIILjava/lang/Object;)Z
-	public static synthetic fun transformToActivity$default (Landroid/app/Activity;Landroid/view/View;Landroid/content/Intent;Ljava/lang/String;JIILjava/lang/Object;)Z
-	public static synthetic fun transformToActivity$default (Landroid/view/View;Landroid/content/Intent;Ljava/lang/String;JIILjava/lang/Object;)Z
-	public static synthetic fun transformToActivity$default (Landroid/view/View;Ljava/lang/Class;Ljava/lang/String;JIILjava/lang/Object;)Z
-}
-
 public final class de/lemke/commonutils/ui/utils/TransformationUtilsKt {
-	public static final field DEFAULT_DURATION J
-	public static final field DEFAULT_FADE_MODE I
-	public static final field DEFAULT_TRANSITION_NAME Ljava/lang/String;
-	public static final fun finishWithFade (Landroid/app/Activity;)V
-	public static final fun getTransitionContainerTransform (Landroid/app/Activity;)Lcom/google/android/material/transition/platform/MaterialContainerTransform;
-	public static final fun overrideFadeOpenTransition (Landroid/app/Activity;)V
-	public static final fun prepareActivityTransformationBetween (Landroid/app/Activity;)V
-	public static final fun prepareActivityTransformationFrom (Landroid/app/Activity;)V
-	public static final fun prepareActivityTransformationTo (Landroid/app/Activity;)V
 	public static final fun transformTo (Landroid/view/View;Landroid/view/View;JI)V
 	public static synthetic fun transformTo$default (Landroid/view/View;Landroid/view/View;JIILjava/lang/Object;)V
 }

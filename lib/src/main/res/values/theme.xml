@@ -29,7 +29,6 @@
         <item name="postSplashScreenTheme">@style/CommonUtils.AppTheme</item>
         <item name="windowSplashScreenBackground">@color/oui_des_round_and_bgcolor</item>
         <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash</item>
-        <item name="windowSplashScreenAnimationDuration">700</item>
     </style>
 
 </resources>

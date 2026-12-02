@@ -98,6 +98,7 @@ dependencies {
     implementation(libs.aboutlibraries.compose.m3)
     implementation(libs.androidx.activity.compose)
     implementation(libs.androidx.material3)
+    implementation(libs.core.splashscreen)
     api(libs.kotlinx.serialization.json)
     api(libs.lottie)
     implementation(libs.hilt.android)

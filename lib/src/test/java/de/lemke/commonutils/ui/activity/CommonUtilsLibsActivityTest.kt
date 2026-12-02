@@ -18,6 +18,7 @@ package de.lemke.commonutils.ui.activity
 import android.os.Looper
 import de.lemke.commonutils.DestroyActivitiesRule
 import de.lemke.commonutils.track
+import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import org.junit.Rule
 import org.junit.Test
@@ -38,5 +39,12 @@ class CommonUtilsLibsActivityTest {
         val controller = Robolectric.buildActivity(CommonUtilsLibsActivity::class.java).setup().track(destroyActivities)
         shadowOf(Looper.getMainLooper()).idle()
         controller.get() shouldNotBe null
+    }
+
+    @Test
+    fun `resting screen has no enabled back callback`() {
+        val controller = Robolectric.buildActivity(CommonUtilsLibsActivity::class.java).setup().track(destroyActivities)
+        shadowOf(Looper.getMainLooper()).idle()
+        controller.get().onBackPressedDispatcher.hasEnabledCallbacks() shouldBe false
     }
 }

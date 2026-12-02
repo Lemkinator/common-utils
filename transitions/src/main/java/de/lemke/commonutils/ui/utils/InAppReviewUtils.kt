@@ -31,8 +31,8 @@ private const val TAG = "InAppReviewUtils"
 public fun AppCompatActivity.showInAppReviewOrFinish(cooldown: InAppReviewCooldown): Unit =
     showInAppReview(
         cooldown,
-        onNotAllowed = { finishAfterTransition() },
-        onCompleted = { finishAfterTransition() },
+        onNotAllowed = { finish() },
+        onCompleted = { finish() },
     )
 
 /** Requests the in-app review flow if the cooldown period has elapsed; silently skips otherwise. */

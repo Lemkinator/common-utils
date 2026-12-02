@@ -132,6 +132,20 @@ class CommonUtilsAboutMeActivityTest {
         get() = findViewById<View>(R.id.aboutBottomContent).isEnabled
 
     @Test
+    fun `expanded app bar has no enabled back callback`() {
+        val activity = launchActivity()
+        shadowOf(Looper.getMainLooper()).idle()
+        activity.onBackPressedDispatcher.hasEnabledCallbacks() shouldBe false
+    }
+
+    @Test
+    fun `collapsed portrait app bar has an enabled back callback`() {
+        val activity = launchActivity()
+        activity.collapseAppBar()
+        activity.onBackPressedDispatcher.hasEnabledCallbacks() shouldBe true
+    }
+
+    @Test
     fun `activity launches without crashing`() {
         launchActivity() shouldNotBe null
     }

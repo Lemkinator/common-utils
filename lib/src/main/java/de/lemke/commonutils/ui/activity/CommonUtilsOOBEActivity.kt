@@ -32,7 +32,6 @@ import de.lemke.commonutils.databinding.ActivityOobeBinding
 import de.lemke.commonutils.ui.utils.LaunchOutcome
 import de.lemke.commonutils.ui.utils.advanceOnboarding
 import de.lemke.commonutils.ui.utils.onboardingContext
-import de.lemke.commonutils.ui.utils.overrideFadeOpenTransition
 import de.lemke.commonutils.ui.utils.showTosDialogOnce
 import de.lemke.commonutils.ui.utils.singleLaunchSuspending
 import dev.oneuiproject.oneui.widget.OnboardingTipsItemView
@@ -45,7 +44,6 @@ public class CommonUtilsOOBEActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        overrideFadeOpenTransition()
         binding = ActivityOobeBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.root.setTitle(applicationInfo.loadLabel(packageManager).toString())

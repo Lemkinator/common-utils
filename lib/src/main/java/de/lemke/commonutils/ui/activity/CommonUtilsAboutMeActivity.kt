@@ -41,10 +41,8 @@ import de.lemke.commonutils.databinding.ActivityAboutMeBinding
 import de.lemke.commonutils.ui.utils.onSingleLaunchClick
 import de.lemke.commonutils.ui.utils.openApp
 import de.lemke.commonutils.ui.utils.openURL
-import de.lemke.commonutils.ui.utils.prepareActivityTransformationTo
 import de.lemke.commonutils.ui.utils.requireSupportActionBar
 import de.lemke.commonutils.ui.utils.sendEmailAboutMe
-import de.lemke.commonutils.ui.utils.setCustomBackAnimation
 import de.lemke.commonutils.ui.utils.shareApp
 import de.lemke.commonutils.ui.utils.showOnce
 import dev.oneuiproject.oneui.ktx.isInMultiWindowModeCompat
@@ -63,17 +61,14 @@ public class CommonUtilsAboutMeActivity : AppCompatActivity() {
     private lateinit var binding: ActivityAboutMeBinding
     private val appBarListener: AboutAppBarListener = AboutAppBarListener()
     private val callbackIsActive = MutableStateFlow(false)
-    private val crossActivityCallbackIsActive = MutableStateFlow(true)
 
     private val backGesture = PredictiveBackGestureController()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        prepareActivityTransformationTo()
         super.onCreate(savedInstanceState)
         binding = ActivityAboutMeBinding.inflate(layoutInflater)
         binding.root.configureAdaptiveMargin(MARGIN_PROVIDER_ADP_DEFAULT, binding.aboutBottomContainer)
         setContentView(binding.root)
-        setCustomBackAnimation(binding.root, crossActivityCallbackIsActive)
         applyInsetIfNeeded()
         setupToolbar()
 
@@ -222,7 +217,6 @@ public class CommonUtilsAboutMeActivity : AppCompatActivity() {
         if (backGesture.isBackProgressing) return
         callbackIsActive.value =
             enable ?: (binding.aboutAppBar.seslIsCollapsed() && isPortrait(resources.configuration) && !isInMultiWindowModeCompat)
-        crossActivityCallbackIsActive.value = !callbackIsActive.value
     }
 
     public companion object {

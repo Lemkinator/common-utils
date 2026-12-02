@@ -153,13 +153,12 @@ public fun AppCompatActivity.onboardIfNeeded(
                             ),
                         ),
                     )
-                if (launched) finishWithFade()
+                if (launched) finish()
                 return null
             }
             freshAppStart
         }
     commitAppStart(versionCode, versionName, settings)
-    overrideFadeOpenTransition()
     return appStart
 }
 
@@ -190,7 +189,7 @@ internal fun nextInChain(
 public fun Activity.advanceOnboarding(): LaunchOutcome {
     val ctx = intent.onboardingContext
     val outcome = if (ctx == null) LaunchOutcome.Started else startNextOnboardingStep(ctx)
-    if (outcome == LaunchOutcome.Started) finishWithFade()
+    if (outcome == LaunchOutcome.Started) finish()
     return outcome
 }
 

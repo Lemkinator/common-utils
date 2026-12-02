@@ -21,7 +21,7 @@ import android.content.res.Configuration
 import androidx.reflect.DeviceInfo
 import androidx.reflect.SeslBaseReflector
 
-/** The kind of window a screen runs in. It decides how the screen draws its back preview and how it starts the next page. */
+/** The kind of window a screen runs in. It decides how the screen starts the next page. */
 internal enum class WindowKind {
     /** A window that fills the screen. */
     FullScreen,

@@ -72,7 +72,7 @@ public inline fun Bundle?.restoreSearchAndActionMode(
 }
 
 /**
- * Sets up the drawer header button with an info icon that opens [CommonUtilsAboutActivity] through [popOverOrTransformToActivity]
+ * Sets up the drawer header button with an info icon that opens [CommonUtilsAboutActivity] through [popOverOrStartActivity]
  * and configures the nav rail.
  */
 public fun NavDrawerLayout.setupHeaderAndNavRail(aboutApp: String) {
@@ -85,7 +85,7 @@ public fun NavDrawerLayout.setupHeaderAndNavRail(aboutApp: String) {
 }
 
 private fun View.openAboutActivity() {
-    popOverOrTransformToActivity<CommonUtilsAboutActivity>(transitionName = "CommonUtilsAboutAppTransition")
+    popOverOrStartActivity<CommonUtilsAboutActivity>()
 }
 
 /**
