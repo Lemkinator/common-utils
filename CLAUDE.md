@@ -12,13 +12,12 @@ See `gradle/libs.versions.toml` for SDK and language versions.
 ## Modules
 
 - `:transitions` (`io.github.lemkinator:common-utils-transitions`, same version): the Android-only helpers for
-  screen changes. It holds `SplashUtils.kt`, `TransformationUtils.kt`, `TransformToActivityUtils.kt`,
-  `PredictiveBackGestureUtils.kt`, `SingleLaunchUtils.kt` (the launch latch), `PopOverOrTransformUtils.kt`, the in-app review (`InAppReview`,
-  `PlayInAppReview`, `InAppReviewCooldown`, the Play `review` dependency), their resources and tests. It depends on
-  `oneui-design` and `core-splashscreen`, not on `:lib`.
-  `WindowKind` (`WindowKind.kt`) is the one source for "this window is a One UI pop-over" (a device other than One UI is always `FullScreen`): the predictive back reads it, and every
-  `transformToActivity` and `popOverOrTransformToActivity` overload starts a pop-over page instead of a container transform when the
-  launching activity is itself a pop-over.
+  screen changes. It holds `TransformationUtils.kt` (`View.transformTo` only), `PredictiveBackGestureUtils.kt`
+  (`addOnBackLogic` only), `SingleLaunchUtils.kt` (the launch latch), `PopOverOrStartUtils.kt`, `InAppReviewOnBack.kt`, the
+  in-app review (`InAppReview`, `PlayInAppReview`, `InAppReviewCooldown`, the Play `review` dependency) and their tests. It depends on
+  `oneui-design`, not on `:lib`.
+  `WindowKind` (`WindowKind.kt`) is the one source for "this window is a One UI pop-over" (a device other than One UI is always `FullScreen`): every
+  `popOverOrStartActivity` overload starts a pop-over page when the launching activity is itself a pop-over.
 - `:lib`: everything else. It re-exports `:transitions` with `api(project(":transitions"))`, so an app that depends on
   `common-utils` also gets the transitions classes.
 - `:test-support`: an Android library that no publication includes. It holds the Robolectric helpers that the tests of
@@ -121,19 +120,13 @@ boundaries. The KDoc lists the forms it detects and the inferred-type cases it m
   `File.hasPngSignature`, `RecordingIntentLauncher` — export and launcher fakes. The provider and the shadow need Robolectric.
 - `Context.cacheWriteUriPattern(pathName, directoryName, fileName)` and `Context.cacheFileOf` — the content URI layout of a
   cache write; `directoryName` is `share` or `clipboard`.
-- `FakeInAppReview(available)` (`canShow()` returns `available`; records `showIfPossible`/`showOrFinish` calls; `showOrFinish` finishes the activity) — the fake of the `InAppReview` interface that `PlayInAppReview(cooldown)` implements.
-- `Intent.shouldBeContainerTransformTo(transitionName, duration, fadeMode)` and `Intent.shouldHaveNoContainerTransform()` — assert
-  the container transform that `View.transformToActivity` puts on a launch intent. They live in the transitions testFixtures;
-  the `:lib` testFixtures re-export them.
+- `FakeInAppReview(available)` (`canShow()` returns `available`; records `showIfPossible`/`showOrFinish` calls; `showOrFinish` finishes the activity) — the fake of the `InAppReview` interface that `PlayInAppReview(cooldown)` implements; it also drives `showInAppReviewOnBack`.
 - `Intent.shouldBePopOverTo(cls, options)`, `Intent.shouldBePopOverFromPopOverTo(cls, options)` and
-  `Intent.shouldBeContainerTransformTo(cls, options, transitionName, duration, fadeMode)`
-  — assert the started intent and its options bundle (the `intent` and `options` of Robolectric's `IntentForResult`) after
-  `popOverOrTransformToActivity` or `transformToActivity`: the target class, the single-top flag (pop-over from a full-window screen only; a start from inside a pop-over has none), the container
-  transform extras and the scene transition. The transform overload defaults to the library's own transition name, duration and fade
-  mode, so an app test needs no library constant for them. They do not check the transition name of the source view or the
-  pop-over position. They live in the transitions testFixtures too. `transformToActivity` and `popOverOrTransformToActivity` started
-  from an activity that is itself a pop-over (`WindowKind.PopOver`) start a pop-over page, so `shouldBePopOverFromPopOverTo` holds there, not the
-  transform assertion.
+  `Intent.shouldBePlainStartTo(cls, options)` — assert the started intent and its options bundle (the `intent` and `options` of
+  Robolectric's `IntentForResult`) after `popOverOrStartActivity` or `singleLaunchActivity`: the target class, the single-top flag
+  (pop-over from a full-window screen only; a start from inside a pop-over and a plain start have none) and the activity options (a plain start has none). They do not check the
+  pop-over position. They live in the transitions testFixtures. `popOverOrStartActivity` started
+  from an activity that is itself a pop-over (`WindowKind.PopOver`) starts a pop-over page, so `shouldBePopOverFromPopOverTo` holds there.
 - `idleMainLooper`, `awaitMainLooperUntil`, `ActivityScenario.read` and `returnFromLaunchedScreen` (Robolectric);
   `ActivityScenario.waitUntil` and `RecyclerView.isSettled` (instrumented).
 - `ViewModel.clearForTest()` — cancels `viewModelScope` and calls `onCleared`.

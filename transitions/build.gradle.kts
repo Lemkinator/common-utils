@@ -22,7 +22,7 @@ plugins {
     id("commonutils.coverage")
 }
 
-description = "Android-only activity transitions, splash exit and predictive-back helpers for my Android projects."
+description = "Android-only page start, launch latch, in-app review and in-page transform helpers for my Android projects."
 commonUtilsPublishing {
     artifactId = "common-utils-transitions"
 }
