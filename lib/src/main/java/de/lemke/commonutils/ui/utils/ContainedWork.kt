@@ -20,9 +20,15 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
-// A boundary call breaks its contract by throwing; a state holder must not stay busy or crash its scope. A
-// CancellationException that leaves the scope alive (e.g. a withTimeout inside the call) is such a failure;
-// ensureActive rethrows one that cancels the scope.
+/**
+ * Runs [work] in the caller's coroutine context, without switching dispatcher, and returns its result. If [work]
+ * throws an [Exception], it is logged under [tag] as "[what] failed" and [failure] is returned instead, so a state
+ * holder never stays busy and never crashes its scope on a broken boundary call. An [Error] propagates.
+ *
+ * A [CancellationException] that [work] throws while the caller is still active, such as the one from a
+ * `withTimeout` inside the call, counts as a failure too: it is logged as "[what] canceled" and [failure] is
+ * returned. If the caller itself is cancelled, the [CancellationException] is rethrown.
+ */
 @Suppress("TooGenericExceptionCaught")
 internal suspend fun <T> runContained(
     tag: String,
