@@ -57,7 +57,6 @@ android {
 
 dependencies {
     api(libs.oneui.design)
-    api(libs.core.splashscreen)
     implementation(libs.review)
 
     testImplementation(testFixtures(project(":transitions")))

@@ -65,11 +65,6 @@ public final class de/lemke/commonutils/ui/utils/SingleLaunchUtilsKt {
 	public static final fun singleLaunchSuspending (Landroidx/fragment/app/Fragment;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;)Z
 }
 
-public final class de/lemke/commonutils/ui/utils/SplashUtilsKt {
-	public static final fun configureCommonUtilsSplashScreen (Landroidx/appcompat/app/AppCompatActivity;Landroidx/core/splashscreen/SplashScreen;Landroid/view/View;Landroidx/core/splashscreen/SplashScreen$KeepOnScreenCondition;)V
-	public static synthetic fun configureCommonUtilsSplashScreen$default (Landroidx/appcompat/app/AppCompatActivity;Landroidx/core/splashscreen/SplashScreen;Landroid/view/View;Landroidx/core/splashscreen/SplashScreen$KeepOnScreenCondition;ILjava/lang/Object;)V
-}
-
 public final class de/lemke/commonutils/ui/utils/TransformationUtilsKt {
 	public static final fun transformTo (Landroid/view/View;Landroid/view/View;JI)V
 	public static synthetic fun transformTo$default (Landroid/view/View;Landroid/view/View;JIILjava/lang/Object;)V
