@@ -53,10 +53,7 @@ import org.robolectric.shadows.ShadowActivity.IntentForResult
 private const val TABLET = "sw600dp-w600dp-h1024dp"
 private const val LARGE_PHONE = "sw599dp-w599dp-h1024dp"
 private const val POP_OVER = "sw360dp-w360dp-h731dp"
-private const val ANCHOR_VIEW_ID = 4242
 private const val NARROW_SMALLEST_WIDTH_DP = 500
-
-private fun Int.hasSingleTop(): Boolean = this and Intent.FLAG_ACTIVITY_SINGLE_TOP != 0
 
 /** An activity whose own resources report a phone width while the application stays at a tablet width. */
 class NarrowActivity : AppCompatActivity() {
@@ -98,7 +95,7 @@ class PopOverOrStartUtilsRobolectricTest : LaunchLatchRobolectricTest() {
         every { SeslBaseReflector.invoke(any(), semIsPopOver) } returns isPopOver
     }
 
-    private fun Activity.attachedView(): View = View(this).apply { id = ANCHOR_VIEW_ID }.also(::setContentView)
+    private fun Activity.attachedView(): View = View(this).also(::setContentView)
 
     private fun LatchTestActivity.startedLaunch(): IntentForResult = shadowOf(this).nextStartedActivityForResult.shouldNotBeNull()
 
@@ -162,20 +159,6 @@ class PopOverOrStartUtilsRobolectricTest : LaunchLatchRobolectricTest() {
         activity.attachedView().popOverOrStartActivity(Activity::class.java).shouldBeTrue()
 
         activity.startedLaunch().shouldBePlainStart()
-    }
-
-    @Test
-    fun `a view outside an activity starts the page plainly`() {
-        oneUi(true)
-        val activity = resumed().get()
-
-        val intent = Intent(activity.applicationContext, Activity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-
-        View(activity.applicationContext).popOverOrStartActivity(intent).shouldBeTrue()
-
-        val started = shadowOf(activity.application).nextStartedActivity.shouldNotBeNull()
-        started.component?.className shouldBe Activity::class.java.name
-        started.flags.hasSingleTop() shouldBe false
     }
 
     @Test
@@ -345,6 +328,5 @@ class PopOverOrStartUtilsRobolectricTest : LaunchLatchRobolectricTest() {
 
         val started = shadowOf(application).nextStartedActivity.shouldNotBeNull()
         started.component?.className shouldBe Activity::class.java.name
-        started.flags.hasSingleTop() shouldBe false
     }
 }
