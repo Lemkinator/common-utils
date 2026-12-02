@@ -19,6 +19,7 @@ import app.cash.turbine.test
 import de.lemke.commonutils.ui.utils.stateInViewModel
 import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.matchers.shouldBe
+import kotlin.time.Duration
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.awaitCancellation
@@ -87,6 +88,49 @@ class LifecycleStateInViewModelTest : ShouldSpec(
                 starts shouldBe 2
                 active shouldBe true
                 second.cancel()
+            }
+        }
+
+        should("stateInViewModel keeps the cached value after the stop timeout by default") {
+            runTest {
+                val state =
+                    flow {
+                        emit(7)
+                        awaitCancellation()
+                    }.stateInViewModel(backgroundScope, 0)
+
+                val subscriber = launch { state.collect {} }
+                runCurrent()
+                state.value shouldBe 7
+
+                subscriber.cancel()
+                advanceTimeBy(5_001)
+                runCurrent()
+
+                state.value shouldBe 7
+            }
+        }
+
+        should("stateInViewModel resets to the initial value after the stop timeout with zero replay expiration") {
+            runTest {
+                val state =
+                    flow {
+                        emit(7)
+                        awaitCancellation()
+                    }.stateInViewModel(backgroundScope, 0, Duration.ZERO)
+
+                val subscriber = launch { state.collect {} }
+                runCurrent()
+                state.value shouldBe 7
+
+                subscriber.cancel()
+                advanceTimeBy(4_999)
+                runCurrent()
+                state.value shouldBe 7
+
+                advanceTimeBy(2)
+                runCurrent()
+                state.value shouldBe 0
             }
         }
     },

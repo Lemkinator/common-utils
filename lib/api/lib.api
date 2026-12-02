@@ -501,6 +501,10 @@ public final class de/lemke/commonutils/backup/core/SectionReport {
 	public fun toString ()Ljava/lang/String;
 }
 
+public final class de/lemke/commonutils/coroutines/RunCatchingContainedKt {
+	public static final fun runCatchingContained (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public final class de/lemke/commonutils/data/DefaultPackageLookup : de/lemke/commonutils/data/PackageLookup {
 	public static final field $stable I
 	public fun <init> (Landroid/content/Context;Lkotlinx/coroutines/CoroutineDispatcher;)V
@@ -1162,7 +1166,8 @@ public final class de/lemke/commonutils/ui/utils/LifecycleUtilsKt {
 	public static synthetic fun launchAndRepeatWithLifecycle$default (Landroidx/appcompat/app/AppCompatActivity;Landroidx/lifecycle/Lifecycle$State;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
 	public static final fun launchAndRepeatWithViewLifecycle (Landroidx/fragment/app/Fragment;Landroidx/lifecycle/Lifecycle$State;Lkotlin/jvm/functions/Function2;)V
 	public static synthetic fun launchAndRepeatWithViewLifecycle$default (Landroidx/fragment/app/Fragment;Landroidx/lifecycle/Lifecycle$State;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
-	public static final fun stateInViewModel (Lkotlinx/coroutines/flow/Flow;Lkotlinx/coroutines/CoroutineScope;Ljava/lang/Object;)Lkotlinx/coroutines/flow/StateFlow;
+	public static final fun stateInViewModel-Wn2Vu4Y (Lkotlinx/coroutines/flow/Flow;Lkotlinx/coroutines/CoroutineScope;Ljava/lang/Object;J)Lkotlinx/coroutines/flow/StateFlow;
+	public static synthetic fun stateInViewModel-Wn2Vu4Y$default (Lkotlinx/coroutines/flow/Flow;Lkotlinx/coroutines/CoroutineScope;Ljava/lang/Object;JILjava/lang/Object;)Lkotlinx/coroutines/flow/StateFlow;
 }
 
 public final class de/lemke/commonutils/ui/utils/LottieUtilsKt {

@@ -21,10 +21,13 @@ import androidx.lifecycle.Lifecycle.State
 import androidx.lifecycle.Lifecycle.State.STARTED
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.repeatOnLifecycle
+import kotlin.time.Duration
+import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.WhileSubscribed
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
@@ -64,18 +67,23 @@ public inline fun <T> Fragment.collectState(
         flow.collect { onEach(it) }
     }
 
-private const val FLOW_STOP_TIMEOUT_MS = 5_000L
+private val FLOW_STOP_TIMEOUT = 5.seconds
 
 /**
- * Returns a [StateFlow] backed by this flow, using [SharingStarted.WhileSubscribed] with a
- * 5-second timeout. Intended for ViewModel state derived from a repository flow.
+ * Returns a [StateFlow] backed by this flow, using [SharingStarted.WhileSubscribed] with a 5-second stop timeout.
+ * Intended for ViewModel state derived from a repository flow.
+ *
+ * After the last subscriber leaves and the stop timeout passes, the upstream stops. The state keeps its last value
+ * for [replayExpiration], then resets to [initialValue]. The default keeps it for good; [Duration.ZERO] resets it
+ * as soon as the upstream stops.
  */
 public fun <T> Flow<T>.stateInViewModel(
     scope: CoroutineScope,
     initialValue: T,
+    replayExpiration: Duration = Duration.INFINITE,
 ): StateFlow<T> =
     stateIn(
         scope = scope,
-        started = SharingStarted.WhileSubscribed(FLOW_STOP_TIMEOUT_MS),
+        started = SharingStarted.WhileSubscribed(FLOW_STOP_TIMEOUT, replayExpiration),
         initialValue = initialValue,
     )
