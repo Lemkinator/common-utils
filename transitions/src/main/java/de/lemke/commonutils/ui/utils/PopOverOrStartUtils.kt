@@ -107,7 +107,7 @@ public fun Activity.popOverOrStartActivity(
 internal fun Activity.launchPopOver(
     intent: Intent,
     from: WindowKind,
-    popOverOptions: PopOverOptions = PopOverOptions.topCenterAnchored(this),
+    popOverOptions: PopOverOptions,
 ): Boolean =
     launchGated {
         val page =
