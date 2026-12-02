@@ -20,10 +20,7 @@ import android.os.Looper
 import android.view.View
 import android.widget.FrameLayout
 import androidx.core.view.isVisible
-import de.lemke.commonutils.ui.utils.finishWithFade
-import de.lemke.commonutils.ui.utils.overrideFadeOpenTransition
 import de.lemke.commonutils.ui.utils.transformTo
-import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.shouldBe
 import org.junit.Rule
 import org.junit.Test
@@ -60,43 +57,5 @@ class TransformationUtilsRobolectricTest {
         shadowOf(Looper.getMainLooper()).idle()
         v1.isVisible shouldBe false
         v2.isVisible shouldBe true
-    }
-
-    @Test
-    fun `overrideFadeOpenTransition does not throw`() {
-        activity().overrideFadeOpenTransition()
-    }
-
-    @Test
-    fun `finishWithFade marks activity as finishing`() {
-        val a = activity()
-        a.finishWithFade()
-        a.isFinishing.shouldBeTrue()
-    }
-}
-
-@RunWith(RobolectricTestRunner::class)
-@Config(sdk = [33])
-class TransformationUtilsSdk33RobolectricTest {
-    @get:Rule
-    val destroyActivities = DestroyActivitiesRule()
-
-    private fun activity(): Activity =
-        Robolectric
-            .buildActivity(Activity::class.java)
-            .setup()
-            .track(destroyActivities)
-            .get()
-
-    @Test
-    fun `overrideFadeOpenTransition on pre-34 uses overridePendingTransition`() {
-        activity().overrideFadeOpenTransition()
-    }
-
-    @Test
-    fun `finishWithFade on pre-34 finishes via overridePendingTransition`() {
-        val a = activity()
-        a.finishWithFade()
-        a.isFinishing.shouldBe(true)
     }
 }

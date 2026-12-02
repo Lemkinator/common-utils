@@ -71,8 +71,6 @@ public final class de/lemke/commonutils/ui/utils/SplashUtilsKt {
 }
 
 public final class de/lemke/commonutils/ui/utils/TransformationUtilsKt {
-	public static final fun finishWithFade (Landroid/app/Activity;)V
-	public static final fun overrideFadeOpenTransition (Landroid/app/Activity;)V
 	public static final fun transformTo (Landroid/view/View;Landroid/view/View;JI)V
 	public static synthetic fun transformTo$default (Landroid/view/View;Landroid/view/View;JIILjava/lang/Object;)V
 }
