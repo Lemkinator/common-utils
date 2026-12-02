@@ -37,7 +37,7 @@ public class FakeInAppReview(
 
     override fun showOrFinish(activity: AppCompatActivity) {
         recordedCalls += Call.ShowOrFinish(activity)
-        activity.finishAfterTransition()
+        activity.finish()
     }
 
     /** A recorded call to [FakeInAppReview]. */
