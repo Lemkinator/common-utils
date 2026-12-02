@@ -24,114 +24,15 @@ import android.graphics.Color.TRANSPARENT
 import android.os.Build.VERSION.SDK_INT
 import android.os.Build.VERSION_CODES.UPSIDE_DOWN_CAKE
 import android.transition.TransitionManager
-import android.util.Log
 import android.view.View
 import android.view.ViewGroup
-import android.view.Window
-import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
-import androidx.lifecycle.DefaultLifecycleObserver
-import androidx.lifecycle.LifecycleOwner
 import com.google.android.material.transition.platform.MaterialArcMotion
 import com.google.android.material.transition.platform.MaterialContainerTransform
 import com.google.android.material.transition.platform.MaterialContainerTransform.FADE_MODE_CROSS
-import com.google.android.material.transition.platform.MaterialContainerTransformSharedElementCallback
 
-private const val TAG = "TransformationUtils"
-internal const val TRANSITION_NAME_KEY = "commonUtilsTransitionNameKey"
-
-/** Default shared-element transition name used when no explicit name is supplied. */
-public const val DEFAULT_TRANSITION_NAME: String = "commonUtilsActivityTransitionName"
-internal const val DURATION_KEY = "commonUtilsDurationKey"
-
-/** Default transition duration in milliseconds. */
-@PublishedApi
-internal const val DEFAULT_DURATION: Long = 400L
-internal const val FADE_MODE_KEY = "commonUtilsFadeModeKey"
-
-/** Default fade mode for container transforms; uses cross-fade between entering and leaving content. */
-@PublishedApi
-internal const val DEFAULT_FADE_MODE: Int = FADE_MODE_CROSS
-
-/**
- * Extension function to get a configured MaterialContainerTransform for the Activity.
- * @receiver The activity where the transition will be applied.
- * @return MaterialContainerTransform The configured container transform.
- */
-public fun Activity.getTransitionContainerTransform(): MaterialContainerTransform =
-    MaterialContainerTransform().apply {
-        addTarget(android.R.id.content)
-        pathMotion = MaterialArcMotion()
-        duration = intent.getLongExtra(DURATION_KEY, DEFAULT_DURATION)
-        fadeMode = intent.getIntExtra(FADE_MODE_KEY, DEFAULT_FADE_MODE)
-    }
-
-/**
- * Prepares the activity for a shared element transition from this activity.
- * Call in `onCreate`, before `super.onCreate`: the window feature can only be requested before the content is added.
- * @receiver The activity to prepare.
- */
-public fun Activity.prepareActivityTransformationFrom() {
-    window.requestFeature(Window.FEATURE_ACTIVITY_TRANSITIONS)
-    setExitSharedElementCallback(MaterialContainerTransformSharedElementCallback())
-    window.sharedElementsUseOverlay = false
-    val owner =
-        this as? LifecycleOwner ?: run {
-            Log.w(TAG, "Activity is not a LifecycleOwner; exit transition cleanup skipped.")
-            return
-        }
-    owner.lifecycle.addObserver(
-        object : DefaultLifecycleObserver {
-            override fun onDestroy(owner: LifecycleOwner) {
-                if (isFinishing) {
-                    setExitSharedElementCallback(null)
-                    window.sharedElementExitTransition = null
-                    window.exitTransition = null
-                }
-            }
-        },
-    )
-}
-
-/**
- * Prepares the activity for a shared element transition to this activity.
- * Call in `onCreate`, before `super.onCreate`: the window feature can only be requested before the content is added.
- * @receiver The activity to prepare.
- */
-public fun Activity.prepareActivityTransformationTo() {
-    window.requestFeature(Window.FEATURE_ACTIVITY_TRANSITIONS)
-    val transitionName = intent.getStringExtra(TRANSITION_NAME_KEY) ?: return
-    ViewCompat.setTransitionName(findViewById(android.R.id.content), transitionName)
-    setEnterSharedElementCallback(MaterialContainerTransformSharedElementCallback())
-    window.sharedElementEnterTransition = getTransitionContainerTransform()
-    window.sharedElementReturnTransition = getTransitionContainerTransform()
-    val owner =
-        this as? LifecycleOwner ?: run {
-            Log.w(TAG, "Activity is not a LifecycleOwner; enter transition cleanup skipped.")
-            return
-        }
-    owner.lifecycle.addObserver(
-        object : DefaultLifecycleObserver {
-            override fun onDestroy(owner: LifecycleOwner) {
-                if (isFinishing) {
-                    setEnterSharedElementCallback(null)
-                    window.sharedElementEnterTransition = null
-                    window.sharedElementReturnTransition = null
-                }
-            }
-        },
-    )
-}
-
-/**
- * Prepares the activity for a shared element transition both from and to this activity.
- * Call in `onCreate`, before `super.onCreate`: the window feature can only be requested before the content is added.
- * @receiver The activity to prepare.
- */
-public fun Activity.prepareActivityTransformationBetween() {
-    prepareActivityTransformationFrom()
-    prepareActivityTransformationTo()
-}
+private const val DEFAULT_DURATION: Long = 400L
+private const val DEFAULT_FADE_MODE: Int = FADE_MODE_CROSS
 
 /**
  * Creates a configured MaterialContainerTransform for a view transition.

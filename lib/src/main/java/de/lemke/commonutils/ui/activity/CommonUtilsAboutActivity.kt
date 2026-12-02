@@ -15,6 +15,7 @@
  */
 package de.lemke.commonutils.ui.activity
 
+import android.content.Intent
 import android.graphics.Color.TRANSPARENT
 import android.net.ConnectivityManager
 import android.net.NetworkCapabilities.NET_CAPABILITY_VALIDATED
@@ -43,8 +44,7 @@ import de.lemke.commonutils.data.SettingsRepository
 import de.lemke.commonutils.databinding.ActivityAboutBinding
 import de.lemke.commonutils.ui.utils.onSingleLaunchClick
 import de.lemke.commonutils.ui.utils.openApp
-import de.lemke.commonutils.ui.utils.prepareActivityTransformationBetween
-import de.lemke.commonutils.ui.utils.transformToActivity
+import de.lemke.commonutils.ui.utils.singleLaunchActivity
 import dev.oneuiproject.oneui.ktx.onMultiClick
 import dev.oneuiproject.oneui.layout.AppInfoLayout.Status.Loading
 import dev.oneuiproject.oneui.layout.AppInfoLayout.Status.NoConnection
@@ -65,7 +65,6 @@ public class CommonUtilsAboutActivity : AppCompatActivity() {
     private lateinit var activityResultLauncher: ActivityResultLauncher<IntentSenderRequest>
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        prepareActivityTransformationBetween()
         super.onCreate(savedInstanceState)
         binding = ActivityAboutBinding.inflate(layoutInflater)
         setContentView(binding.root)
@@ -78,7 +77,7 @@ public class CommonUtilsAboutActivity : AppCompatActivity() {
         setOptionalText()
         binding.aboutButtonOpenInStore.onSingleLaunchClick { openApp(packageName, false) }
         binding.aboutButtonOpenSourceLicenses.onSingleLaunchClick {
-            it.transformToActivity(CommonUtilsLibsActivity::class.java, transitionName = "CommonUtilsLibsTransition")
+            singleLaunchActivity(Intent(this, CommonUtilsLibsActivity::class.java))
         }
         activityResultLauncher = registerForActivityResult(StartIntentSenderForResult(), ::onUpdateActivityResult)
         checkUpdate()

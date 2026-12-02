@@ -85,9 +85,6 @@ private enum class LaunchSource {
 
 /** A [singleLaunchSuspending] input whose work or `then` still runs; its coroutine carries it as a context element. */
 private class HeldInput : AbstractCoroutineContextElement(HeldInput) {
-    /** True once the activity stopped after this input was admitted, so views captured at the input may be stale. */
-    var stopped = false
-
     companion object Key : CoroutineContext.Key<HeldInput>
 }
 
@@ -106,7 +103,6 @@ private class LaunchLatch(
     private val sources = EnumSet.noneOf(LaunchSource::class.java)
     private var phase: LatchPhase = LatchPhase.Idle
     private var heldInput: HeldInput? = null
-    private var deliveringInput: HeldInput? = null
     private var resumed = activity.lifecycle.currentState == RESUMED
 
     val admitsInput: Boolean
@@ -119,10 +115,6 @@ private class LaunchLatch(
                 is LatchPhase.Leaving -> false
                 LatchPhase.Away -> sources.isNotEmpty()
             }
-
-    /** True unless a held input's `then` runs and the activity stopped since that input was admitted. */
-    val inputViewsCurrent: Boolean
-        get() = deliveringInput?.stopped != true
 
     init {
         activity.lifecycle.addObserver(this)
@@ -141,10 +133,6 @@ private class LaunchLatch(
             handler.removeCallbacks(leavingTimeout)
             phase = LatchPhase.Away
         }
-    }
-
-    override fun onStop(owner: LifecycleOwner) {
-        heldInput?.stopped = true
     }
 
     override fun onDestroy(owner: LifecycleOwner) {
@@ -175,14 +163,7 @@ private class LaunchLatch(
         scope
             .launch(input) {
                 val result = work()
-                activity.lifecycle.withResumed {
-                    deliveringInput = input
-                    try {
-                        then(result)
-                    } finally {
-                        deliveringInput = null
-                    }
-                }
+                activity.lifecycle.withResumed { then(result) }
             }.invokeOnCompletion { heldInput = null }
         return true
     }
@@ -290,13 +271,6 @@ private val ComponentActivity.liveLaunchLatch: LaunchLatch
     get() = launchLatches.getOrPut(this) { LaunchLatch(this) }
 
 /**
- * Returns false inside the `then` of a [singleLaunchSuspending] input if this context's activity stopped since the
- * input, because a view captured at the input may no longer be on screen; true otherwise.
- */
-@MainThread
-internal fun Context?.inputViewsCurrent(): Boolean = launchLatch?.inputViewsCurrent != false
-
-/**
  * Returns false while this context's activity does not admit a launch, unless the caller runs as the work of its held
  * [singleLaunchSuspending] input; true otherwise.
  */
@@ -329,7 +303,7 @@ public fun Context?.launchGated(
  * Runs an input's [action], a tap or a selection, unless this context's activity is not RESUMED, a gated launch of
  * it is still pending, or a [singleLaunchSuspending] input still runs.
  *
- * The input itself changes nothing: only a gated launch inside it ([singleLaunchActivity], `transformToActivity`, a
+ * The input itself changes nothing: only a gated launch inside it ([singleLaunchActivity], `popOverOrStartActivity`, a
  * [registerForSingleLaunchResult] launcher, or an open, share or email helper of this library) closes the latch until
  * the activity pauses and resumes again, or for about one second if no pause follows.
  * Without a live activity (an application or service context, a detached fragment, a destroyed activity) [action]

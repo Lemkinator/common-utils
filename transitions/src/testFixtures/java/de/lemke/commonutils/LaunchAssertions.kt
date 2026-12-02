@@ -17,19 +17,10 @@ package de.lemke.commonutils
 
 import android.content.Intent
 import android.os.Bundle
-import de.lemke.commonutils.ui.utils.DEFAULT_DURATION
-import de.lemke.commonutils.ui.utils.DEFAULT_FADE_MODE
-import de.lemke.commonutils.ui.utils.DEFAULT_TRANSITION_NAME
-
-// Hidden ActivityOptions bundle key and its scene-transition value (ANIM_SCENE_TRANSITION); no public API reads them.
-private const val ANIM_TYPE_KEY = "android:activity.animType"
-private const val ANIM_SCENE_TRANSITION = 5
-
-private val Bundle?.startsSceneTransition: Boolean get() = this?.getInt(ANIM_TYPE_KEY) == ANIM_SCENE_TRANSITION
 
 /**
  * Fails unless this started intent and its [options] match the pop-over launch of `popOverOrStartActivity` for [cls]
- * from a full-window screen: single-top, no container transform, and non-null options without a scene transition. The
+ * from a full-window screen: single-top and non-null activity options. The
  * pop-over position and size are not checked: One UI stores them through a hidden call that leaves nothing a JVM test can
  * read, so any plain options bundle passes. A Robolectric test passes the `intent` and `options` of the
  * `ShadowActivity.IntentForResult` it reads.
@@ -46,8 +37,8 @@ public fun Intent.shouldBePopOverTo(
 
 /**
  * Fails unless this started intent and its [options] match the pop-over launch of `popOverOrStartActivity` for [cls]
- * from inside a pop-over: not single-top, so the page gets a new instance, no
- * container transform, and non-null options without a scene transition. See [shouldBePopOverTo] for what is not checked.
+ * from inside a pop-over: not single-top, so the page gets a new instance, and
+ * non-null activity options. See [shouldBePopOverTo] for what is not checked.
  */
 public fun Intent.shouldBePopOverFromPopOverTo(
     cls: Class<*>,
@@ -82,31 +73,8 @@ private fun Intent.shouldBePlainPopOverTo(
     options: Bundle?,
 ) {
     shouldTarget(cls)
-    shouldHaveNoContainerTransform()
-    if (options == null || options.startsSceneTransition) {
+    if (options == null) {
         throw AssertionError("Expected a pop-over launch of <${cls.name}> with plain activity options but options were $options")
-    }
-}
-
-/**
- * Fails unless this started intent and its [options] are the container transform of `View.transformToActivity`, or the
- * non-pop-over arm of `popOverOrTransformToActivity`, to [cls]: [transitionName], [duration] and [fadeMode] as extras and a
- * scene transition in the options. The intent flags are not checked: the caller owns them. The defaults are those of
- * the launch functions. A Robolectric test passes the `intent` and `options` of the `ShadowActivity.IntentForResult` it reads.
- *
- * Unlike the overload without [cls], this one defaults [transitionName] to the library default name.
- */
-public fun Intent.shouldBeContainerTransformTo(
-    cls: Class<*>,
-    options: Bundle?,
-    transitionName: String = DEFAULT_TRANSITION_NAME,
-    duration: Long = DEFAULT_DURATION,
-    fadeMode: Int = DEFAULT_FADE_MODE,
-) {
-    shouldTarget(cls)
-    shouldBeContainerTransformTo(transitionName, duration, fadeMode)
-    if (!options.startsSceneTransition) {
-        throw AssertionError("Expected a container transform to <${cls.name}> with a scene transition but options were $options")
     }
 }
 

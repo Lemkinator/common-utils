@@ -41,7 +41,6 @@ import de.lemke.commonutils.databinding.ActivityAboutMeBinding
 import de.lemke.commonutils.ui.utils.onSingleLaunchClick
 import de.lemke.commonutils.ui.utils.openApp
 import de.lemke.commonutils.ui.utils.openURL
-import de.lemke.commonutils.ui.utils.prepareActivityTransformationTo
 import de.lemke.commonutils.ui.utils.requireSupportActionBar
 import de.lemke.commonutils.ui.utils.sendEmailAboutMe
 import de.lemke.commonutils.ui.utils.shareApp
@@ -66,7 +65,6 @@ public class CommonUtilsAboutMeActivity : AppCompatActivity() {
     private val backGesture = PredictiveBackGestureController()
 
     override fun onCreate(savedInstanceState: Bundle?) {
-        prepareActivityTransformationTo()
         super.onCreate(savedInstanceState)
         binding = ActivityAboutMeBinding.inflate(layoutInflater)
         binding.root.configureAdaptiveMargin(MARGIN_PROVIDER_ADP_DEFAULT, binding.aboutBottomContainer)

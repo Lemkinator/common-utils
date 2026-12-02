@@ -70,29 +70,9 @@ public final class de/lemke/commonutils/ui/utils/SplashUtilsKt {
 	public static synthetic fun configureCommonUtilsSplashScreen$default (Landroidx/appcompat/app/AppCompatActivity;Landroidx/core/splashscreen/SplashScreen;Landroid/view/View;Landroidx/core/splashscreen/SplashScreen$KeepOnScreenCondition;ILjava/lang/Object;)V
 }
 
-public final class de/lemke/commonutils/ui/utils/TransformToActivityUtilsKt {
-	public static final fun transformToActivity (Landroid/app/Activity;ILandroid/content/Intent;Ljava/lang/String;JI)Z
-	public static final fun transformToActivity (Landroid/app/Activity;ILjava/lang/Class;Ljava/lang/String;JI)Z
-	public static final fun transformToActivity (Landroid/app/Activity;Landroid/view/View;Landroid/content/Intent;Ljava/lang/String;JI)Z
-	public static final fun transformToActivity (Landroid/view/View;Landroid/content/Intent;Ljava/lang/String;JI)Z
-	public static final fun transformToActivity (Landroid/view/View;Ljava/lang/Class;Ljava/lang/String;JI)Z
-	public static synthetic fun transformToActivity$default (Landroid/app/Activity;ILandroid/content/Intent;Ljava/lang/String;JIILjava/lang/Object;)Z
-	public static synthetic fun transformToActivity$default (Landroid/app/Activity;ILjava/lang/Class;Ljava/lang/String;JIILjava/lang/Object;)Z
-	public static synthetic fun transformToActivity$default (Landroid/app/Activity;Landroid/view/View;Landroid/content/Intent;Ljava/lang/String;JIILjava/lang/Object;)Z
-	public static synthetic fun transformToActivity$default (Landroid/view/View;Landroid/content/Intent;Ljava/lang/String;JIILjava/lang/Object;)Z
-	public static synthetic fun transformToActivity$default (Landroid/view/View;Ljava/lang/Class;Ljava/lang/String;JIILjava/lang/Object;)Z
-}
-
 public final class de/lemke/commonutils/ui/utils/TransformationUtilsKt {
-	public static final field DEFAULT_DURATION J
-	public static final field DEFAULT_FADE_MODE I
-	public static final field DEFAULT_TRANSITION_NAME Ljava/lang/String;
 	public static final fun finishWithFade (Landroid/app/Activity;)V
-	public static final fun getTransitionContainerTransform (Landroid/app/Activity;)Lcom/google/android/material/transition/platform/MaterialContainerTransform;
 	public static final fun overrideFadeOpenTransition (Landroid/app/Activity;)V
-	public static final fun prepareActivityTransformationBetween (Landroid/app/Activity;)V
-	public static final fun prepareActivityTransformationFrom (Landroid/app/Activity;)V
-	public static final fun prepareActivityTransformationTo (Landroid/app/Activity;)V
 	public static final fun transformTo (Landroid/view/View;Landroid/view/View;JI)V
 	public static synthetic fun transformTo$default (Landroid/view/View;Landroid/view/View;JIILjava/lang/Object;)V
 }
