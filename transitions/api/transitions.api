@@ -38,13 +38,6 @@ public final class de/lemke/commonutils/ui/utils/PopOverOrTransformUtilsKt {
 public final class de/lemke/commonutils/ui/utils/PredictiveBackGestureUtilsKt {
 	public static final fun addOnBackLogic (Landroidx/fragment/app/Fragment;Lkotlinx/coroutines/flow/StateFlow;Lkotlin/jvm/functions/Function0;)V
 	public static synthetic fun addOnBackLogic$default (Landroidx/fragment/app/Fragment;Lkotlinx/coroutines/flow/StateFlow;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
-	public static final fun getDefaultWindowBackground (Landroidx/appcompat/app/AppCompatActivity;)I
-	public static final fun getGestureInterpolator ()Landroid/view/animation/Interpolator;
-	public static final fun setCustomBackAnimation (Landroidx/appcompat/app/AppCompatActivity;Landroid/view/View;Lkotlinx/coroutines/flow/StateFlow;Lde/lemke/commonutils/data/InAppReviewCooldown;)V
-	public static final fun setCustomBackAnimation (Landroidx/appcompat/app/AppCompatActivity;Landroid/view/View;Lkotlinx/coroutines/flow/StateFlow;Lde/lemke/commonutils/ui/utils/InAppReview;)V
-	public static synthetic fun setCustomBackAnimation$default (Landroidx/appcompat/app/AppCompatActivity;Landroid/view/View;Lkotlinx/coroutines/flow/StateFlow;Lde/lemke/commonutils/data/InAppReviewCooldown;ILjava/lang/Object;)V
-	public static synthetic fun setCustomBackAnimation$default (Landroidx/appcompat/app/AppCompatActivity;Landroid/view/View;Lkotlinx/coroutines/flow/StateFlow;Lde/lemke/commonutils/ui/utils/InAppReview;ILjava/lang/Object;)V
-	public static final fun setWindowTransparent (Landroidx/appcompat/app/AppCompatActivity;Z)V
 }
 
 public abstract class de/lemke/commonutils/ui/utils/SingleLaunchResultLauncher : androidx/activity/result/ActivityResultLauncher {

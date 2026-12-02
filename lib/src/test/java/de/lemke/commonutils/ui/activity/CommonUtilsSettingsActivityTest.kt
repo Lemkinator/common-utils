@@ -16,6 +16,7 @@
 package de.lemke.commonutils.ui.activity
 
 import android.content.Context
+import android.os.Looper
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode
 import androidx.preference.DropDownPreference
@@ -42,6 +43,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import de.lemke.commonutils.test.R as TestR
 
@@ -116,6 +118,14 @@ class CommonUtilsSettingsActivityTest {
     // Mirrors HorizontalRadioPreference's real onClickListener.
     private fun HorizontalRadioPreference.triggerRadioClick(newValue: String) {
         if (triggerChange(newValue)) value = newValue
+    }
+
+    @Test
+    fun `resting screen has no enabled back callback`() {
+        launchWithDefaultPrefs { activity ->
+            shadowOf(Looper.getMainLooper()).idle()
+            activity.onBackPressedDispatcher.hasEnabledCallbacks() shouldBe false
+        }
     }
 
     @Test

@@ -114,6 +114,14 @@ class CommonUtilsAboutActivityTest {
     }
 
     @Test
+    fun `resting screen has no enabled back callback`() {
+        launchActivity { activity ->
+            shadowOf(Looper.getMainLooper()).idle()
+            activity.onBackPressedDispatcher.hasEnabledCallbacks() shouldBe false
+        }
+    }
+
+    @Test
     fun `activity launches with static appVersion`() {
         launchActivity { activity -> activity shouldNotBe null }
     }

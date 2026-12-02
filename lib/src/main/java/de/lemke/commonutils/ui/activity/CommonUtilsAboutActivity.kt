@@ -44,7 +44,6 @@ import de.lemke.commonutils.databinding.ActivityAboutBinding
 import de.lemke.commonutils.ui.utils.onSingleLaunchClick
 import de.lemke.commonutils.ui.utils.openApp
 import de.lemke.commonutils.ui.utils.prepareActivityTransformationBetween
-import de.lemke.commonutils.ui.utils.setCustomBackAnimation
 import de.lemke.commonutils.ui.utils.transformToActivity
 import dev.oneuiproject.oneui.ktx.onMultiClick
 import dev.oneuiproject.oneui.layout.AppInfoLayout.Status.Loading
@@ -70,7 +69,6 @@ public class CommonUtilsAboutActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityAboutBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        setCustomBackAnimation(binding.root)
         binding.appInfoLayout.apply {
             updateStatus = Loading
             setMainButtonClickListener { onMainButtonClicked() }
