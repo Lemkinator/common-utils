@@ -12,6 +12,10 @@ public abstract interface class de/lemke/commonutils/ui/utils/InAppReview {
 	public abstract fun showOrFinish (Landroidx/appcompat/app/AppCompatActivity;)V
 }
 
+public final class de/lemke/commonutils/ui/utils/InAppReviewOnBackKt {
+	public static final fun showInAppReviewOnBack (Landroidx/appcompat/app/AppCompatActivity;Lde/lemke/commonutils/ui/utils/InAppReview;)V
+}
+
 public final class de/lemke/commonutils/ui/utils/InAppReviewUtilsKt {
 	public static final fun showInAppReviewIfPossible (Landroidx/appcompat/app/AppCompatActivity;Lde/lemke/commonutils/data/InAppReviewCooldown;)V
 	public static final fun showInAppReviewOrFinish (Landroidx/appcompat/app/AppCompatActivity;Lde/lemke/commonutils/data/InAppReviewCooldown;)V
