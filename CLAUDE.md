@@ -359,7 +359,7 @@ Hilt modules need no ProGuard/R8 keep rules.
 ## Configuration
 
 - Version catalog: `gradle/libs.versions.toml`
-- Build config: configuration cache enabled, JVM max heap 2048m
+- Build config: configuration cache enabled, JVM max heap set in `gradle.properties`
 - Maven artifacts: `io.github.lemkinator:common-utils` and `io.github.lemkinator:common-utils-transitions` at the
   version defined in `libs.versions.toml`
 - Package namespace: `de.lemke.commonutils`
