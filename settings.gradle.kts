@@ -27,6 +27,12 @@ pluginManagement {
             }
         }
         mavenCentral()
+        exclusiveContent {
+            forRepository { gradlePluginPortal() }
+            filter {
+                includeGroupAndSubgroups("org.gradle.toolchains")
+            }
+        }
         gradlePluginPortal()
     }
 }
