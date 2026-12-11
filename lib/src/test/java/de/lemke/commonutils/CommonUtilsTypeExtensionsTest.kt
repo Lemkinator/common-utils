@@ -35,8 +35,13 @@ class CommonUtilsTypeExtensionsTest : ShouldSpec() {
     init {
         should("list a private extension property with an explicit import as project path, line and name") {
             val source =
-                "package demo\n\nimport de.lemke.commonutils.ui.utils.LaunchOutcome\n\n" +
-                    "private val LaunchOutcome.label: String get() = \"x\"\n"
+                """
+                package demo
+
+                import de.lemke.commonutils.ui.utils.LaunchOutcome
+
+                private val LaunchOutcome.label: String get() = "x"
+                """.trimIndent()
 
             withSourceScope(mapOf("Hits.kt" to source)) { scope, directoryName ->
                 val error = shouldThrow<AssertionError> { scope.assertNoCommonUtilsTypeExtensions() }
@@ -48,22 +53,45 @@ class CommonUtilsTypeExtensionsTest : ShouldSpec() {
         }
         should("flag an extension function with an explicit import") {
             flagged(
-                "package demo\n\nimport de.lemke.commonutils.ui.utils.LaunchOutcome\n\nfun LaunchOutcome.describe(): String = \"x\"\n",
+                """
+                package demo
+
+                import de.lemke.commonutils.ui.utils.LaunchOutcome
+
+                fun LaunchOutcome.describe(): String = "x"
+                """.trimIndent(),
             ) shouldContain ":5: LaunchOutcome.describe"
         }
         should("flag an extension through a wildcard import") {
             flagged(
-                "package demo\n\nimport de.lemke.commonutils.ui.utils.*\n\ninternal fun LaunchOutcome.describe(): String = \"x\"\n",
+                """
+                package demo
+
+                import de.lemke.commonutils.ui.utils.*
+
+                internal fun LaunchOutcome.describe(): String = "x"
+                """.trimIndent(),
             ) shouldContain ":5: LaunchOutcome.describe"
         }
         should("flag an extension through an aliased import") {
             flagged(
-                "package demo\n\nimport de.lemke.commonutils.ui.utils.LaunchOutcome as Outcome\n\nfun Outcome.describe() = \"x\"\n",
+                """
+                package demo
+
+                import de.lemke.commonutils.ui.utils.LaunchOutcome as Outcome
+
+                fun Outcome.describe() = "x"
+                """.trimIndent(),
             ) shouldContain ":5: Outcome.describe"
         }
         should("flag a fully qualified receiver") {
-            flagged("package demo\n\nfun de.lemke.commonutils.ui.utils.LaunchOutcome.describe() = \"x\"\n") shouldContain
-                ":3: de.lemke.commonutils.ui.utils.LaunchOutcome.describe"
+            flagged(
+                """
+                package demo
+
+                fun de.lemke.commonutils.ui.utils.LaunchOutcome.describe() = "x"
+                """.trimIndent(),
+            ) shouldContain ":3: de.lemke.commonutils.ui.utils.LaunchOutcome.describe"
         }
         should("flag a nullable, generic or nested library receiver") {
             val source =
@@ -110,8 +138,15 @@ class CommonUtilsTypeExtensionsTest : ShouldSpec() {
         }
         should("list several hits sorted by path and line") {
             val bad =
-                "package demo\n\nimport de.lemke.commonutils.ui.utils.LaunchOutcome\n\n" +
-                    "val LaunchOutcome.b get() = 1\n\nval LaunchOutcome.a get() = 2\n"
+                """
+                package demo
+
+                import de.lemke.commonutils.ui.utils.LaunchOutcome
+
+                val LaunchOutcome.b get() = 1
+
+                val LaunchOutcome.a get() = 2
+                """.trimIndent()
             val sources = mapOf("B.kt" to bad, "A.kt" to bad)
 
             withSourceScope(sources) { scope, directoryName ->
@@ -119,9 +154,13 @@ class CommonUtilsTypeExtensionsTest : ShouldSpec() {
 
                 val base = "/lib/build/tmp/$directoryName"
                 error.message shouldBe
-                    "4 extensions on common-utils types are declared in the app:\n" +
-                    "$base/A.kt:5: LaunchOutcome.b\n$base/A.kt:7: LaunchOutcome.a\n" +
-                    "$base/B.kt:5: LaunchOutcome.b\n$base/B.kt:7: LaunchOutcome.a"
+                    """
+                    4 extensions on common-utils types are declared in the app:
+                    $base/A.kt:5: LaunchOutcome.b
+                    $base/A.kt:7: LaunchOutcome.a
+                    $base/B.kt:5: LaunchOutcome.b
+                    $base/B.kt:7: LaunchOutcome.a
+                    """.trimIndent()
             }
         }
         should("pass an extension on a type that is no common-utils type") {
@@ -145,35 +184,80 @@ class CommonUtilsTypeExtensionsTest : ShouldSpec() {
         should("pass an extension on a type of the app with a common-utils name") {
             withSourceScope(
                 mapOf(
-                    "Own.kt" to "package demo\n\nclass LaunchOutcome\n",
-                    "Ext.kt" to "package demo\n\nimport de.lemke.commonutils.ui.utils.*\n\nfun LaunchOutcome.describe() = \"x\"\n",
+                    "Own.kt" to
+                        """
+                        package demo
+
+                        class LaunchOutcome
+                        """.trimIndent(),
+                    "Ext.kt" to
+                        """
+                        package demo
+
+                        import de.lemke.commonutils.ui.utils.*
+
+                        fun LaunchOutcome.describe() = "x"
+                        """.trimIndent(),
                 ),
             ) { scope, _ -> shouldNotThrowAny { scope.assertNoCommonUtilsTypeExtensions() } }
         }
         should("pass a name imported from another package even next to a common-utils wildcard import") {
             passes(
-                "package demo\n\nimport de.lemke.commonutils.ui.utils.*\nimport other.LaunchOutcome\n\n" +
-                    "fun LaunchOutcome.describe() = \"x\"\n",
+                """
+                package demo
+
+                import de.lemke.commonutils.ui.utils.*
+                import other.LaunchOutcome
+
+                fun LaunchOutcome.describe() = "x"
+                """.trimIndent(),
             )
         }
         should("pass a default type next to a common-utils wildcard import") {
-            passes("package demo\n\nimport de.lemke.commonutils.ui.utils.*\n\nfun String.shout() = uppercase()\n")
+            passes(
+                """
+                package demo
+
+                import de.lemke.commonutils.ui.utils.*
+
+                fun String.shout() = uppercase()
+                """.trimIndent(),
+            )
         }
         should("pass an ambiguous name when another wildcard import could supply it") {
             passes(
-                "package demo\n\nimport android.content.*\nimport de.lemke.commonutils.ui.utils.*\n\nfun Context.name() = \"x\"\n",
+                """
+                package demo
+
+                import android.content.*
+                import de.lemke.commonutils.ui.utils.*
+
+                fun Context.name() = "x"
+                """.trimIndent(),
             )
         }
         should("pass an extension in a file of the common-utils package") {
             passes(
-                "package de.lemke.commonutils.ui.utils\n\nimport de.lemke.commonutils.ui.utils.LaunchOutcome\n\n" +
-                    "val LaunchOutcome.label get() = \"x\"\n",
+                """
+                package de.lemke.commonutils.ui.utils
+
+                import de.lemke.commonutils.ui.utils.LaunchOutcome
+
+                val LaunchOutcome.label get() = "x"
+                """.trimIndent(),
             )
         }
         should("pass a file without extensions") {
             passes(
-                "package demo\n\nimport de.lemke.commonutils.ui.utils.LaunchOutcome\n\n" +
-                    "class Screen {\n    fun show(outcome: LaunchOutcome) = Unit\n}\n",
+                """
+                package demo
+
+                import de.lemke.commonutils.ui.utils.LaunchOutcome
+
+                class Screen {
+                    fun show(outcome: LaunchOutcome) = Unit
+                }
+                """.trimIndent(),
             )
         }
     }

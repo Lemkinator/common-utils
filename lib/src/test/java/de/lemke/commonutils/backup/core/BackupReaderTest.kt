@@ -265,6 +265,7 @@ class BackupReaderTest : ShouldSpec(
             seen shouldBe mapOf("first" to setOf("sections/second.json"), "second" to emptySet())
         }
         should("count brackets, commas and escaped quotes inside a string as text") {
+            @Suppress("StringShouldBeRawString")
             val text = "\\\"" + "[{,".repeat(MAX_NESTING_DEPTH) + "\\\\"
             val ready = ready(read(backupFilesOf(items to entriesJson("""{"key":"$text"}""")), MemorySection()))
             ready.preview.sections shouldContainExactly listOf(SectionPreview("items", 1, 0))

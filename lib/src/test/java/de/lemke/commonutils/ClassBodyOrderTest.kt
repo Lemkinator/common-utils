@@ -57,17 +57,70 @@ class ClassBodyOrderTest : ShouldSpec() {
             withSourceScope(source) { scope -> shouldNotThrowAny { scope.assertClassBodyOrder() } }
         }
         listOf(
-            "properties declared before functions in class body" to "class A {\n    fun f() = 1\n\n    val x = 1\n}\n",
-            "properties declared before functions in class body" to "interface I {\n    fun f()\n\n    val x: Int\n}\n",
+            "properties declared before functions in class body" to
+                """
+                class A {
+                    fun f() = 1
+
+                    val x = 1
+                }
+                """.trimIndent(),
+            "properties declared before functions in class body" to
+                """
+                interface I {
+                    fun f()
+
+                    val x: Int
+                }
+                """.trimIndent(),
             "init blocks declared before functions in class body" to
-                "class A {\n    fun f() = 1\n\n    init {\n        println()\n    }\n}\n",
+                """
+                class A {
+                    fun f() = 1
+
+                    init {
+                        println()
+                    }
+                }
+                """.trimIndent(),
             "override functions declared before non-override functions in class body" to
-                "interface B {\n    fun b()\n}\n\nclass A : B {\n    fun a() = 1\n\n    override fun b() = Unit\n}\n",
+                """
+                interface B {
+                    fun b()
+                }
+
+                class A : B {
+                    fun a() = 1
+
+                    override fun b() = Unit
+                }
+                """.trimIndent(),
             "companion object is the last non-class member in class body" to
-                "class A {\n    companion object {\n        const val X = 1\n    }\n\n    fun f() = 1\n}\n",
-            "non-private nested class declarations are last in class body" to "class A {\n    class Inner\n\n    fun f() = 1\n}\n",
+                """
+                class A {
+                    companion object {
+                        const val X = 1
+                    }
+
+                    fun f() = 1
+                }
+                """.trimIndent(),
             "non-private nested class declarations are last in class body" to
-                "interface I {\n    interface Inner\n\n    val x: Int\n}\n",
+                """
+                class A {
+                    class Inner
+
+                    fun f() = 1
+                }
+                """.trimIndent(),
+            "non-private nested class declarations are last in class body" to
+                """
+                interface I {
+                    interface Inner
+
+                    val x: Int
+                }
+                """.trimIndent(),
         ).forEach { (rule, body) ->
             should("fail with the rule name: $rule (${body.lineSequence().first()})") {
                 withSourceScope("package demo\n\n$body") { scope ->
@@ -76,7 +129,17 @@ class ClassBodyOrderTest : ShouldSpec() {
             }
         }
         should("accept a private nested class before a function") {
-            withSourceScope("package demo\n\nclass A {\n    private class Inner\n\n    fun f() = 1\n}\n") { scope ->
+            withSourceScope(
+                """
+                package demo
+
+                class A {
+                    private class Inner
+
+                    fun f() = 1
+                }
+                """.trimIndent(),
+            ) { scope ->
                 shouldNotThrowAny { scope.assertClassBodyOrder() }
             }
         }

@@ -192,7 +192,7 @@ class BackupPreferencesRobolectricTest {
             picker.action shouldBe Intent.ACTION_CREATE_DOCUMENT
             picker.type shouldBe "application/octet-stream"
             picker.getStringExtra(Intent.EXTRA_TITLE)!! shouldMatch
-                Regex("CommonUtils_backup_\\d{4}_\\d{2}_\\d{2}_\\d{2}_\\d{2}_\\d{2}" + Regex.escape(".sudoku"))
+                Regex("""CommonUtils_backup_\d{4}_\d{2}_\d{2}_\d{2}_\d{2}_\d{2}""" + Regex.escape(".sudoku"))
         }
     }
 

@@ -38,19 +38,47 @@ class AssertArchitectureTest : ShouldSpec() {
     }
 
     private fun viewModelWith(member: String) =
-        mapOf("ProbeViewModel.kt" to "package demo.ui\n\nclass ProbeViewModel : ViewModel() {\n    $member\n}\n")
+        mapOf(
+            "ProbeViewModel.kt" to
+                """
+                |package demo.ui
+                |
+                |class ProbeViewModel : ViewModel() {
+                |    $member
+                |}
+                """.trimMargin(),
+        )
 
     init {
         should("pass a clean app") {
             val sources =
                 mapOf(
-                    "Thing.kt" to "package demo.domain.model\n\ndata class Thing(val id: Int)\n",
+                    "Thing.kt" to
+                        """
+                        package demo.domain.model
+
+                        data class Thing(val id: Int)
+                        """.trimIndent(),
                     "ThingRepository.kt" to
-                        "package demo.data\n\nimport demo.domain.model.Thing\n\n" +
-                        "class ThingRepository {\n    val all = listOf(Thing(1))\n}\n",
+                        """
+                        package demo.data
+
+                        import demo.domain.model.Thing
+
+                        class ThingRepository {
+                            val all = listOf(Thing(1))
+                        }
+                        """.trimIndent(),
                     "GetThingUseCase.kt" to
-                        "package demo.domain\n\nimport demo.data.ThingRepository\n\n" +
-                        "class GetThingUseCase {\n    operator fun invoke() = 1\n}\n",
+                        """
+                        package demo.domain
+
+                        import demo.data.ThingRepository
+
+                        class GetThingUseCase {
+                            operator fun invoke() = 1
+                        }
+                        """.trimIndent(),
                     "MainViewModel.kt" to
                         """
                         package demo.ui
@@ -79,23 +107,61 @@ class AssertArchitectureTest : ShouldSpec() {
         should("fail when data imports ui") {
             shouldFailWith(
                 "data layer does not depend on ui",
-                mapOf("Repo.kt" to "package demo.data\n\nimport demo.ui.Screen\n\nclass Repo\n"),
+                mapOf(
+                    "Repo.kt" to
+                        """
+                        package demo.data
+
+                        import demo.ui.Screen
+
+                        class Repo
+                        """.trimIndent(),
+                ),
             )
         }
         should("fail when data imports a domain use case") {
             shouldFailWith(
                 "data layer does not depend on domain use cases",
-                mapOf("Repo.kt" to "package demo.data\n\nimport demo.domain.GetThingUseCase\n\nclass Repo\n"),
+                mapOf(
+                    "Repo.kt" to
+                        """
+                        package demo.data
+
+                        import demo.domain.GetThingUseCase
+
+                        class Repo
+                        """.trimIndent(),
+                ),
             )
         }
         should("fail when domain imports ui") {
             shouldFailWith(
                 "domain layer does not depend on ui",
-                mapOf("Logic.kt" to "package demo.domain\n\nimport demo.ui.Screen\n\nclass Logic\n"),
+                mapOf(
+                    "Logic.kt" to
+                        """
+                        package demo.domain
+
+                        import demo.ui.Screen
+
+                        class Logic
+                        """.trimIndent(),
+                ),
             )
         }
         should("ignore layers of another root package") {
-            withSourceScope(mapOf("Repo.kt" to "package other.data\n\nimport other.ui.Screen\n\nclass Repo\n")) { scope, _ ->
+            withSourceScope(
+                mapOf(
+                    "Repo.kt" to
+                        """
+                        package other.data
+
+                        import other.ui.Screen
+
+                        class Repo
+                        """.trimIndent(),
+                ),
+            ) { scope, _ ->
                 shouldNotThrowAny { scope.assertArchitecture("demo") }
             }
         }
@@ -103,29 +169,75 @@ class AssertArchitectureTest : ShouldSpec() {
             shouldFailWith(
                 "use case classes declare operator fun invoke",
                 mapOf(
-                    "A.kt" to "package demo.domain\n\nclass AUseCase {\n    operator fun invoke() = 1\n}\n",
-                    "B.kt" to "package demo.domain\n\nclass BUseCase {\n    fun invoke() = 1\n}\n",
+                    "A.kt" to
+                        """
+                        package demo.domain
+
+                        class AUseCase {
+                            operator fun invoke() = 1
+                        }
+                        """.trimIndent(),
+                    "B.kt" to
+                        """
+                        package demo.domain
+
+                        class BUseCase {
+                            fun invoke() = 1
+                        }
+                        """.trimIndent(),
                 ),
             )
         }
         should("fail when a class named ViewModel extends no ViewModel") {
-            shouldFailWith("classes named ViewModel extend ViewModel", mapOf("Main.kt" to "package demo.ui\n\nclass MainViewModel\n"))
+            shouldFailWith(
+                "classes named ViewModel extend ViewModel",
+                mapOf(
+                    "Main.kt" to
+                        """
+                        package demo.ui
+
+                        class MainViewModel
+                        """.trimIndent(),
+                ),
+            )
         }
         should("accept a ViewModel that extends a base class in the same file") {
             val source =
-                "package demo.ui\n\nabstract class BaseScreenModel : ViewModel()\n\nclass MainViewModel : BaseScreenModel()\n"
+                """
+                package demo.ui
+
+                abstract class BaseScreenModel : ViewModel()
+
+                class MainViewModel : BaseScreenModel()
+                """.trimIndent()
 
             withSourceScope(mapOf("Main.kt" to source)) { scope, _ -> shouldNotThrowAny { scope.assertArchitecture("demo") } }
         }
         should("accept a nested class named like its supertype") {
-            val source = "package demo.ui\n\nclass TabStatistics {\n    class ViewHolder : RecyclerView.ViewHolder()\n}\n"
+            val source =
+                """
+                package demo.ui
+
+                class TabStatistics {
+                    class ViewHolder : RecyclerView.ViewHolder()
+                }
+                """.trimIndent()
 
             withSourceScope(mapOf("TabStatistics.kt" to source)) { scope, _ -> shouldNotThrowAny { scope.assertArchitecture("demo") } }
         }
         should("fail on a nested ViewModel that names itself as its supertype") {
             shouldFailWith(
                 "classes named ViewModel extend ViewModel",
-                mapOf("Screen.kt" to "package demo.ui\n\nclass Screen {\n    class DetailViewModel : DetailViewModel()\n}\n"),
+                mapOf(
+                    "Screen.kt" to
+                        """
+                        package demo.ui
+
+                        class Screen {
+                            class DetailViewModel : DetailViewModel()
+                        }
+                        """.trimIndent(),
+                ),
             )
         }
         should("fail on an event stream in a ViewModel behind a base class in the same file") {
@@ -133,15 +245,29 @@ class AssertArchitectureTest : ShouldSpec() {
                 stateOnlyRule,
                 mapOf(
                     "Screen.kt" to
-                        "package demo.ui\n\nabstract class BaseScreenModel : ViewModel()\n\n" +
-                        "class ScreenModel : BaseScreenModel() {\n    val events = Channel<Int>()\n}\n",
+                        """
+                        package demo.ui
+
+                        abstract class BaseScreenModel : ViewModel()
+
+                        class ScreenModel : BaseScreenModel() {
+                            val events = Channel<Int>()
+                        }
+                        """.trimIndent(),
                 ),
             )
         }
         should("accept a ViewModel that extends a chain of two base classes in the same file") {
             val source =
-                "package demo.ui\n\nabstract class BaseModel : ViewModel()\n\nabstract class MidModel : BaseModel()\n\n" +
-                    "class LeafViewModel : MidModel()\n"
+                """
+                package demo.ui
+
+                abstract class BaseModel : ViewModel()
+
+                abstract class MidModel : BaseModel()
+
+                class LeafViewModel : MidModel()
+                """.trimIndent()
 
             withSourceScope(mapOf("Leaf.kt" to source)) { scope, _ -> shouldNotThrowAny { scope.assertArchitecture("demo") } }
         }
@@ -150,27 +276,61 @@ class AssertArchitectureTest : ShouldSpec() {
                 stateOnlyRule,
                 mapOf(
                     "Leaf.kt" to
-                        "package demo.ui\n\nabstract class BaseModel : ViewModel()\n\nabstract class MidModel : BaseModel()\n\n" +
-                        "class LeafModel : MidModel() {\n    val events = Channel<Int>()\n}\n",
+                        """
+                        package demo.ui
+
+                        abstract class BaseModel : ViewModel()
+
+                        abstract class MidModel : BaseModel()
+
+                        class LeafModel : MidModel() {
+                            val events = Channel<Int>()
+                        }
+                        """.trimIndent(),
                 ),
             )
         }
         should("allow a Channel in a chain of classes that never reaches ViewModel") {
             val source =
-                "package demo.data\n\nabstract class BasePipe\n\nabstract class MidPipe : BasePipe()\n\n" +
-                    "class LeafPipe : MidPipe() {\n    val events = Channel<Int>()\n}\n"
+                """
+                package demo.data
+
+                abstract class BasePipe
+
+                abstract class MidPipe : BasePipe()
+
+                class LeafPipe : MidPipe() {
+                    val events = Channel<Int>()
+                }
+                """.trimIndent()
 
             withSourceScope(mapOf("Pipe.kt" to source)) { scope, _ -> shouldNotThrowAny { scope.assertArchitecture("demo") } }
         }
         should("fail on two ViewModel classes that extend each other") {
             shouldFailWith(
                 "classes named ViewModel extend ViewModel",
-                mapOf("Loop.kt" to "package demo.ui\n\nclass AViewModel : BViewModel()\n\nclass BViewModel : AViewModel()\n"),
+                mapOf(
+                    "Loop.kt" to
+                        """
+                        package demo.ui
+
+                        class AViewModel : BViewModel()
+
+                        class BViewModel : AViewModel()
+                        """.trimIndent(),
+                ),
                 classes = listOf("AViewModel", "BViewModel"),
             )
         }
         should("accept a ViewModel cycle that also reaches ViewModel") {
-            val source = "package demo.ui\n\nclass AViewModel : BViewModel()\n\nclass BViewModel : AViewModel(), ViewModel\n"
+            val source =
+                """
+                package demo.ui
+
+                class AViewModel : BViewModel()
+
+                class BViewModel : AViewModel(), ViewModel
+                """.trimIndent()
 
             withSourceScope(mapOf("Loop.kt" to source)) { scope, _ -> shouldNotThrowAny { scope.assertArchitecture("demo") } }
         }
@@ -213,24 +373,53 @@ class AssertArchitectureTest : ShouldSpec() {
                 "kotlinx.coroutines.flow.receiveAsFlow",
                 "kotlinx.coroutines.flow.shareIn",
             ).forEach { banned ->
-                val source = "package demo.ui\n\nimport $banned\n\nclass ProbeViewModel : ViewModel()\n"
+                val source =
+                    """
+                    package demo.ui
+
+                    import $banned
+
+                    class ProbeViewModel : ViewModel()
+                    """.trimIndent()
                 shouldFailWith(stateOnlyRule, mapOf("ProbeViewModel.kt" to source))
             }
         }
         should("allow a Channel in a file without a ViewModel") {
             val source =
-                "package demo.data\n\nimport kotlinx.coroutines.channels.Channel\n\nclass Pipe {\n    val events = Channel<Int>()\n}\n"
+                """
+                package demo.data
+
+                import kotlinx.coroutines.channels.Channel
+
+                class Pipe {
+                    val events = Channel<Int>()
+                }
+                """.trimIndent()
 
             withSourceScope(mapOf("Pipe.kt" to source)) { scope, _ -> shouldNotThrowAny { scope.assertArchitecture("demo") } }
         }
         should("fail when a HiltViewModel lacks an Inject constructor") {
             shouldFailWith(
                 "HiltViewModel classes use Inject constructor",
-                mapOf("Main.kt" to "package demo.ui\n\n@HiltViewModel\nclass MainViewModel : ViewModel()\n"),
+                mapOf(
+                    "Main.kt" to
+                        """
+                        package demo.ui
+
+                        @HiltViewModel
+                        class MainViewModel : ViewModel()
+                        """.trimIndent(),
+                ),
             )
         }
         should("accept a HiltViewModel with an Inject constructor") {
-            val source = "package demo.ui\n\n@HiltViewModel\nclass MainViewModel @Inject constructor() : ViewModel()\n"
+            val source =
+                """
+                package demo.ui
+
+                @HiltViewModel
+                class MainViewModel @Inject constructor() : ViewModel()
+                """.trimIndent()
 
             withSourceScope(mapOf("Main.kt" to source)) { scope, _ -> shouldNotThrowAny { scope.assertArchitecture("demo") } }
         }

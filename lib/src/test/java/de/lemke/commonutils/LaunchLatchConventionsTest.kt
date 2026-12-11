@@ -246,11 +246,13 @@ class LaunchLatchConventionsTest : ShouldSpec() {
             LaunchLatchConventions.violations(source) shouldBe listOf(LaunchLatchViolation(2, "startActivity"))
         }
         should("ignore a launch in a raw string") {
+            @Suppress("StringShouldBeRawString")
             val source = "val text = \"\"\"\nstartActivity(intent)\n\"\"\"\nstartActivity(intent)"
 
             LaunchLatchConventions.violations(source) shouldBe listOf(LaunchLatchViolation(4, "startActivity"))
         }
         should("ignore a launch and a show in string templates") {
+            @Suppress("StringShouldBeRawString")
             val source = "val text = \"\${dialog.show()} \${\"startActivity(x)\"}\"\nstartActivity(intent)"
 
             LaunchLatchConventions.violations(source) shouldBe listOf(LaunchLatchViolation(2, "startActivity"))
@@ -436,8 +438,23 @@ class LaunchLatchConventionsTest : ShouldSpec() {
         should("list every hit of a scope as project path, line and match") {
             val dir = createTempDirectory(Path("build", "tmp").toAbsolutePath(), "launch-latch")
             try {
-                dir.resolve("Clean.kt").writeText("package demo\n\nfun clean() = startActivityForOutcome(intent)\n")
-                dir.resolve("Hits.kt").writeText("package demo\n\nfun open() {\n    startActivity(intent)\n    dialog.show()\n}\n")
+                dir.resolve("Clean.kt").writeText(
+                    """
+                    package demo
+
+                    fun clean() = startActivityForOutcome(intent)
+                    """.trimIndent(),
+                )
+                dir.resolve("Hits.kt").writeText(
+                    """
+                    package demo
+
+                    fun open() {
+                        startActivity(intent)
+                        dialog.show()
+                    }
+                    """.trimIndent(),
+                )
                 val scope = Konsist.scopeFromExternalDirectories(listOf(dir.toString()))
                 val hitsPath = "/lib/build/tmp/${dir.name}/Hits.kt"
 
@@ -449,7 +466,7 @@ class LaunchLatchConventionsTest : ShouldSpec() {
             }
         }
         should("print a Windows project path with / separators") {
-            portableProjectPath("\\lib\\build\\tmp\\demo\\ui\\Hits.kt", separator = '\\') shouldBe "/lib/build/tmp/demo/ui/Hits.kt"
+            portableProjectPath("""\lib\build\tmp\demo\ui\Hits.kt""", separator = '\\') shouldBe "/lib/build/tmp/demo/ui/Hits.kt"
         }
         should("keep a backslash in a Unix file name") {
             portableProjectPath("/lib/build/tmp/demo/a\\b.kt", separator = '/') shouldBe "/lib/build/tmp/demo/a\\b.kt"
@@ -457,8 +474,20 @@ class LaunchLatchConventionsTest : ShouldSpec() {
         should("pass a scope of clean files") {
             val dir = createTempDirectory("launch-latch")
             try {
-                dir.resolve("Clean.kt").writeText("package demo\n\nfun clean() = startActivityForOutcome(intent)\n")
-                dir.resolve("Toasts.kt").writeText("package demo\n\nfun done() = Toast.makeText(this, R.string.x, 0).show()\n")
+                dir.resolve("Clean.kt").writeText(
+                    """
+                    package demo
+
+                    fun clean() = startActivityForOutcome(intent)
+                    """.trimIndent(),
+                )
+                dir.resolve("Toasts.kt").writeText(
+                    """
+                    package demo
+
+                    fun done() = Toast.makeText(this, R.string.x, 0).show()
+                    """.trimIndent(),
+                )
                 val scope = Konsist.scopeFromExternalDirectories(listOf(dir.toString()))
 
                 shouldNotThrowAny { scope.assertLaunchLatchConventions() }

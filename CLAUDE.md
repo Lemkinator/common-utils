@@ -186,9 +186,9 @@ git config core.hooksPath .githooks
 `lib/lint.xml` lists the approved Overdraw files.
 
 Detekt runs with type resolution through `./gradlew detektMain detektTest`: together they analyze every source set once.
-The `release` tasks skip the source sets `debug` already analyzes. `build-logic/src/main/kotlin/commonutils.android-library.gradle.kts`
-adds each component's javac output to its task classpath, so generated view binding, `BuildConfig` and Hilt classes
-resolve. Each report's `number of kt files` line counts the analyzed files. The androidTest task skips `src/testShared`,
+The `release` tasks skip the source sets `debug` already analyzes. The plugin adds each component's compiled classes
+to the task's `libraries`, so generated view binding, `BuildConfig` and Hilt classes resolve. Each report's
+`number of kt files` line counts the analyzed files. The androidTest task skips `src/testShared`,
 which the unit-test task analyzes. `check` depends on, and CI runs, `detektMain` and `detektTest`, not the plain `detekt`
 task, which has no type resolution, so rules that need it stay silent. The pre-commit hook runs plain `detekt` only, so
 type-aware rules run in `check` and CI. The hook does not replace `./gradlew detektMain detektTest`; run it before you push.

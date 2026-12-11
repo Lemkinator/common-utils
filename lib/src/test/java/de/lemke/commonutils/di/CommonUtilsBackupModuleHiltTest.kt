@@ -172,6 +172,7 @@ class CommonUtilsBackupModuleSignerHiltTest {
     }
 
     @Test
+    @Suppress("StringShouldBeRawString")
     fun `an app that binds a signer exports a signature naming its key`(): Unit =
         runBlocking {
             sharedStore += Item("a", 1)
