@@ -38,6 +38,15 @@ class URLUtilsTest : ShouldSpec(
             should("prepend https to path without scheme") {
                 "example.com/path".withHttps() shouldBe "https://example.com/path"
             }
+            should("leave upper-case HTTPS URL unchanged") {
+                "HTTPS://x.com".withHttps() shouldBe "HTTPS://x.com"
+            }
+            should("leave capitalized Http URL unchanged") {
+                "Http://x.com".withHttps() shouldBe "Http://x.com"
+            }
+            should("leave mixed-case hTtPs URL unchanged") {
+                "hTtPs://x.com".withHttps() shouldBe "hTtPs://x.com"
+            }
         }
         context("withoutHttps") {
             should("remove https scheme") {
