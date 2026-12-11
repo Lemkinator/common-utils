@@ -25,7 +25,6 @@ import org.gradle.api.file.Directory
 import org.gradle.api.provider.Provider
 import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 plugins {
     id("com.android.library")
@@ -169,14 +168,6 @@ extensions.configure<LibraryAndroidComponentsExtension> {
                 .withType<Detekt>()
                 .named { it == "detekt${component.name.replaceFirstChar(Char::uppercase)}" }
                 .configureEach {
-                    val kotlinc = tasks.named<KotlinCompile>(component.computeTaskName("compile", "Kotlin"))
-                    val javac = tasks.named<JavaCompile>(component.computeTaskName("compile", "JavaWithJavac"))
-                    // from() discards the plugin's default classpath (compile libraries and classes dirs), so both are added back.
-                    classpath.from(
-                        kotlinc.map { it.libraries },
-                        kotlinc.flatMap { it.destinationDirectory },
-                        javac.flatMap { it.destinationDirectory },
-                    )
                     if (variant.buildType != referenceBuildType) {
                         exclude { element -> referenceSourceDirs.get().any { element.file.startsWith(it) } }
                     }
