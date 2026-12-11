@@ -28,8 +28,9 @@ import java.net.URLEncoder
 
 private const val TAG = "URLUtils"
 
-/** Returns this string with an `https://` prefix, unless it already starts with `http://` or `https://`. */
-public fun String.withHttps(): String = if (this.startsWith("http://") || this.startsWith("https://")) this else "https://$this"
+/** Returns this string with an `https://` prefix, unless it already starts with `http://` or `https://` in any letter case. */
+public fun String.withHttps(): String =
+    if (startsWith("http://", ignoreCase = true) || startsWith("https://", ignoreCase = true)) this else "https://$this"
 
 private val WEB_SCHEMES = setOf("http", "https")
 private val SCP_LIKE_URL = Regex("""^[\w.-]+@([\w.-]+):(?!//)/?(.+?)(?:\.git)?/?$""")
