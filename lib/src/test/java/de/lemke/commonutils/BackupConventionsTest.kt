@@ -24,15 +24,33 @@ class BackupConventionsTest : ShouldSpec(
     {
         should("fail on an @Entity @Serializable class") {
             val source =
-                "package demo\n\nimport androidx.room.Entity\nimport kotlinx.serialization.Serializable\n\n" +
-                    "@Entity\n@Serializable\ndata class UrlDb(val shortURL: String)\n"
+                """
+                package demo
+
+                import androidx.room.Entity
+                import kotlinx.serialization.Serializable
+
+                @Entity
+                @Serializable
+                data class UrlDb(val shortURL: String)
+                """.trimIndent()
 
             withSourceScope(source) { scope -> shouldThrow<KoAssertionFailedException> { scope.assertBackupConventions() } }
         }
         should("pass on separate entity and DTO classes") {
             val source =
-                "package demo\n\nimport androidx.room.Entity\nimport kotlinx.serialization.Serializable\n\n" +
-                    "@Entity\ndata class UrlDb(val shortURL: String)\n\n@Serializable\ndata class UrlBackupEntry(val shortURL: String)\n"
+                """
+                package demo
+
+                import androidx.room.Entity
+                import kotlinx.serialization.Serializable
+
+                @Entity
+                data class UrlDb(val shortURL: String)
+
+                @Serializable
+                data class UrlBackupEntry(val shortURL: String)
+                """.trimIndent()
 
             withSourceScope(source) { scope -> shouldNotThrowAny { scope.assertBackupConventions() } }
         }

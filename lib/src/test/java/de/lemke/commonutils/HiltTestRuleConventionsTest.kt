@@ -98,7 +98,16 @@ class HiltTestRuleConventionsTest : ShouldSpec() {
             withScope(mapOf("Unpackaged.kt" to source)) { it.problems() shouldBe null }
         }
         should("pass a rule ordered before the other rules") {
-            val body = "$outermost\n\n    @get:Rule(order = 1)\n    val other = Other()\n\n    @get:Rule(2)\n    val another = Other()"
+            val body =
+                """
+                |$outermost
+                |
+                |    @get:Rule(order = 1)
+                |    val other = Other()
+                |
+                |    @get:Rule(2)
+                |    val another = Other()
+                """.trimMargin()
             withScope(mapOf("Ok.kt" to hiltTest(body))) { it.problems() shouldBe null }
         }
         should("pass the rule constructed by named argument, with a declared type or by qualified name") {
@@ -122,7 +131,15 @@ class HiltTestRuleConventionsTest : ShouldSpec() {
             withScope(sources) { it.problems() shouldBe null }
         }
         should("ignore a class without HiltAndroidTest") {
-            val source = "package demo\n\nclass Plain {\n    @get:Rule\n    val a = Other()\n}\n"
+            val source =
+                """
+                package demo
+
+                class Plain {
+                    @get:Rule
+                    val a = Other()
+                }
+                """.trimIndent()
             withScope(mapOf("Plain.kt" to source)) { it.problems() shouldBe null }
         }
         should("report a test without the rule") {
@@ -140,7 +157,13 @@ class HiltTestRuleConventionsTest : ShouldSpec() {
             withScope(mapOf("Other.kt" to hiltTest(body))) { it.problems()!! shouldContain NO_RULE }
         }
         should("report two rules") {
-            val body = "$outermost\n\n    @get:Rule(order = 1)\n    val second = HiltTestRule(this)"
+            val body =
+                """
+                |$outermost
+                |
+                |    @get:Rule(order = 1)
+                |    val second = HiltTestRule(this)
+                """.trimMargin()
             withScope(mapOf("Two.kt" to hiltTest(body))) { it.problems()!! shouldContain NO_RULE }
         }
         should("report a rule without an explicit order") {
@@ -153,10 +176,27 @@ class HiltTestRuleConventionsTest : ShouldSpec() {
         }
         should("report a rule that another rule precedes or ties with, or one without an explicit order follows") {
             val before =
-                "    @get:Rule(order = 0)\n    val other = Other()\n\n    @get:Rule(order = 1)\n" +
-                    "    val hiltRule = HiltTestRule(this)"
-            val tie = "$outermost\n\n    @get:Rule(order = 0)\n    val other = Other()"
-            val implicit = "$outermost\n\n    @get:Rule\n    val other = Other()"
+                """
+                |    @get:Rule(order = 0)
+                |    val other = Other()
+                |
+                |    @get:Rule(order = 1)
+                |    val hiltRule = HiltTestRule(this)
+                """.trimMargin()
+            val tie =
+                """
+                |$outermost
+                |
+                |    @get:Rule(order = 0)
+                |    val other = Other()
+                """.trimMargin()
+            val implicit =
+                """
+                |$outermost
+                |
+                |    @get:Rule
+                |    val other = Other()
+                """.trimMargin()
             val sources = mapOf("Before.kt" to hiltTest(before), "Tie.kt" to hiltTest(tie), "Implicit.kt" to hiltTest(implicit))
             val message = withScope(sources) { it.problems() }
 
@@ -168,7 +208,13 @@ class HiltTestRuleConventionsTest : ShouldSpec() {
             withScope(mapOf("Constant.kt" to hiltTest(body))) { it.problems()!! shouldContain NOT_OUTERMOST }
         }
         should("report a @Rule function") {
-            val body = "$outermost\n\n    @Rule\n    fun extra() = Other()"
+            val body =
+                """
+                |$outermost
+                |
+                |    @Rule
+                |    fun extra() = Other()
+                """.trimMargin()
             withScope(mapOf("Fun.kt" to hiltTest(body))) { it.problems()!! shouldContain RULE_FUNCTION }
         }
         should("report a raw HiltAndroidRule through its import") {
@@ -176,12 +222,30 @@ class HiltTestRuleConventionsTest : ShouldSpec() {
             withScope(mapOf("Raw.kt" to hiltTest(outermost, imports = imports))) { it.problems()!! shouldContain RAW_RULE }
         }
         should("report a raw HiltAndroidRule by qualified type") {
-            val body = "$outermost\n\n    @get:Rule(order = 1)\n    val raw: dagger.hilt.android.testing.HiltAndroidRule = Other()"
+            val body =
+                """
+                |$outermost
+                |
+                |    @get:Rule(order = 1)
+                |    val raw: dagger.hilt.android.testing.HiltAndroidRule = Other()
+                """.trimMargin()
             withScope(mapOf("Raw.kt" to hiltTest(body))) { it.problems()!! shouldContain RAW_RULE }
         }
         should("report a RuleChain, aliased or not") {
-            val chain = "$outermost\n\n    @get:Rule(order = 1)\n    val chain = RuleChain.outerRule(Other())"
-            val aliased = "$outermost\n\n    @get:Rule(order = 1)\n    val chain = Chain.outerRule(Other())"
+            val chain =
+                """
+                |$outermost
+                |
+                |    @get:Rule(order = 1)
+                |    val chain = RuleChain.outerRule(Other())
+                """.trimMargin()
+            val aliased =
+                """
+                |$outermost
+                |
+                |    @get:Rule(order = 1)
+                |    val chain = Chain.outerRule(Other())
+                """.trimMargin()
             val sources =
                 mapOf(
                     "Chain.kt" to hiltTest(chain, imports = "$FIXTURE_IMPORT\n    import org.junit.rules.RuleChain"),

@@ -20,6 +20,8 @@ import io.kotest.matchers.shouldBe
 
 private const val FILE_START = "{\"entries\":["
 private const val FILE_END = "]}"
+
+@Suppress("StringShouldBeRawString")
 private const val ENTRY_START = "{\"key\":\""
 private const val ENTRY_END = "\"}"
 
@@ -44,6 +46,7 @@ class JsonLimitsTest : ShouldSpec(
             fileOf(string).withinJsonLimits() shouldBe false
         }
         should("count a member of the file object like an entry") {
+            @Suppress("StringShouldBeRawString")
             val member = "{\"extra\":\"" + "a".repeat(MAX_ENTRY_BYTES) + "\",\"entries\":[]}"
 
             bytesOf(member).withinJsonLimits() shouldBe false

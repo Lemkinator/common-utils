@@ -23,7 +23,7 @@ import io.kotest.matchers.shouldBe
 
 private const val NO_COVERAGE = "NoCoverage"
 
-private val GETTER_MARK = Regex("@(?:\\w+\\.)*$NO_COVERAGE\\b")
+private val GETTER_MARK = Regex("""@(?:\w+\.)*$NO_COVERAGE\b""")
 
 /** Names every declaration that carries `@NoCoverage` and is not an `inline` function. */
 private fun KoScope.misplacedNoCoverage(): List<String> =
