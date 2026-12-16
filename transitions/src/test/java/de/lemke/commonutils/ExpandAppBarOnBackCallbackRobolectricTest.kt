@@ -26,9 +26,11 @@ import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.AppBarLayout.LayoutParams.SCROLL_FLAG_EXIT_UNTIL_COLLAPSED
 import com.google.android.material.appbar.AppBarLayout.LayoutParams.SCROLL_FLAG_SCROLL
 import de.lemke.commonutils.ui.utils.ExpandAppBarOnBackCallback
+import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.string.shouldContain
 import java.time.Duration
 import org.junit.Rule
 import org.junit.Test
@@ -36,6 +38,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 
 @RunWith(RobolectricTestRunner::class)
@@ -45,9 +48,10 @@ class ExpandAppBarOnBackCallbackRobolectricTest {
     val destroyActivities = DestroyActivitiesRule()
 
     private class Screen(
-        val activity: AppCompatActivity,
+        val controller: ActivityController<AppCompatActivity>,
         val appBar: AppBarLayout,
     ) {
+        val activity: AppCompatActivity get() = controller.get()
         val dispatcher: OnBackPressedDispatcher get() = activity.onBackPressedDispatcher
         val offset: Int
             get() = ((appBar.layoutParams as CoordinatorLayout.LayoutParams).behavior as AppBarLayout.Behavior).topAndBottomOffset
@@ -58,19 +62,19 @@ class ExpandAppBarOnBackCallbackRobolectricTest {
 
     private fun idleAnimations() = shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
 
-    private fun screen(): Screen {
-        val activity =
+    private fun screen(scrollFlags: Int = SCROLL_FLAG_SCROLL or SCROLL_FLAG_EXIT_UNTIL_COLLAPSED): Screen {
+        val controller =
             Robolectric
                 .buildActivity(AppCompatActivity::class.java)
                 .setup()
                 .track(destroyActivities)
-                .get()
+        val activity = controller.get()
         val appBar =
             AppBarLayout(activity).apply {
                 addView(
                     View(activity),
                     AppBarLayout.LayoutParams(MATCH_PARENT, HEADER_HEIGHT).apply {
-                        scrollFlags = SCROLL_FLAG_SCROLL or SCROLL_FLAG_EXIT_UNTIL_COLLAPSED
+                        this.scrollFlags = scrollFlags
                     },
                 )
             }
@@ -80,7 +84,7 @@ class ExpandAppBarOnBackCallbackRobolectricTest {
             },
         )
         idle()
-        return Screen(activity, appBar)
+        return Screen(controller, appBar)
     }
 
     private fun Screen.register(callback: ExpandAppBarOnBackCallback) = dispatcher.addCallback(activity, callback)
@@ -111,6 +115,11 @@ class ExpandAppBarOnBackCallbackRobolectricTest {
         idleAnimations()
     }
 
+    private fun Screen.commit() {
+        dispatcher.onBackPressed()
+        idleAnimations()
+    }
+
     private fun backEvent(progress: Float) = BackEventCompat(10f, 500f, progress, BackEventCompat.EDGE_LEFT)
 
     @Test
@@ -124,6 +133,14 @@ class ExpandAppBarOnBackCallbackRobolectricTest {
         screen.expand()
 
         ExpandAppBarOnBackCallback(screen.appBar).isEnabled.shouldBeFalse()
+    }
+
+    @Test
+    fun `callback built on an already collapsed header is enabled`() {
+        val screen = screen()
+        screen.collapse()
+
+        ExpandAppBarOnBackCallback(screen.appBar).isEnabled.shouldBeTrue()
     }
 
     @Test
@@ -161,6 +178,89 @@ class ExpandAppBarOnBackCallbackRobolectricTest {
         callback.isEligible = true
 
         callback.isEnabled.shouldBeTrue()
+    }
+
+    @Test
+    fun `callback turns off when a collapsed header becomes not eligible`() {
+        val screen = screen()
+        val callback = ExpandAppBarOnBackCallback(screen.appBar)
+        screen.collapse()
+        callback.isEnabled.shouldBeTrue()
+
+        callback.isEligible = false
+
+        callback.isEnabled.shouldBeFalse()
+    }
+
+    @Test
+    fun `an eligibility change during a back gesture applies after the gesture is cancelled`() {
+        val screen = screen()
+        val callback = ExpandAppBarOnBackCallback(screen.appBar)
+        screen.register(callback)
+        screen.collapse()
+        screen.start()
+        screen.progress(0.2f)
+
+        callback.isEligible = false
+        callback.isEnabled.shouldBeTrue()
+        screen.cancel()
+
+        screen.offset shouldBe screen.collapsedOffset
+        callback.isEnabled.shouldBeFalse()
+    }
+
+    @Test
+    fun `an eligibility change during a back gesture applies after the back is committed`() {
+        val screen = screen()
+        val callback = ExpandAppBarOnBackCallback(screen.appBar)
+        screen.register(callback)
+        screen.collapse()
+        screen.start()
+        screen.progress(0.2f)
+
+        callback.isEligible = false
+        callback.isEnabled.shouldBeTrue()
+        screen.commit()
+        screen.collapse()
+
+        callback.isEnabled.shouldBeFalse()
+    }
+
+    @Test
+    fun `callback intercepts back only while the activity is started`() {
+        val screen = screen()
+        val callback = ExpandAppBarOnBackCallback(screen.appBar)
+        screen.register(callback)
+        screen.collapse()
+        screen.dispatcher.hasEnabledCallbacks().shouldBeTrue()
+
+        screen.controller.pause().stop()
+        screen.dispatcher.hasEnabledCallbacks().shouldBeFalse()
+
+        screen.controller
+            .restart()
+            .start()
+            .resume()
+        screen.dispatcher.hasEnabledCallbacks().shouldBeTrue()
+    }
+
+    @Test
+    fun `callback follows a header that expanded while the activity was stopped`() {
+        val screen = screen()
+        val callback = ExpandAppBarOnBackCallback(screen.appBar)
+        screen.register(callback)
+        screen.collapse()
+        screen.controller.pause().stop()
+
+        screen.expand()
+        callback.isEnabled.shouldBeFalse()
+        screen.controller
+            .restart()
+            .start()
+            .resume()
+
+        callback.isEnabled.shouldBeFalse()
+        screen.dispatcher.hasEnabledCallbacks().shouldBeFalse()
     }
 
     @Test
@@ -362,9 +462,112 @@ class ExpandAppBarOnBackCallbackRobolectricTest {
     }
 
     @Test
-    fun `default thresholds are 0_5 to expand and 0_3 to collapse`() {
-        ExpandAppBarOnBackCallback.DEFAULT_EXPAND_THRESHOLD shouldBe 0.5f
-        ExpandAppBarOnBackCallback.DEFAULT_COLLAPSE_THRESHOLD shouldBe 0.3f
+    fun `default thresholds expand above 0_5 and collapse below 0_3 of the eased progress`() {
+        val screen = screen()
+        screen.register(ExpandAppBarOnBackCallback(screen.appBar))
+        screen.collapse()
+        screen.start()
+
+        screen.progress(0.12f)
+        screen.offset shouldBe screen.collapsedOffset
+
+        screen.progress(0.13f)
+        screen.offset shouldBe 0
+
+        screen.progress(0.052f)
+        screen.offset shouldBe 0
+
+        screen.progress(0.045f)
+        screen.offset shouldBe screen.collapsedOffset
+    }
+
+    @Test
+    fun `callback stays disabled for a header without a scroll range`() {
+        val screen = screen(scrollFlags = 0)
+        screen.appBar.totalScrollRange shouldBe 0
+        val callback = ExpandAppBarOnBackCallback(screen.appBar)
+        screen.register(callback)
+        callback.isEnabled.shouldBeFalse()
+
+        screen.appBar.requestLayout()
+        idle()
+
+        screen.offset shouldBe 0
+        callback.isEnabled.shouldBeFalse()
+        screen.dispatcher.hasEnabledCallbacks().shouldBeFalse()
+    }
+
+    @Test
+    fun `back finishes the activity for a header without a scroll range`() {
+        val screen = screen(scrollFlags = 0)
+        screen.register(ExpandAppBarOnBackCallback(screen.appBar))
+        screen.appBar.requestLayout()
+        idle()
+
+        screen.dispatcher.onBackPressed()
+
+        screen.activity.isFinishing.shouldBeTrue()
+    }
+
+    @Test
+    fun `an expand threshold below zero is rejected`() {
+        val screen = screen()
+
+        shouldThrow<IllegalArgumentException> {
+            ExpandAppBarOnBackCallback(screen.appBar, expandThreshold = -0.1f, collapseThreshold = -0.2f)
+        }.message shouldContain "expandThreshold must be in 0..1 but was -0.1"
+    }
+
+    @Test
+    fun `an expand threshold above one is rejected`() {
+        val screen = screen()
+
+        shouldThrow<IllegalArgumentException> {
+            ExpandAppBarOnBackCallback(screen.appBar, expandThreshold = 1.1f, collapseThreshold = 0.3f)
+        }.message shouldContain "expandThreshold must be in 0..1 but was 1.1"
+    }
+
+    @Test
+    fun `a collapse threshold below zero is rejected`() {
+        val screen = screen()
+
+        shouldThrow<IllegalArgumentException> {
+            ExpandAppBarOnBackCallback(screen.appBar, expandThreshold = 0.5f, collapseThreshold = -0.1f)
+        }.message shouldContain "collapseThreshold must be in 0..1 but was -0.1"
+    }
+
+    @Test
+    fun `a collapse threshold above one is rejected`() {
+        val screen = screen()
+
+        shouldThrow<IllegalArgumentException> {
+            ExpandAppBarOnBackCallback(screen.appBar, expandThreshold = 1f, collapseThreshold = 1.1f)
+        }.message shouldContain "collapseThreshold must be in 0..1 but was 1.1"
+    }
+
+    @Test
+    fun `a collapse threshold equal to the expand threshold is rejected`() {
+        val screen = screen()
+
+        shouldThrow<IllegalArgumentException> {
+            ExpandAppBarOnBackCallback(screen.appBar, expandThreshold = 0.5f, collapseThreshold = 0.5f)
+        }.message shouldContain "collapseThreshold (0.5) must be below expandThreshold (0.5)"
+    }
+
+    @Test
+    fun `a collapse threshold above the expand threshold is rejected`() {
+        val screen = screen()
+
+        shouldThrow<IllegalArgumentException> {
+            ExpandAppBarOnBackCallback(screen.appBar, expandThreshold = 0.3f, collapseThreshold = 0.5f)
+        }.message shouldContain "collapseThreshold (0.5) must be below expandThreshold (0.3)"
+    }
+
+    @Test
+    fun `thresholds at the bounds of the range are accepted`() {
+        val screen = screen()
+
+        ExpandAppBarOnBackCallback(screen.appBar, expandThreshold = 1f, collapseThreshold = 0f).isEnabled.shouldBeFalse()
     }
 
     private companion object {

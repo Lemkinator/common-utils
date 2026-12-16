@@ -25,11 +25,19 @@ import com.google.android.material.appbar.AppBarLayout
  * Back handler for a screen with a collapsing [appBar]: back expands a collapsed header before the screen closes.
  *
  * It is enabled only while the header is collapsed and [isEligible] is true, so the system draws its own predictive
- * back otherwise. While a back gesture runs, the header expands once the eased gesture progress passes
- * [expandThreshold] and collapses again when it falls below [collapseThreshold]; a cancelled gesture collapses it and a
- * committed back expands it. Register the callback with `OnBackPressedDispatcher.addCallback(owner, callback)`.
+ * back otherwise. A header with no scroll range has nothing to expand and never counts as collapsed. While a back
+ * gesture runs, the header expands once the eased gesture progress passes [expandThreshold] and collapses again when it
+ * falls below [collapseThreshold]; a cancelled gesture collapses it and a committed back expands it.
  *
- * The callback observes [appBar] for as long as the app bar lives, so create it with the screen that owns [appBar].
+ * Register the callback with `OnBackPressedDispatcher.addCallback(owner, callback)`: with the activity in an activity,
+ * with `viewLifecycleOwner` in a fragment. The offset listener stays on [appBar] for the life of that view, so create
+ * one callback per view.
+ *
+ * @param expandThreshold eased progress above which the header expands, in `0f..1f`.
+ * @param collapseThreshold eased progress below which an expanding header collapses again, in `0f..1f` and below
+ * [expandThreshold].
+ * @throws IllegalArgumentException if a threshold lies outside `0f..1f` or [collapseThreshold] is not below
+ * [expandThreshold].
  */
 @MainThread
 public class ExpandAppBarOnBackCallback(
@@ -40,6 +48,7 @@ public class ExpandAppBarOnBackCallback(
     private val progressInterpolator = PathInterpolatorCompat.create(0f, 0f, 0f, 1f)
     private var isGestureRunning = false
     private var isExpanding = false
+    private val isExpandable: Boolean get() = appBar.totalScrollRange > 0
 
     /** Whether the screen currently shows the collapsing header, for example not in landscape or multi-window. */
     public var isEligible: Boolean = true
@@ -49,6 +58,11 @@ public class ExpandAppBarOnBackCallback(
         }
 
     init {
+        require(expandThreshold in 0f..1f) { "expandThreshold must be in 0..1 but was $expandThreshold" }
+        require(collapseThreshold in 0f..1f) { "collapseThreshold must be in 0..1 but was $collapseThreshold" }
+        require(collapseThreshold < expandThreshold) {
+            "collapseThreshold ($collapseThreshold) must be below expandThreshold ($expandThreshold)"
+        }
         appBar.addOnOffsetChangedListener { layout, verticalOffset ->
             updateEnabled(layout.totalScrollRange + verticalOffset == 0)
         }
@@ -87,7 +101,7 @@ public class ExpandAppBarOnBackCallback(
 
     private fun updateEnabled(collapsed: Boolean) {
         if (isGestureRunning) return
-        isEnabled = collapsed && isEligible
+        isEnabled = collapsed && isExpandable && isEligible
     }
 
     public companion object {
