@@ -6,6 +6,23 @@ public abstract interface class de/lemke/commonutils/data/InAppReviewCooldown {
 public abstract interface annotation class de/lemke/commonutils/transitions/InternalCommonUtilsApi : java/lang/annotation/Annotation {
 }
 
+public final class de/lemke/commonutils/ui/utils/ExpandAppBarOnBackCallback : androidx/activity/OnBackPressedCallback {
+	public static final field Companion Lde/lemke/commonutils/ui/utils/ExpandAppBarOnBackCallback$Companion;
+	public static final field DEFAULT_COLLAPSE_THRESHOLD F
+	public static final field DEFAULT_EXPAND_THRESHOLD F
+	public fun <init> (Lcom/google/android/material/appbar/AppBarLayout;FF)V
+	public synthetic fun <init> (Lcom/google/android/material/appbar/AppBarLayout;FFILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public fun handleOnBackCancelled ()V
+	public fun handleOnBackPressed ()V
+	public fun handleOnBackProgressed (Landroidx/activity/BackEventCompat;)V
+	public fun handleOnBackStarted (Landroidx/activity/BackEventCompat;)V
+	public final fun isEligible ()Z
+	public final fun setEligible (Z)V
+}
+
+public final class de/lemke/commonutils/ui/utils/ExpandAppBarOnBackCallback$Companion {
+}
+
 public abstract interface class de/lemke/commonutils/ui/utils/InAppReview {
 	public abstract fun canShow ()Z
 	public abstract fun showIfPossible (Landroidx/appcompat/app/AppCompatActivity;)V

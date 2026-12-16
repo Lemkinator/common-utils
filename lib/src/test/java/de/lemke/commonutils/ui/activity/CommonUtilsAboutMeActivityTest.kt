@@ -518,6 +518,16 @@ class CommonUtilsAboutMeActivityTest {
 
     @Test
     @Config(sdk = [36], qualifiers = "land")
+    fun `collapsed landscape app bar has no scroll range and no enabled back callback`() {
+        val activity = launchActivity()
+        activity.collapseAppBar()
+
+        activity.totalScrollRange shouldBe 0
+        activity.onBackPressedDispatcher.hasEnabledCallbacks() shouldBe false
+    }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "land")
     fun `collapsed landscape app bar leaves back to the activity`() {
         val activity = launchActivity()
         activity.collapseAppBar()
@@ -527,6 +537,33 @@ class CommonUtilsAboutMeActivityTest {
         activity.onBackPressedDispatcher.onBackPressed()
 
         activity.isFinishing.shouldBeTrue()
+    }
+
+    @Test
+    fun `collapsed multi-window app bar has no scroll range and no enabled back callback`() {
+        val activity = launchActivity()
+        activity.collapseAppBar()
+        activity.onBackPressedDispatcher.hasEnabledCallbacks() shouldBe true
+        shadowOf(activity).setInMultiWindowMode(true)
+
+        activity.onConfigurationChanged(activity.portraitConfig())
+        shadowOf(Looper.getMainLooper()).idle()
+
+        activity.totalScrollRange shouldBe 0
+        activity.onBackPressedDispatcher.hasEnabledCallbacks() shouldBe false
+    }
+
+    @Test
+    fun `entering multi-window disables the back callback before the app bar is laid out again`() {
+        val activity = launchActivity()
+        activity.collapseAppBar()
+        activity.totalScrollRange shouldBe 1022
+        shadowOf(activity).setInMultiWindowMode(true)
+
+        activity.onConfigurationChanged(activity.portraitConfig())
+
+        activity.totalScrollRange shouldBe 1022
+        activity.onBackPressedDispatcher.hasEnabledCallbacks() shouldBe false
     }
 
     @Test
