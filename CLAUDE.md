@@ -187,11 +187,11 @@ git config core.hooksPath .githooks
 
 Detekt runs with type resolution through `./gradlew detektMain detektTest`: together they analyze every source set once.
 The `release` tasks skip the source sets `debug` already analyzes. The plugin adds each component's compiled classes
-to the task's `libraries`, so generated view binding, `BuildConfig` and Hilt classes resolve. Each report's
-`number of kt files` line counts the analyzed files. The androidTest task skips `src/testShared`,
-which the unit-test task analyzes. `check` depends on, and CI runs, `detektMain` and `detektTest`, not the plain `detekt`
-task, which has no type resolution, so rules that need it stay silent. The pre-commit hook runs plain `detekt` only, so
-type-aware rules run in `check` and CI. The hook does not replace `./gradlew detektMain detektTest`; run it before you push.
+to the task's `libraries`, so generated view binding, `BuildConfig` and Hilt classes resolve. The androidTest task
+skips `src/testShared`, which the unit-test task analyzes. `check` depends on, and CI runs, `detektMain` and
+`detektTest`, not the plain `detekt` task, which has no type resolution, so rules that need it stay silent. The
+pre-commit hook runs plain `detekt` only, so type-aware rules run in `check` and CI. The hook does not replace
+`./gradlew detektMain detektTest`; run it before you push.
 
 The hook runs `spotlessCheck detekt` and exits 1 with a `./gradlew spotlessApply` reminder on failure. If the build queue
 exits 75 or 76, nothing ran: the hook exits with that code and a message that says so. It also fails fast
