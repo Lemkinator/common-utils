@@ -518,6 +518,15 @@ class CommonUtilsAboutMeActivityTest {
 
     @Test
     @Config(sdk = [36], qualifiers = "land")
+    fun `collapsed landscape app bar has no enabled back callback`() {
+        val activity = launchActivity()
+        activity.collapseAppBar()
+
+        activity.onBackPressedDispatcher.hasEnabledCallbacks() shouldBe false
+    }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "land")
     fun `collapsed landscape app bar leaves back to the activity`() {
         val activity = launchActivity()
         activity.collapseAppBar()
@@ -527,6 +536,19 @@ class CommonUtilsAboutMeActivityTest {
         activity.onBackPressedDispatcher.onBackPressed()
 
         activity.isFinishing.shouldBeTrue()
+    }
+
+    @Test
+    fun `collapsed multi-window app bar has no enabled back callback`() {
+        val activity = launchActivity()
+        activity.collapseAppBar()
+        activity.onBackPressedDispatcher.hasEnabledCallbacks() shouldBe true
+        shadowOf(activity).setInMultiWindowMode(true)
+
+        activity.onConfigurationChanged(activity.portraitConfig())
+        shadowOf(Looper.getMainLooper()).idle()
+
+        activity.onBackPressedDispatcher.hasEnabledCallbacks() shouldBe false
     }
 
     @Test
