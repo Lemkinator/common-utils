@@ -13,7 +13,7 @@ See `gradle/libs.versions.toml` for SDK and language versions.
 
 - `:transitions` (`io.github.lemkinator:common-utils-transitions`, same version): the Android-only helpers for
   screen changes. It holds `TransformationUtils.kt` (`View.transformTo` only), `PredictiveBackGestureUtils.kt`
-  (`addOnBackLogic` only), `SingleLaunchUtils.kt` (the launch latch), `PopOverOrStartUtils.kt`, `InAppReviewOnBack.kt`, the
+  (`addOnBackLogic` only), `ExpandAppBarOnBackCallback.kt` (back expands a collapsed `AppBarLayout` before the screen closes), `SingleLaunchUtils.kt` (the launch latch), `PopOverOrStartUtils.kt`, `InAppReviewOnBack.kt`, the
   in-app review (`InAppReview`, `PlayInAppReview`, `InAppReviewCooldown`, the Play `review` dependency) and their tests. It depends on
   `oneui-design`, not on `:lib`.
   `WindowKind` (`WindowKind.kt`) is the one source for "this window is a One UI pop-over" (a device other than One UI is always `FullScreen`): every
