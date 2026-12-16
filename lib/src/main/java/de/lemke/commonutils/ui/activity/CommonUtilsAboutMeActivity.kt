@@ -23,21 +23,16 @@ import android.os.Build
 import android.os.Build.VERSION.SDK_INT
 import android.os.Bundle
 import android.view.WindowInsets.Type.systemBars
-import androidx.activity.BackEventCompat
-import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
-import androidx.core.view.animation.PathInterpolatorCompat
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.flowWithLifecycle
-import androidx.lifecycle.lifecycleScope
 import com.google.android.material.appbar.AppBarLayout
 import com.google.android.material.appbar.AppBarLayout.OnOffsetChangedListener
 import de.lemke.commonutils.R
 import de.lemke.commonutils.databinding.ActivityAboutMeBinding
+import de.lemke.commonutils.ui.utils.ExpandAppBarOnBackCallback
 import de.lemke.commonutils.ui.utils.onSingleLaunchClick
 import de.lemke.commonutils.ui.utils.openApp
 import de.lemke.commonutils.ui.utils.openURL
@@ -51,18 +46,13 @@ import dev.oneuiproject.oneui.ktx.setEnableRecursive
 import dev.oneuiproject.oneui.utils.DeviceLayoutUtil.isPortrait
 import dev.oneuiproject.oneui.widget.AdaptiveCoordinatorLayout.Companion.MARGIN_PROVIDER_ADP_DEFAULT
 import kotlin.math.abs
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.launch
 import dev.oneuiproject.oneui.design.R as designR
 
 /** Pre-built About Me screen that presents developer info and an optional share-app action. */
 public class CommonUtilsAboutMeActivity : AppCompatActivity() {
     private lateinit var binding: ActivityAboutMeBinding
     private val appBarListener: AboutAppBarListener = AboutAppBarListener()
-    private val callbackIsActive = MutableStateFlow(false)
-
-    private val backGesture = PredictiveBackGestureController()
+    private lateinit var backCallback: ExpandAppBarOnBackCallback
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -75,13 +65,15 @@ public class CommonUtilsAboutMeActivity : AppCompatActivity() {
         initContent()
         refreshAppBar(resources.configuration)
         setupOnClickListeners()
-        backGesture.register()
+        backCallback = ExpandAppBarOnBackCallback(binding.aboutAppBar)
+        onBackPressedDispatcher.addCallback(this, backCallback)
+        updateBackEligibility()
     }
 
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         refreshAppBar(newConfig)
-        updateCallbackState()
+        updateBackEligibility()
     }
 
     private fun applyInsetIfNeeded() {
@@ -209,20 +201,15 @@ public class CommonUtilsAboutMeActivity : AppCompatActivity() {
                 (BOTTOM_ALPHA_SCALE / alphaRange * (layoutPosition - binding.aboutCTL.height * BOTTOM_FADE_START_RATIO))
                     .coerceIn(0f, MAX_ALPHA)
             binding.aboutBottomContainer.alpha = bottomAlpha / MAX_ALPHA
-            updateCallbackState(appBarLayout.getTotalScrollRange() + verticalOffset == 0)
         }
     }
 
-    private fun updateCallbackState(enable: Boolean? = null) {
-        if (backGesture.isBackProgressing) return
-        callbackIsActive.value =
-            enable ?: (binding.aboutAppBar.seslIsCollapsed() && isPortrait(resources.configuration) && !isInMultiWindowModeCompat)
+    private fun updateBackEligibility() {
+        backCallback.isEligible = isPortrait(resources.configuration) && !isInMultiWindowModeCompat
     }
 
     public companion object {
         private const val PLAY_STORE_DIALOG_TAG = "commonutils_play_store_redirect"
-        private const val BACK_COLLAPSE_THRESHOLD = 0.3f
-        private const val BACK_EXPAND_THRESHOLD = 0.5f
         private const val EXPANDED_HEIGHT_PROPORTION = 0.5f
         private const val SWIPE_UP_FADE_FACTOR = 3f
         private const val BOTTOM_ALPHA_RANGE_RATIO = 0.143f
@@ -232,74 +219,5 @@ public class CommonUtilsAboutMeActivity : AppCompatActivity() {
 
         /** Optional callback invoked when the user taps the share button; defaults to a no-op. */
         public var onShareApp: (activity: Activity) -> Unit = {}
-    }
-
-    /** Drives the app bar's expand/collapse animation in response to predictive-back gesture progress. */
-    private inner class PredictiveBackGestureController {
-        private val progressInterpolator = PathInterpolatorCompat.create(0f, 0f, 0f, 1f)
-
-        var isBackProgressing = false
-            private set
-        private var isExpanding = false
-
-        /** Registers the predictive-back callback with the dispatcher and syncs its initial enabled state. */
-        fun register() {
-            val callback =
-                object : OnBackPressedCallback(callbackIsActive.value) {
-                    override fun handleOnBackPressed() {
-                        onBackPressedHandler()
-                    }
-
-                    override fun handleOnBackStarted(backEvent: BackEventCompat) {
-                        onBackStartedHandler()
-                    }
-
-                    override fun handleOnBackProgressed(backEvent: BackEventCompat) {
-                        onBackProgressedHandler(backEvent)
-                    }
-
-                    override fun handleOnBackCancelled() {
-                        onBackCancelledHandler()
-                    }
-                }
-            onBackPressedDispatcher.addCallback(this@CommonUtilsAboutMeActivity, callback)
-            lifecycleScope.launch {
-                callbackIsActive
-                    .flowWithLifecycle(lifecycle, Lifecycle.State.STARTED)
-                    .collectLatest { enable -> callback.isEnabled = enable }
-            }
-            updateCallbackState()
-        }
-
-        /** Expands the app bar and resets back-gesture state when the back press is confirmed. */
-        private fun onBackPressedHandler() {
-            binding.aboutAppBar.setExpanded(true)
-            isBackProgressing = false
-            isExpanding = false
-        }
-
-        /** Records that a predictive back gesture has started. */
-        private fun onBackStartedHandler() {
-            isBackProgressing = true
-        }
-
-        /** Expands or collapses the app bar in response to predictive back gesture progress. */
-        private fun onBackProgressedHandler(event: BackEventCompat) {
-            val interpolatedProgress = progressInterpolator.getInterpolation(event.progress)
-            if (interpolatedProgress > BACK_EXPAND_THRESHOLD && !isExpanding) {
-                isExpanding = true
-                binding.aboutAppBar.setExpanded(true, true)
-            } else if (interpolatedProgress < BACK_COLLAPSE_THRESHOLD && isExpanding) {
-                isExpanding = false
-                binding.aboutAppBar.setExpanded(false, true)
-            }
-        }
-
-        /** Collapses the app bar and resets back-gesture state when the gesture is canceled. */
-        private fun onBackCancelledHandler() {
-            binding.aboutAppBar.setExpanded(false)
-            isBackProgressing = false
-            isExpanding = false
-        }
     }
 }
