@@ -22,9 +22,7 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
-import kotlin.io.path.Path
 import kotlin.io.path.createTempDirectory
-import kotlin.io.path.name
 import kotlin.io.path.writeText
 
 class MockingConventionsTest : ShouldSpec() {
@@ -383,10 +381,10 @@ private fun withScope(
     sources: Map<String, String>,
     block: (scope: KoScope, base: String) -> Unit,
 ) {
-    val dir = createTempDirectory(Path("build", "tmp").toAbsolutePath(), "mocking")
+    val dir = createTempDirectory("mocking")
     try {
         sources.forEach { (name, text) -> dir.resolve(name).writeText(text) }
-        block(Konsist.scopeFromExternalDirectories(listOf(dir.toString())), "/lib/build/tmp/${dir.name}")
+        block(Konsist.scopeFromExternalDirectories(listOf(dir.toString())), portableProjectPath(dir.toString()))
     } finally {
         dir.toFile().deleteRecursively()
     }

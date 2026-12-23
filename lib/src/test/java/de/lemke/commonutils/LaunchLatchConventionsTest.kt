@@ -21,9 +21,7 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
-import kotlin.io.path.Path
 import kotlin.io.path.createTempDirectory
-import kotlin.io.path.name
 import kotlin.io.path.writeText
 
 class LaunchLatchConventionsTest : ShouldSpec() {
@@ -436,7 +434,7 @@ class LaunchLatchConventionsTest : ShouldSpec() {
             LaunchLatchConventions.defaultShowReceivers shouldBe setOf("Snackbar", "Toast", "PopupMenu", "TipPopup")
         }
         should("list every hit of a scope as project path, line and match") {
-            val dir = createTempDirectory(Path("build", "tmp").toAbsolutePath(), "launch-latch")
+            val dir = createTempDirectory("launch-latch")
             try {
                 dir.resolve("Clean.kt").writeText(
                     """
@@ -456,7 +454,7 @@ class LaunchLatchConventionsTest : ShouldSpec() {
                     """.trimIndent(),
                 )
                 val scope = Konsist.scopeFromExternalDirectories(listOf(dir.toString()))
-                val hitsPath = "/lib/build/tmp/${dir.name}/Hits.kt"
+                val hitsPath = portableProjectPath(dir.resolve("Hits.kt").toString())
 
                 val error = shouldThrow<AssertionError> { scope.assertLaunchLatchConventions() }
 

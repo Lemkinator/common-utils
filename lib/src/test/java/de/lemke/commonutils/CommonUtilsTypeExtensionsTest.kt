@@ -43,12 +43,12 @@ class CommonUtilsTypeExtensionsTest : ShouldSpec() {
                 private val LaunchOutcome.label: String get() = "x"
                 """.trimIndent()
 
-            withSourceScope(mapOf("Hits.kt" to source)) { scope, directoryName ->
+            withSourceScope(mapOf("Hits.kt" to source)) { scope, directoryPath ->
                 val error = shouldThrow<AssertionError> { scope.assertNoCommonUtilsTypeExtensions() }
 
                 error.message shouldBe
                     "1 extension on a common-utils type is declared in the app:\n" +
-                    "/lib/build/tmp/$directoryName/Hits.kt:5: LaunchOutcome.label"
+                    "$directoryPath/Hits.kt:5: LaunchOutcome.label"
             }
         }
         should("flag an extension function with an explicit import") {
@@ -149,17 +149,16 @@ class CommonUtilsTypeExtensionsTest : ShouldSpec() {
                 """.trimIndent()
             val sources = mapOf("B.kt" to bad, "A.kt" to bad)
 
-            withSourceScope(sources) { scope, directoryName ->
+            withSourceScope(sources) { scope, directoryPath ->
                 val error = shouldThrow<AssertionError> { scope.assertNoCommonUtilsTypeExtensions() }
 
-                val base = "/lib/build/tmp/$directoryName"
                 error.message shouldBe
                     """
                     4 extensions on common-utils types are declared in the app:
-                    $base/A.kt:5: LaunchOutcome.b
-                    $base/A.kt:7: LaunchOutcome.a
-                    $base/B.kt:5: LaunchOutcome.b
-                    $base/B.kt:7: LaunchOutcome.a
+                    $directoryPath/A.kt:5: LaunchOutcome.b
+                    $directoryPath/A.kt:7: LaunchOutcome.a
+                    $directoryPath/B.kt:5: LaunchOutcome.b
+                    $directoryPath/B.kt:7: LaunchOutcome.a
                     """.trimIndent()
             }
         }

@@ -22,7 +22,6 @@ import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldStartWith
-import kotlin.io.path.Path
 import kotlin.io.path.createTempDirectory
 import kotlin.io.path.writeText
 
@@ -73,7 +72,7 @@ private fun <T> withScope(
     sources: Map<String, String>,
     block: (KoScope) -> T,
 ): T {
-    val dir = createTempDirectory(Path("build", "tmp").toAbsolutePath(), "hilt-rule")
+    val dir = createTempDirectory("hilt-rule")
     try {
         sources.forEach { (name, text) -> dir.resolve(name).writeText(text) }
         return block(Konsist.scopeFromExternalDirectories(listOf(dir.toString())))
