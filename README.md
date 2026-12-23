@@ -32,11 +32,12 @@ This lib consists of common utils that I use in my Android Apps.
 
 | Artifact | Content |
 | --- | --- |
-| `io.github.lemkinator:common-utils` | Everything: screens, settings, backup, sharing and the rest. Depends on `common-utils-transitions` with `api`. |
+| `io.github.lemkinator:common-utils` | Everything: screens, settings, backup screens, sharing and the rest. Depends on `common-utils-transitions` and `common-utils-backup` with `api`. |
 | `io.github.lemkinator:common-utils-transitions` | Android-only screen-change helpers: the gated page start (`singleLaunchActivity`, `popOverOrStartActivity`), the Play in-app review and its review-on-back, and the in-page `transformTo`. It needs `oneui-design`, nothing else of this library. |
+| `io.github.lemkinator:common-utils-backup` | Backup export and import engine for Kotlin Multiplatform (JVM, Android and wasmJs): sections, merge rules and signature. The zip container runs on JVM and Android. |
 
-An app that needs only the transitions depends on `common-utils-transitions`. Both artifacts share one version, and the
-packages are the same in both.
+An app that needs only the transitions depends on `common-utils-transitions`. All artifacts share one version, and each
+package keeps its name in every artifact that holds it.
 
 <br><br>
 
