@@ -20,9 +20,11 @@ import de.lemke.commonutils.backup.core.BackupEngine
 import de.lemke.commonutils.backup.core.BackupExport
 import de.lemke.commonutils.backup.core.BackupReadResult
 import de.lemke.commonutils.backup.core.ImportMode
+import de.lemke.commonutils.backup.core.UnzippedBackup
+import de.lemke.commonutils.backup.core.unzipBackup
+import de.lemke.commonutils.backup.core.zipBackup
 import de.lemke.commonutils.ui.utils.DocumentPick
 import de.lemke.commonutils.ui.utils.runContained
-import java.io.ByteArrayOutputStream
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineDispatcher
 import kotlinx.coroutines.CoroutineScope
@@ -179,15 +181,15 @@ public class BackupStateHolder(
     private suspend fun zipped(): Zipped =
         when (val export = engine.export()) {
             BackupExport.TooLarge -> Zipped.TooLarge
-            is BackupExport.Files -> Zipped.Bytes(ByteArrayOutputStream().also { ZipBackupContainer.write(export.files, it) }.toByteArray())
+            is BackupExport.Files -> Zipped.Bytes(zipBackup(export.files))
         }
 
     private suspend fun readFrom(uri: Uri): BackupState {
         val context = currentCoroutineContext()
-        val zip = documents.read(uri) { ZipBackupContainer.read(it, ensureActive = context::ensureActive) }
+        val zip = documents.read(uri) { unzipBackup(it, context::ensureActive) }
         return when (zip) {
-            null, ZipRead.Invalid, ZipRead.TooLarge -> readFailed
-            is ZipRead.Files -> engine.read(zip.files).toState()
+            null, UnzippedBackup.Invalid, UnzippedBackup.TooLarge -> readFailed
+            is UnzippedBackup.Files -> engine.read(zip.files).toState()
         }
     }
 

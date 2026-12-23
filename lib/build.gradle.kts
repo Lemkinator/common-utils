@@ -76,6 +76,7 @@ android {
             getByName(name).res.directories += "src/testShared/res"
             getByName(name).kotlin.directories += "src/testShared/java"
         }
+        getByName("test").kotlin.directories += "../common-utils-backup/src/testShared/kotlin"
     }
     @Suppress("UnstableApiUsage")
     testFixtures {
@@ -92,6 +93,7 @@ roborazzi {
 
 dependencies {
     api(project(":transitions"))
+    api(project(":common-utils-backup"))
     api(libs.oneui.design)
     implementation(libs.oneui.icons)
     implementation(libs.app.update)

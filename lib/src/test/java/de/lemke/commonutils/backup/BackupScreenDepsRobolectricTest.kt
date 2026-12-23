@@ -19,7 +19,7 @@ import androidx.core.net.toUri
 import de.lemke.commonutils.backup.core.BackupApp
 import de.lemke.commonutils.backup.core.BackupEngine
 import de.lemke.commonutils.backup.core.BackupFileExtension
-import de.lemke.commonutils.backup.core.MemorySection
+import de.lemke.commonutils.backup.testsupport.MemorySection
 import de.lemke.commonutils.ui.utils.DocumentPick
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.shouldBe

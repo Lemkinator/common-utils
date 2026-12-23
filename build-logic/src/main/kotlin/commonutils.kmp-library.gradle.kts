@@ -67,7 +67,7 @@ lint {
 
 extensions.configure<DetektExtension> {
     source.setFrom(
-        listOf("commonMain", "jvmMain", "wasmJsMain", "commonTest", "jvmTest", "wasmJsTest").map { "src/$it/kotlin" },
+        listOf("commonMain", "jvmMain", "wasmJsMain", "commonTest", "testShared", "jvmTest", "wasmJsTest").map { "src/$it/kotlin" },
     )
 }
 

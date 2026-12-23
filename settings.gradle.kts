@@ -102,5 +102,6 @@ dependencyResolutionManagement {
 
 rootProject.name = "common-utils"
 include(":lib")
+include(":common-utils-backup")
 include(":transitions")
 include(":test-support")
