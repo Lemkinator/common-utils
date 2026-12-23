@@ -86,7 +86,7 @@ jobs:
             lib/build/reports/lint-results-*
             transitions/build/reports/lint-results-*
             test-support/build/reports/lint-results-*
-            common-utils-backup/build/reports/lint-results-*
+            common-utils-backup/build/reports/lint-results*
 
   local-tests:
     runs-on: ubuntu-26.04
