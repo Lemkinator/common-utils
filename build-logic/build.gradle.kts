@@ -31,6 +31,14 @@ dependencies {
         libs.plugins.kotlin.android
             .asDependency(),
     )
+    implementation(
+        libs.plugins.kotlin.multiplatform
+            .asDependency(),
+    )
+    implementation(
+        libs.plugins.android.lint
+            .asDependency(),
+    )
     implementation(libs.plugins.spotless.asDependency())
     implementation(libs.plugins.detekt.asDependency())
     implementation(libs.plugins.kover.asDependency())
