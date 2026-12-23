@@ -16,6 +16,7 @@
 package de.lemke.commonutils
 
 import com.lemonappdev.konsist.api.container.KoScope
+import com.lemonappdev.konsist.api.declaration.KoFileDeclaration
 import java.io.File
 
 /** One raw launch or dialog show that bypasses the launch latch. */
@@ -429,7 +430,7 @@ public object LaunchLatchConventions {
 public fun KoScope.assertLaunchLatchConventions(extraShowReceivers: Set<String> = emptySet()) {
     val hits =
         files
-            .map { portableProjectPath(it.projectPath) to it.text }
+            .map { it.portableProjectPath to it.text }
             .sortedBy { (path, _) -> path }
             .flatMap { (path, text) ->
                 LaunchLatchConventions.violations(text, extraShowReceivers).map { "$path:${it.line}: ${it.match}" }
@@ -439,6 +440,8 @@ public fun KoScope.assertLaunchLatchConventions(extraShowReceivers: Set<String> 
         throw AssertionError(hits.joinToString("\n", prefix = "$header\n"))
     }
 }
+
+internal val KoFileDeclaration.portableProjectPath: String get() = portableProjectPath(projectPath)
 
 /** [projectPath] with `/` as the path separator; Konsist reports it with the separator of the platform. */
 internal fun portableProjectPath(

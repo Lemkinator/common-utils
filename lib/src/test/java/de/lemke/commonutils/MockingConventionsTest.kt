@@ -176,7 +176,7 @@ class MockingConventionsTest : ShouldSpec() {
 
             MockingConventions.mockedNames(source).shouldBeEmpty()
         }
-        should("list every own type a scope mocks as project path, line and name") {
+        should("list every own type a scope mocks as path, line and name") {
             val sources =
                 mapOf(
                     "Own.kt" to

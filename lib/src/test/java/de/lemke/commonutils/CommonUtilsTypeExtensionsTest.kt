@@ -33,7 +33,7 @@ class CommonUtilsTypeExtensionsTest : ShouldSpec() {
         }
 
     init {
-        should("list a private extension property with an explicit import as project path, line and name") {
+        should("list a private extension property with an explicit import as path, line and name") {
             val source =
                 """
                 package demo

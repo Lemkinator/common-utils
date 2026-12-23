@@ -44,7 +44,7 @@ public fun KoScope.assertNoCommonUtilsTypeExtensions() {
             .filterNot { it.isInCommonUtils() }
             .flatMap { file ->
                 file.extensions().filter { file.receiverIsCommonUtils(it.receiver, typesByPackage) }.map { extension ->
-                    Triple(portableProjectPath(file.projectPath), extension.line, "${extension.receiver}.${extension.name}")
+                    Triple(file.portableProjectPath, extension.line, "${extension.receiver}.${extension.name}")
                 }
             }.sortedWith(compareBy<Triple<String, Int, String>>({ it.first }, { it.second }))
     if (hits.isNotEmpty()) {

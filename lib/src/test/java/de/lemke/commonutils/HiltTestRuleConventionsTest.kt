@@ -270,6 +270,14 @@ class HiltTestRuleConventionsTest : ShouldSpec() {
             lines[2] shouldContain "B.kt: SampleTest: $RULE_FUNCTION"
             lines[3] shouldContain "B.kt: SampleTest: $NO_RULE"
         }
+        should("list a problem in a project file by its project path") {
+            val name = "CommonUtilsCoroutinesModuleHiltTest"
+            val file = "lib/src/test/java/de/lemke/commonutils/di/$name.kt"
+
+            val message = Konsist.scopeFromFile(file).problems()
+
+            message!! shouldContain "\n/$file: $name: $NO_RULE"
+        }
         should("leave a plain Hilt application test unchecked unless asked") {
             withScope(mapOf("Plain.kt" to plainTest("    val x = 1"))) { it.problems() shouldBe null }
         }

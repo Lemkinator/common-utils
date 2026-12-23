@@ -18,6 +18,7 @@
                     <option value=":common-utils-backup:lint" />
                     <option value="testDebugUnitTest" />
                     <option value="koverHtmlReportDebug" />
+                    <option value="koverHtmlReportJvm" />
                     <option value="koverVerifyDebug" />
                     <option value=":common-utils-backup:jvmTest" />
                     <option value=":common-utils-backup:wasmJsNodeTest" />
