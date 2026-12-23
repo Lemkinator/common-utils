@@ -12,10 +12,16 @@
             <option name="taskNames">
                 <list>
                     <option value="lintDebug" />
+                    <option value=":common-utils-backup:lint" />
                     <option value="testDebugUnitTest" />
                     <option value="koverHtmlReportDebug" />
+                    <option value="koverHtmlReportJvm" />
                     <option value="koverVerifyDebug" />
+                    <option value=":common-utils-backup:jvmTest" />
+                    <option value=":common-utils-backup:wasmJsNodeTest" />
+                    <option value="koverVerifyJvm" />
                     <option value="assembleRelease" />
+                    <option value=":common-utils-backup:assemble" />
                 </list>
             </option>
             <option name="vmOptions" />

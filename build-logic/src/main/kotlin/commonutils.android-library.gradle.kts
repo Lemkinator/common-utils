@@ -17,7 +17,6 @@ import com.android.build.api.dsl.LibraryExtension
 import com.android.build.api.variant.AndroidTest
 import com.android.build.api.variant.Component
 import com.android.build.api.variant.LibraryAndroidComponentsExtension
-import com.diffplug.gradle.spotless.SpotlessExtension
 import dev.detekt.gradle.Detekt
 import dev.detekt.gradle.extensions.DetektExtension
 import java.io.File
@@ -28,13 +27,8 @@ import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 
 plugins {
     id("com.android.library")
-    id("dev.detekt")
-    id("com.diffplug.spotless")
-    id("com.autonomousapps.dependency-analysis")
+    id("commonutils.code-quality")
 }
-
-group = "io.github.lemkinator"
-version = catalog.version("common-utils")
 
 extensions.configure<LibraryExtension> {
     compileOptions {
@@ -51,12 +45,10 @@ extensions.configure<LibraryExtension> {
     defaultConfig.minSdk = 26
 
     lint {
-        informational += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
-        warningsAsErrors = true
+        commonUtilsRules()
         checkDependencies = true
         // Explicit: pins intent against future AGP default changes.
         checkReleaseBuilds = true
-        abortOnError = true
     }
 
     testOptions.animationsDisabled = true
@@ -115,45 +107,12 @@ configurations.configureEach {
     }
 }
 
-extensions.configure<SpotlessExtension> {
-    kotlin {
-        target("src/**/*.kt")
-        licenseHeaderFile(isolated.rootProject.projectDirectory.file("config/spotless/apache-2.0.kt"))
-        ktlint(catalog.version("ktlint"))
-        trimTrailingWhitespace()
-        endWithNewline()
-    }
-    format("xml") {
-        target("src/**/*.xml")
-        licenseHeaderFile(isolated.rootProject.projectDirectory.file("config/spotless/apache-2.0.xml"), "(<[^!?])")
-        trimTrailingWhitespace()
-        endWithNewline()
-    }
-}
-
 extensions.configure<DetektExtension> {
-    toolVersion = catalog.version("detekt")
-    config.setFrom(isolated.rootProject.projectDirectory.file("config/detekt/detekt.yml"))
-    buildUponDefaultConfig = true
-    parallel = true
-    autoCorrect = false
     source.setFrom(
         listOf("main", "test", "testFixtures", "androidTest", "testShared").flatMap { sourceSet ->
             listOf("java", "kotlin").map { "src/$sourceSet/$it" }
         },
     )
-}
-tasks.withType<Detekt>().configureEach {
-    jvmTarget = catalog.version("jvmTarget")
-    reports {
-        html.required.set(true)
-        sarif.required.set(true)
-    }
-}
-
-tasks.named("check") {
-    setDependsOn(dependsOn.filterNot { it is TaskProvider<*> && it.name == "detekt" })
-    dependsOn("detektMain", "detektTest")
 }
 
 extensions.configure<LibraryAndroidComponentsExtension> {

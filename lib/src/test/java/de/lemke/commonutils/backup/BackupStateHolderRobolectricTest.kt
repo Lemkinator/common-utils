@@ -24,30 +24,32 @@ import de.lemke.commonutils.backup.core.BackupRefusal
 import de.lemke.commonutils.backup.core.BackupSection
 import de.lemke.commonutils.backup.core.BackupTransaction
 import de.lemke.commonutils.backup.core.ImportMode
-import de.lemke.commonutils.backup.core.Item
-import de.lemke.commonutils.backup.core.MAX_SECTION_ENTRIES
-import de.lemke.commonutils.backup.core.MemorySection
-import de.lemke.commonutils.backup.core.MergeableMemorySection
 import de.lemke.commonutils.backup.core.RestoreReport
-import de.lemke.commonutils.backup.core.SectionInfo
 import de.lemke.commonutils.backup.core.SectionPreview
 import de.lemke.commonutils.backup.core.SectionReport
-import de.lemke.commonutils.backup.core.backupFilesOf
-import de.lemke.commonutils.backup.core.entriesJson
-import de.lemke.commonutils.backup.core.item
+import de.lemke.commonutils.backup.core.UnzippedBackup
+import de.lemke.commonutils.backup.core.unzipBackup
+import de.lemke.commonutils.backup.core.zipBackup
+import de.lemke.commonutils.backup.testsupport.Item
+import de.lemke.commonutils.backup.testsupport.MemorySection
+import de.lemke.commonutils.backup.testsupport.MergeableMemorySection
+import de.lemke.commonutils.backup.testsupport.SectionHeader
+import de.lemke.commonutils.backup.testsupport.backupFilesOf
+import de.lemke.commonutils.backup.testsupport.entriesJson
+import de.lemke.commonutils.backup.testsupport.item
 import de.lemke.commonutils.ui.utils.DocumentPick
 import io.kotest.matchers.collections.shouldContainExactly
 import io.kotest.matchers.longs.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.types.shouldBeInstanceOf
 import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
 import java.io.InputStream
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.job
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.StandardTestDispatcher
 import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
@@ -137,11 +139,7 @@ private class ThrowingSection : MemorySection() {
     override suspend fun exportEntries(): List<Item> = error("cannot read")
 }
 
-private fun zip(files: Map<String, ByteArray>): ByteArray =
-    ByteArrayOutputStream()
-        .also {
-            ZipBackupContainer.write(files, it)
-        }.toByteArray()
+private fun zip(files: Map<String, ByteArray>): ByteArray = runBlocking { zipBackup(files) }
 
 private fun engineOf(
     vararg sections: BackupSection<*>,
@@ -162,7 +160,7 @@ private fun TestScope.holderOf(
 class BackupStateHolderRobolectricTest {
     private val documents = FakeBackupDocuments()
 
-    private fun backupZip(vararg lines: String) = zip(backupFilesOf(SectionInfo("items", 1, lines.size) to entriesJson(*lines)))
+    private fun backupZip(vararg lines: String) = zip(backupFilesOf(SectionHeader("items", 1, lines.size) to entriesJson(*lines)))
 
     @Test
     fun `export moves Idle to PickExportTarget with the base file name and the engine extension`(): Unit =
@@ -182,8 +180,8 @@ class BackupStateHolderRobolectricTest {
             holder.onExportTargetPicked(DocumentPick.Created(target))
 
             holder.state.value shouldBe BackupState.Result(BackupResult.Exported)
-            val written = ZipBackupContainer.read(ByteArrayInputStream(documents.files.getValue(target)))
-            written.shouldBeInstanceOf<ZipRead.Files>().files.keys shouldBe setOf("manifest.json", "sections/items.json")
+            val written = unzipBackup(ByteArrayInputStream(documents.files.getValue(target)))
+            written.shouldBeInstanceOf<UnzippedBackup.Files>().files.keys shouldBe setOf("manifest.json", "sections/items.json")
         }
 
     @Test
@@ -212,7 +210,7 @@ class BackupStateHolderRobolectricTest {
     @Test
     fun `an export over a limit deletes the document and ends in ExportTooLarge`(): Unit =
         runTest(UnconfinedTestDispatcher()) {
-            val tooMany = MutableList(MAX_SECTION_ENTRIES + 1) { Item("k$it") }
+            val tooMany = MutableList(100_000 + 1) { Item("k$it") }
             val holder = holderOf(engineOf(MemorySection(store = tooMany)), documents)
 
             holder.onExportTargetPicked(DocumentPick.Created(target))
@@ -365,8 +363,8 @@ class BackupStateHolderRobolectricTest {
     @Test
     fun `import of a file with an unknown section ends in Preview naming it`(): Unit =
         runTest(UnconfinedTestDispatcher()) {
-            val info = SectionInfo("extra", 3, 0)
-            documents.files[source] = zip(backupFilesOf(SectionInfo("items", 1, 0) to entriesJson(), info to entriesJson()))
+            val info = SectionHeader("extra", 3, 0)
+            documents.files[source] = zip(backupFilesOf(SectionHeader("items", 1, 0) to entriesJson(), info to entriesJson()))
             val holder = holderOf(engineOf(MemorySection()), documents)
 
             holder.onImportFilePicked(source)
@@ -381,7 +379,7 @@ class BackupStateHolderRobolectricTest {
         runTest(UnconfinedTestDispatcher()) {
             val store = mutableListOf(Item("keep"))
             documents.files[source] =
-                zip(backupFilesOf(SectionInfo("items", 2, 1) to entriesJson(item("a"))))
+                zip(backupFilesOf(SectionHeader("items", 2, 1) to entriesJson(item("a"))))
             val holder = holderOf(engineOf(MemorySection(store = store)), documents)
 
             holder.onImportFilePicked(source)
@@ -410,7 +408,7 @@ class BackupStateHolderRobolectricTest {
             holder.state.value shouldBe readFailed
 
             holder.onHandled(readFailed)
-            documents.files[source] = backupZip(item("a")) + ByteArray(MAX_ARCHIVE_BYTES.toInt())
+            documents.files[source] = backupZip(item("a")) + ByteArray(33 * 1024 * 1024)
             holder.onImportFilePicked(source)
             holder.state.value shouldBe readFailed
         }
@@ -424,7 +422,7 @@ class BackupStateHolderRobolectricTest {
             holder.onImportFilePicked(source)
 
             holder.state.value shouldBe BackupState.Result(BackupResult.ReadFailed)
-            endless.served shouldBeLessThan MAX_ARCHIVE_BYTES + 16 * 1024
+            endless.served shouldBeLessThan 33L * 1024 * 1024 + 16 * 1024
         }
 
     @Test

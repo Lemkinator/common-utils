@@ -6,7 +6,8 @@ with code in this repository.
 ## Overview
 
 Android utility library published to GitHub Packages as
-`io.github.lemkinator:common-utils`. Three modules: `:lib`, `:transitions` and the unpublished `:test-support`.
+`io.github.lemkinator:common-utils`. Four modules: `:lib`, `:transitions`, `:common-utils-backup` and the unpublished
+`:test-support`.
 See `gradle/libs.versions.toml` for SDK and language versions.
 
 ## Modules
@@ -18,8 +19,12 @@ See `gradle/libs.versions.toml` for SDK and language versions.
   `oneui-design`, not on `:lib`.
   `WindowKind` (`WindowKind.kt`) is the one source for "this window is a One UI pop-over" (a device other than One UI is always `FullScreen`): every
   `popOverOrStartActivity` overload starts a pop-over page when the launching activity is itself a pop-over.
-- `:lib`: everything else. It re-exports `:transitions` with `api(project(":transitions"))`, so an app that depends on
-  `common-utils` also gets the transitions classes.
+- `:common-utils-backup` (`io.github.lemkinator:common-utils-backup`, same version): the backup engine as a Kotlin
+  Multiplatform library with a `jvm` and a `wasmJs` target; Android takes the jvm artifact. See "Backup".
+  `src/testShared/kotlin` holds the in-memory sections that its tests and the tests of `:lib` share; `:lib` compiles
+  that folder into its unit tests, so it uses public API only.
+- `:lib`: everything else. It re-exports `:transitions` and `:common-utils-backup` with `api`, so an app that depends on
+  `common-utils` also gets their classes.
 - `:test-support`: an Android library that no publication includes. It holds the Robolectric helpers that the tests of
   `:lib` and `:transitions` share: `DestroyActivitiesRule`, `DrainMainLooperRule`, `LatchTestActivity` (registered in
   its manifest), `LatchTestFragment`, `LaunchLatchRobolectricTest`, `StartActivityFailingContext` and
@@ -32,14 +37,18 @@ See `gradle/libs.versions.toml` for SDK and language versions.
 - `SettingsRepository` implements `InAppReviewCooldown`, the narrow interface `:transitions` reads and writes
   `lastInAppReview` through. `PlayInAppReview` and the `showInAppReview*` functions take an `InAppReviewCooldown`.
   `CommonUtilsInAppReviewModule` in `:lib` provides `PlayInAppReview(settings)`.
-- `build-logic/` is an included build with the convention plugins: `commonutils.android-library` (Android, lint,
-  Spotless, Detekt, explicit API, opt-in marker, SESL exclusions), `commonutils.publishing` (the Maven publication; a
-  module sets `description` and `commonUtilsPublishing { artifactId }`), `commonutils.api-validation` (the `apiBuild`,
-  `apiCheck` and `apiDump` tasks), `commonutils.coverage` (the 100 % Kover floor of the debug variant),
+- `build-logic/` is an included build with the convention plugins: `commonutils.code-quality` (group, version, Spotless,
+  Detekt, dependency analysis), `commonutils.android-library` (Android, lint, explicit API, opt-in marker, SESL
+  exclusions), `commonutils.kmp-library` (the jvm and wasmJs targets, lint, explicit API, the `detektMain` and
+  `detektTest` tasks), `commonutils.publishing` (the Maven publication; a module sets `description` and
+  `commonUtilsPublishing { artifactId }`), `commonutils.kmp-publishing` (the publications of a multiplatform module; a
+  module sets `description`), `commonutils.api-validation` (the `apiBuild`, `apiCheck` and `apiDump` tasks of an Android
+  module), `commonutils.coverage` (the 100 % Kover floor, of the debug variant or of the jvm target),
   `commonutils.managed-device` (the one Gradle Managed Device, `pixel9Api35`; only `:lib` applies it, because only `:lib` holds device tests)
   and `commonutils.root`. The `unitTests.all` block stays in each module's build file.
-- Each published module has its own ABI dump (`lib/api`, `transitions/api`) and Kover floor, and its own internal
-  `NoCoverage` annotation in its own package.
+- Each published module has its own ABI dump (`lib/api`, `transitions/api`, `common-utils-backup/api`) and Kover floor.
+  `:lib` and `:transitions` each declare an internal `NoCoverage` annotation in their own package.
+  `:common-utils-backup` checks its ABI with the validation of the Kotlin Gradle plugin, for jvm and klib.
 
 ## Build Commands
 
@@ -49,7 +58,9 @@ See `gradle/libs.versions.toml` for SDK and language versions.
 ./gradlew tasks          # List all tasks
 ./gradlew assembleRelease
 ./gradlew test           # Run unit tests
-./gradlew koverVerifyDebug    # Check coverage floor (debug variant only)
+./gradlew koverVerifyDebug    # Coverage floor of the Android modules (debug variant)
+./gradlew koverVerifyJvm      # Coverage floor of the multiplatform module
+./gradlew :common-utils-backup:jvmTest :common-utils-backup:wasmJsNodeTest  # Its tests, on the JVM and on Node
 ./gradlew apiCheck       # Compare the public ABI of each module with its api/<module>.api dump
 ./gradlew apiDump        # Rewrite the api dumps after an intended API change
 ./gradlew buildHealth    # Dependency analysis report and gate
@@ -57,8 +68,9 @@ See `gradle/libs.versions.toml` for SDK and language versions.
 ./gradlew :lib:pixel9Api35DebugAndroidTest  # Device tests on the managed device
 ```
 
-Tests live under `lib/src/test/java/de/lemke/commonutils/` and `transitions/src/test/java/de/lemke/commonutils/`; their shared
-helpers live in `test-support/src/main/java/de/lemke/commonutils/`.
+Tests live under `lib/src/test/java/de/lemke/commonutils/`, `transitions/src/test/java/de/lemke/commonutils/` and
+`common-utils-backup/src/{commonTest,jvmTest}/kotlin/`; the shared helpers of the Android tests live in
+`test-support/src/main/java/de/lemke/commonutils/`.
 
 **Test stack**: Kotest 6 (`ShouldSpec` style) for pure Kotlin tests; plain JUnit 4
 (`@RunWith(RobolectricTestRunner::class)`) for every Android/Robolectric test. Konsist
@@ -199,7 +211,8 @@ with a targeted message if `core.autocrlf=true` is detected.
 
 ## Architecture
 
-**Multi-module utility library** (`:lib`, plus `:transitions` that it re-exports and the unpublished `:test-support`) — ships opt-in Hilt modules and one ViewModel, `BackupViewModel`, which hosts
+**Multi-module utility library** (`:lib`, plus `:transitions` and `:common-utils-backup` that it re-exports and the
+unpublished `:test-support`) — ships opt-in Hilt modules and one ViewModel, `BackupViewModel`, which hosts
 the backup flow of the settings screen.
 Code is organized into:
 
@@ -246,10 +259,13 @@ this library:
 
 ## Backup
 
-Export and import of an app's data to one file under the app's own extension, such as `.oneurl`; the content is a zip. The pure-Kotlin core (`backup/core`, no `android.*`, `androidx.*`,
-`java.*` or `javax.*` import, guarded by `ArchitectureTest`) holds the manifest, read, upgrade, validate, Merge,
-Replace and the optional signature. `backup/` holds the Android layer: `ZipBackupContainer`, `BackupDocuments`,
-`BackupStateHolder`, `BackupViewModel`.
+Export and import of an app's data to one file under the app's own extension, such as `.oneurl`; the content is a zip.
+The engine lives in `:common-utils-backup`, package `de.lemke.commonutils.backup.core`. Its `commonMain` (no `android.*`,
+`androidx.*`, `java.*` or `javax.*` import, guarded by `ArchitectureTest`) holds the manifest, read, upgrade, validate,
+Merge, Replace and the optional signature interface. `jvmMain` holds `zipBackup` and `unzipBackup`,
+`HmacSha256BackupSigner` and the offset stamps. `jvmMain` compiles against the Java 8 API (`-Xjdk-release`): lint checks
+no API level outside an Android module. `lib/src/main/java/de/lemke/commonutils/backup/` holds the Android layer:
+`BackupDocuments`, `BackupStateHolder`, `BackupViewModel`.
 
 A section id matches `[a-z0-9_-]+`; the engine refuses another id. The engine also refuses an empty section set, so an app with the backup module binds at least one section. An export that exceeds an import limit returns
 `BackupExport.TooLarge` instead of files the import refuses; the holder deletes the partial document and shows
@@ -360,8 +376,9 @@ Hilt modules need no ProGuard/R8 keep rules.
 
 - Version catalog: `gradle/libs.versions.toml`
 - Build config: configuration cache enabled, JVM max heap set in `gradle.properties`
-- Maven artifacts: `io.github.lemkinator:common-utils` and `io.github.lemkinator:common-utils-transitions` at the
-  version defined in `libs.versions.toml`
+- Maven artifacts: `io.github.lemkinator:common-utils`, `io.github.lemkinator:common-utils-transitions` and
+  `io.github.lemkinator:common-utils-backup` (with `-jvm` and `-wasm-js`) at the version defined in
+  `libs.versions.toml`
 - Package namespace: `de.lemke.commonutils`
 
 ## Releases

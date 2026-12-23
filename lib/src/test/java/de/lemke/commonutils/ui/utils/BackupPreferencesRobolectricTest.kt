@@ -40,21 +40,22 @@ import de.lemke.commonutils.backup.BackupSectionLabel
 import de.lemke.commonutils.backup.BackupState
 import de.lemke.commonutils.backup.BackupViewModel
 import de.lemke.commonutils.backup.FakeBackupDocuments
-import de.lemke.commonutils.backup.HmacSha256BackupSigner
-import de.lemke.commonutils.backup.ZipBackupContainer
-import de.lemke.commonutils.backup.ZipRead
 import de.lemke.commonutils.backup.core.BackupApp
 import de.lemke.commonutils.backup.core.BackupEngine
 import de.lemke.commonutils.backup.core.BackupFileExtension
 import de.lemke.commonutils.backup.core.BackupSection
 import de.lemke.commonutils.backup.core.BackupTransaction
-import de.lemke.commonutils.backup.core.Item
-import de.lemke.commonutils.backup.core.MemorySection
-import de.lemke.commonutils.backup.core.MergeableMemorySection
-import de.lemke.commonutils.backup.core.SectionInfo
-import de.lemke.commonutils.backup.core.backupFilesOf
-import de.lemke.commonutils.backup.core.entriesJson
-import de.lemke.commonutils.backup.core.item
+import de.lemke.commonutils.backup.core.HmacSha256BackupSigner
+import de.lemke.commonutils.backup.core.UnzippedBackup
+import de.lemke.commonutils.backup.core.unzipBackup
+import de.lemke.commonutils.backup.core.zipBackup
+import de.lemke.commonutils.backup.testsupport.Item
+import de.lemke.commonutils.backup.testsupport.MemorySection
+import de.lemke.commonutils.backup.testsupport.MergeableMemorySection
+import de.lemke.commonutils.backup.testsupport.SectionHeader
+import de.lemke.commonutils.backup.testsupport.backupFilesOf
+import de.lemke.commonutils.backup.testsupport.entriesJson
+import de.lemke.commonutils.backup.testsupport.item
 import de.lemke.commonutils.data.SettingsRepository
 import de.lemke.commonutils.freshTestPreferences
 import de.lemke.commonutils.receivePickerResult
@@ -65,7 +66,7 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldMatch
 import io.kotest.matchers.string.shouldNotContain
 import java.io.ByteArrayInputStream
-import java.io.ByteArrayOutputStream
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.After
 import org.junit.Before
@@ -96,11 +97,7 @@ private fun engineOf(
     { "2026-10-27T14:30:00+01:00" },
 )
 
-private fun zip(files: Map<String, ByteArray>): ByteArray =
-    ByteArrayOutputStream()
-        .also {
-            ZipBackupContainer.write(files, it)
-        }.toByteArray()
+private fun zip(files: Map<String, ByteArray>): ByteArray = runBlocking { zipBackup(files) }
 
 @HiltAndroidTest
 @RunWith(RobolectricTestRunner::class)
@@ -177,7 +174,7 @@ class BackupPreferencesRobolectricTest {
     }
 
     private fun CommonUtilsSettingsActivity.pickImportFile(vararg lines: String) {
-        fakeDocuments.files[importUri] = zip(backupFilesOf(SectionInfo("items", 1, lines.size) to entriesJson(*lines)))
+        fakeDocuments.files[importUri] = zip(backupFilesOf(SectionHeader("items", 1, lines.size) to entriesJson(*lines)))
         click(R.string.commonutils_preference_key_import_backup)
         receivePickerResult(Activity.RESULT_OK, Intent().setData(importUri))
         idle()
@@ -238,7 +235,7 @@ class BackupPreferencesRobolectricTest {
     fun `preview names a skipped unknown section`() {
         launch { activity ->
             fakeDocuments.files[importUri] =
-                zip(backupFilesOf(SectionInfo("items", 1, 0) to entriesJson(), SectionInfo("extra", 1, 0) to entriesJson()))
+                zip(backupFilesOf(SectionHeader("items", 1, 0) to entriesJson(), SectionHeader("extra", 1, 0) to entriesJson()))
             activity.click(R.string.commonutils_preference_key_import_backup)
             activity.receivePickerResult(Activity.RESULT_OK, Intent().setData(importUri))
             idle()
@@ -281,7 +278,7 @@ class BackupPreferencesRobolectricTest {
     @Test
     fun `a newer section shows the update-the-app text`() {
         launch { activity ->
-            fakeDocuments.files[importUri] = zip(backupFilesOf(SectionInfo("items", 2, 1) to entriesJson(item("a"))))
+            fakeDocuments.files[importUri] = zip(backupFilesOf(SectionHeader("items", 2, 1) to entriesJson(item("a"))))
             activity.click(R.string.commonutils_preference_key_import_backup)
             activity.receivePickerResult(Activity.RESULT_OK, Intent().setData(importUri))
             idle()
@@ -336,7 +333,7 @@ class BackupPreferencesRobolectricTest {
             activity.receivePickerResult(Activity.RESULT_OK, Intent().setData(exportUri))
             idle()
             latestDialog().click(AlertDialog.BUTTON_POSITIVE)
-            val files = (ZipBackupContainer.read(ByteArrayInputStream(fakeDocuments.files.getValue(exportUri))) as ZipRead.Files).files
+            val files = (unzipBackup(ByteArrayInputStream(fakeDocuments.files.getValue(exportUri))) as UnzippedBackup.Files).files
             val edited =
                 files
                     .getValue("sections/items.json")
@@ -423,7 +420,7 @@ class BackupPreferencesRobolectricTest {
         second.get().activityResultRegistry.dispatchResult(requestCode, Activity.RESULT_OK, Intent().setData(exportUri))
         idle()
 
-        val files = (ZipBackupContainer.read(ByteArrayInputStream(fakeDocuments.files.getValue(exportUri))) as ZipRead.Files).files
+        val files = (unzipBackup(ByteArrayInputStream(fakeDocuments.files.getValue(exportUri))) as UnzippedBackup.Files).files
         files.keys shouldBe setOf("manifest.json", "sections/items.json")
         second.pause().stop().destroy()
     }

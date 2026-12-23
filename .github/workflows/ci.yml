@@ -47,6 +47,7 @@ jobs:
             lib/build/reports/detekt/
             transitions/build/reports/detekt/
             test-support/build/reports/detekt/
+            common-utils-backup/build/reports/detekt/
       - name: Upload dependency analysis report
         if: always()
         uses: actions/upload-artifact@v7
@@ -72,7 +73,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
       - name: Run lint and API check
-        run: chmod +x ./gradlew && ./gradlew lintDebug apiCheck --stacktrace
+        run: chmod +x ./gradlew && ./gradlew lintDebug :common-utils-backup:lint apiCheck --stacktrace
         env:
           GH_USERNAME: ${{ secrets.GH_USERNAME }}
           GH_ACCESS_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
@@ -85,6 +86,7 @@ jobs:
             lib/build/reports/lint-results-*
             transitions/build/reports/lint-results-*
             test-support/build/reports/lint-results-*
+            common-utils-backup/build/reports/lint-results*
 
   local-tests:
     runs-on: ubuntu-26.04
@@ -104,22 +106,22 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
       - name: Run unit tests
-        run: chmod +x ./gradlew && ./gradlew testDebugUnitTest verifyRoborazziDebug koverXmlReportDebug koverHtmlReportDebug koverVerifyDebug --stacktrace
+        run: chmod +x ./gradlew && ./gradlew testDebugUnitTest verifyRoborazziDebug koverXmlReportDebug koverHtmlReportDebug koverVerifyDebug :common-utils-backup:jvmTest :common-utils-backup:wasmJsNodeTest koverXmlReportJvm koverHtmlReportJvm koverVerifyJvm --stacktrace
         env:
           GH_USERNAME: ${{ secrets.GH_USERNAME }}
           GH_ACCESS_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
       - name: Strip zero-instruction lines from coverage report
-        run: python3 .github/scripts/strip-zero-instruction-lines.py lib/build/reports/kover/reportDebug.xml transitions/build/reports/kover/reportDebug.xml
+        run: python3 .github/scripts/strip-zero-instruction-lines.py lib/build/reports/kover/reportDebug.xml transitions/build/reports/kover/reportDebug.xml common-utils-backup/build/reports/kover/reportJvm.xml
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v7
         with:
-          files: lib/build/reports/kover/reportDebug.xml,transitions/build/reports/kover/reportDebug.xml
+          files: lib/build/reports/kover/reportDebug.xml,transitions/build/reports/kover/reportDebug.xml,common-utils-backup/build/reports/kover/reportJvm.xml
           flags: unittests
       - name: Upload test results to Codecov
         if: ${{ !cancelled() }}
         uses: codecov/test-results-action@v1
         with:
-          files: lib/build/test-results/testDebugUnitTest/*.xml,transitions/build/test-results/testDebugUnitTest/*.xml
+          files: lib/build/test-results/testDebugUnitTest/*.xml,transitions/build/test-results/testDebugUnitTest/*.xml,common-utils-backup/build/test-results/jvmTest/*.xml,common-utils-backup/build/test-results/wasmJsNodeTest/*.xml
           flags: unittests
       - name: Upload coverage report on failure
         if: failure()
@@ -129,6 +131,7 @@ jobs:
           path: |
             lib/build/reports/kover/htmlDebug/
             transitions/build/reports/kover/htmlDebug/
+            common-utils-backup/build/reports/kover/htmlJvm/
       - name: Upload roborazzi diff on failure
         if: failure()
         uses: actions/upload-artifact@v7
@@ -145,6 +148,8 @@ jobs:
             lib/build/test-results/testDebugUnitTest/
             transitions/build/reports/tests/testDebugUnitTest/
             transitions/build/test-results/testDebugUnitTest/
+            common-utils-backup/build/reports/tests/
+            common-utils-backup/build/test-results/
 
   instrumented-tests:
     runs-on: ubuntu-26.04
@@ -322,7 +327,7 @@ jobs:
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
       - name: Assemble release
-        run: chmod +x ./gradlew && ./gradlew assembleRelease --stacktrace
+        run: chmod +x ./gradlew && ./gradlew assembleRelease :common-utils-backup:assemble --stacktrace
         env:
           GH_USERNAME: ${{ secrets.GH_USERNAME }}
           GH_ACCESS_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}

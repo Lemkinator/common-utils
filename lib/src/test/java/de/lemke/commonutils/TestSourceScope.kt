@@ -17,20 +17,18 @@ package de.lemke.commonutils
 
 import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.container.KoScope
-import kotlin.io.path.Path
 import kotlin.io.path.createTempDirectory
-import kotlin.io.path.name
 import kotlin.io.path.writeText
 
-/** Runs [block] on a Konsist scope of [sources] (file name to content) written to a temp directory, and returns the directory name too. */
+/** Runs [block] on a Konsist scope of [sources] (file name to content) written to a temp directory, and passes its path too. */
 internal fun <T> withSourceScope(
     sources: Map<String, String>,
-    block: (scope: KoScope, directoryName: String) -> T,
+    block: (scope: KoScope, directoryPath: String) -> T,
 ): T {
-    val dir = createTempDirectory(Path("build", "tmp").toAbsolutePath(), "konsist-probe")
+    val dir = createTempDirectory("konsist-probe")
     try {
         sources.forEach { (name, content) -> dir.resolve(name).writeText(content) }
-        return block(Konsist.scopeFromExternalDirectories(listOf(dir.toString())), dir.name)
+        return block(Konsist.scopeFromExternalDirectories(listOf(dir.toString())), portableProjectPath(dir.toString()))
     } finally {
         dir.toFile().deleteRecursively()
     }

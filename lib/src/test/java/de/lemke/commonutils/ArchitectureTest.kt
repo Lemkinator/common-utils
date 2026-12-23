@@ -17,8 +17,10 @@ package de.lemke.commonutils
 
 import com.lemonappdev.konsist.api.Konsist
 import com.lemonappdev.konsist.api.ext.list.withPackage
+import com.lemonappdev.konsist.api.ext.list.withSourceSet
 import com.lemonappdev.konsist.api.verify.assertFalse
 import io.kotest.core.spec.style.ShouldSpec
+import io.kotest.matchers.collections.shouldNotBeEmpty
 
 class ArchitectureTest : ShouldSpec() {
     private val codeScope = Konsist.scopeFromProduction()
@@ -32,8 +34,9 @@ class ArchitectureTest : ShouldSpec() {
                 }
         }
         should("backup core imports no android, androidx, java or javax packages") {
-            codeScope.files
-                .withPackage("de.lemke.commonutils.backup.core..")
+            val core = codeScope.files.withPackage("de.lemke.commonutils.backup.core..").withSourceSet("commonMain")
+            core.shouldNotBeEmpty()
+            core
                 .assertFalse(testName = this.testCase.name.toString()) {
                     it.hasImport { import -> PLATFORM_PREFIXES.any { prefix -> import.name.startsWith(prefix) } }
                 }

@@ -56,47 +56,9 @@ extensions.configure<PublishingExtension> {
                 val artifact = commonUtilsPublishing.artifactId.get()
                 artifactId = artifact
                 from(release)
-                pom {
-                    name = artifact
-                    description = requireNotNull(project.description) { "Set description in ${project.path}" }
-                    url = "https://github.com/Lemkinator/common-utils"
-                    developers {
-                        developer {
-                            id = "Lemkinator"
-                            name = "Leonard Lemke"
-                            email = "leo@leonard-lemke.com"
-                            url = "https://www.leonard-lemke.com"
-                            timezone = "Europe/Berlin"
-                        }
-                    }
-                    scm {
-                        connection = "scm:git:git://github.com/Lemkinator/common-utils.git"
-                        developerConnection = "scm:git:ssh://github.com/Lemkinator/common-utils.git"
-                        url = "https://github.com/Lemkinator/common-utils"
-                    }
-                    issueManagement {
-                        system = "GitHub Issues"
-                        url = "https://github.com/Lemkinator/common-utils/issues"
-                    }
-                    licenses {
-                        license {
-                            name = "Apache-2.0"
-                            url = "https://www.apache.org/licenses/LICENSE-2.0.txt"
-                            distribution = "repo"
-                        }
-                    }
-                }
+                pom.commonUtilsPom(artifact, provider { requireNotNull(project.description) { "Set description in ${project.path}" } })
             }
         }
     }
-    repositories {
-        maven {
-            name = "GitHubPackages"
-            url = uri("https://maven.pkg.github.com/lemkinator/common-utils")
-            credentials {
-                username = githubProperty("ghUsername")
-                password = githubProperty("ghAccessToken")
-            }
-        }
-    }
+    gitHubPackages(project)
 }

@@ -19,15 +19,21 @@ plugins {
     id("org.jetbrains.kotlinx.kover")
 }
 
-kover {
-    reports {
-        variant("debug") {
-            verify {
-                rule {
-                    minBound(100, coverageUnits = CoverageUnit.INSTRUCTION)
-                    minBound(100, coverageUnits = CoverageUnit.BRANCH)
+/** The floor of the variant that the unit tests of this module type run against. */
+fun coverageFloor(variant: String) {
+    kover {
+        reports {
+            variant(variant) {
+                verify {
+                    rule {
+                        minBound(100, coverageUnits = CoverageUnit.INSTRUCTION)
+                        minBound(100, coverageUnits = CoverageUnit.BRANCH)
+                    }
                 }
             }
         }
     }
 }
+
+pluginManager.withPlugin("com.android.library") { coverageFloor("debug") }
+pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") { coverageFloor("jvm") }

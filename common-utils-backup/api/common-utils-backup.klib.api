@@ -1,0 +1,328 @@
+// Klib ABI Dump
+// Targets: [wasmJs]
+// Rendering settings:
+// - Signature version: 2
+// - Show manifest properties: true
+// - Show declarations: true
+
+// Library unique name: <io.github.lemkinator:common-utils-backup>
+final enum class de.lemke.commonutils.backup.core/ImportMode : kotlin/Enum<de.lemke.commonutils.backup.core/ImportMode> { // de.lemke.commonutils.backup.core/ImportMode|null[0]
+    enum entry MERGE // de.lemke.commonutils.backup.core/ImportMode.MERGE|null[0]
+    enum entry REPLACE // de.lemke.commonutils.backup.core/ImportMode.REPLACE|null[0]
+
+    final val entries // de.lemke.commonutils.backup.core/ImportMode.entries|#static{}entries[0]
+        final fun <get-entries>(): kotlin.enums/EnumEntries<de.lemke.commonutils.backup.core/ImportMode> // de.lemke.commonutils.backup.core/ImportMode.entries.<get-entries>|<get-entries>#static(){}[0]
+
+    final fun valueOf(kotlin/String): de.lemke.commonutils.backup.core/ImportMode // de.lemke.commonutils.backup.core/ImportMode.valueOf|valueOf#static(kotlin.String){}[0]
+    final fun values(): kotlin/Array<de.lemke.commonutils.backup.core/ImportMode> // de.lemke.commonutils.backup.core/ImportMode.values|values#static(){}[0]
+}
+
+abstract interface <#A: kotlin/Any, #B: kotlin/Any> de.lemke.commonutils.backup.core/MergeableSection : de.lemke.commonutils.backup.core/BackupSection<#A> { // de.lemke.commonutils.backup.core/MergeableSection|null[0]
+    abstract fun key(#A): #B // de.lemke.commonutils.backup.core/MergeableSection.key|key(1:0){}[0]
+    abstract fun resolve(#A, #A): #A // de.lemke.commonutils.backup.core/MergeableSection.resolve|resolve(1:0;1:0){}[0]
+    abstract suspend fun localEntries(kotlin.collections/Set<#B>): kotlin.collections/Map<#B, #A> // de.lemke.commonutils.backup.core/MergeableSection.localEntries|localEntries(kotlin.collections.Set<1:1>){}[0]
+    abstract suspend fun replace(#A, #A) // de.lemke.commonutils.backup.core/MergeableSection.replace|replace(1:0;1:0){}[0]
+}
+
+abstract interface <#A: kotlin/Any> de.lemke.commonutils.backup.core/BackupSection { // de.lemke.commonutils.backup.core/BackupSection|null[0]
+    abstract val id // de.lemke.commonutils.backup.core/BackupSection.id|{}id[0]
+        abstract fun <get-id>(): kotlin/String // de.lemke.commonutils.backup.core/BackupSection.id.<get-id>|<get-id>(){}[0]
+    abstract val minReadableVersion // de.lemke.commonutils.backup.core/BackupSection.minReadableVersion|{}minReadableVersion[0]
+        abstract fun <get-minReadableVersion>(): kotlin/Int // de.lemke.commonutils.backup.core/BackupSection.minReadableVersion.<get-minReadableVersion>|<get-minReadableVersion>(){}[0]
+    abstract val serializer // de.lemke.commonutils.backup.core/BackupSection.serializer|{}serializer[0]
+        abstract fun <get-serializer>(): kotlinx.serialization/KSerializer<#A> // de.lemke.commonutils.backup.core/BackupSection.serializer.<get-serializer>|<get-serializer>(){}[0]
+    abstract val version // de.lemke.commonutils.backup.core/BackupSection.version|{}version[0]
+        abstract fun <get-version>(): kotlin/Int // de.lemke.commonutils.backup.core/BackupSection.version.<get-version>|<get-version>(){}[0]
+
+    abstract fun upgrade(kotlin/Int, kotlinx.serialization.json/JsonObject): kotlinx.serialization.json/JsonObject // de.lemke.commonutils.backup.core/BackupSection.upgrade|upgrade(kotlin.Int;kotlinx.serialization.json.JsonObject){}[0]
+    abstract fun validate(#A): de.lemke.commonutils.backup.core/EntryCheck // de.lemke.commonutils.backup.core/BackupSection.validate|validate(1:0){}[0]
+    abstract suspend fun clear() // de.lemke.commonutils.backup.core/BackupSection.clear|clear(){}[0]
+    abstract suspend fun exportEntries(): kotlin.collections/List<#A> // de.lemke.commonutils.backup.core/BackupSection.exportEntries|exportEntries(){}[0]
+    abstract suspend fun insert(kotlin.collections/List<#A>) // de.lemke.commonutils.backup.core/BackupSection.insert|insert(kotlin.collections.List<1:0>){}[0]
+}
+
+abstract interface de.lemke.commonutils.backup.core/BackupSigner { // de.lemke.commonutils.backup.core/BackupSigner|null[0]
+    abstract val keyId // de.lemke.commonutils.backup.core/BackupSigner.keyId|{}keyId[0]
+        abstract fun <get-keyId>(): kotlin/String // de.lemke.commonutils.backup.core/BackupSigner.keyId.<get-keyId>|<get-keyId>(){}[0]
+
+    abstract fun mac(kotlin.sequences/Sequence<kotlin/ByteArray>): kotlin/ByteArray // de.lemke.commonutils.backup.core/BackupSigner.mac|mac(kotlin.sequences.Sequence<kotlin.ByteArray>){}[0]
+}
+
+abstract interface de.lemke.commonutils.backup.core/BackupTransaction { // de.lemke.commonutils.backup.core/BackupTransaction|null[0]
+    abstract suspend fun <#A1: kotlin/Any?> run(kotlin.coroutines/SuspendFunction0<#A1>): #A1 // de.lemke.commonutils.backup.core/BackupTransaction.run|run(kotlin.coroutines.SuspendFunction0<0:0>){0§<kotlin.Any?>}[0]
+}
+
+sealed interface de.lemke.commonutils.backup.core/BackupExport { // de.lemke.commonutils.backup.core/BackupExport|null[0]
+    final class Files : de.lemke.commonutils.backup.core/BackupExport { // de.lemke.commonutils.backup.core/BackupExport.Files|null[0]
+        constructor <init>(kotlin.collections/Map<kotlin/String, kotlin/ByteArray>) // de.lemke.commonutils.backup.core/BackupExport.Files.<init>|<init>(kotlin.collections.Map<kotlin.String,kotlin.ByteArray>){}[0]
+
+        final val files // de.lemke.commonutils.backup.core/BackupExport.Files.files|{}files[0]
+            final fun <get-files>(): kotlin.collections/Map<kotlin/String, kotlin/ByteArray> // de.lemke.commonutils.backup.core/BackupExport.Files.files.<get-files>|<get-files>(){}[0]
+    }
+
+    final object TooLarge : de.lemke.commonutils.backup.core/BackupExport { // de.lemke.commonutils.backup.core/BackupExport.TooLarge|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // de.lemke.commonutils.backup.core/BackupExport.TooLarge.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // de.lemke.commonutils.backup.core/BackupExport.TooLarge.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // de.lemke.commonutils.backup.core/BackupExport.TooLarge.toString|toString(){}[0]
+    }
+}
+
+sealed interface de.lemke.commonutils.backup.core/BackupReadResult { // de.lemke.commonutils.backup.core/BackupReadResult|null[0]
+    final class Ready : de.lemke.commonutils.backup.core/BackupReadResult { // de.lemke.commonutils.backup.core/BackupReadResult.Ready|null[0]
+        final val preview // de.lemke.commonutils.backup.core/BackupReadResult.Ready.preview|{}preview[0]
+            final fun <get-preview>(): de.lemke.commonutils.backup.core/BackupPreview // de.lemke.commonutils.backup.core/BackupReadResult.Ready.preview.<get-preview>|<get-preview>(){}[0]
+    }
+
+    final class Refused : de.lemke.commonutils.backup.core/BackupReadResult { // de.lemke.commonutils.backup.core/BackupReadResult.Refused|null[0]
+        constructor <init>(de.lemke.commonutils.backup.core/BackupRefusal) // de.lemke.commonutils.backup.core/BackupReadResult.Refused.<init>|<init>(de.lemke.commonutils.backup.core.BackupRefusal){}[0]
+
+        final val reason // de.lemke.commonutils.backup.core/BackupReadResult.Refused.reason|{}reason[0]
+            final fun <get-reason>(): de.lemke.commonutils.backup.core/BackupRefusal // de.lemke.commonutils.backup.core/BackupReadResult.Refused.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun component1(): de.lemke.commonutils.backup.core/BackupRefusal // de.lemke.commonutils.backup.core/BackupReadResult.Refused.component1|component1(){}[0]
+        final fun copy(de.lemke.commonutils.backup.core/BackupRefusal = ...): de.lemke.commonutils.backup.core/BackupReadResult.Refused // de.lemke.commonutils.backup.core/BackupReadResult.Refused.copy|copy(de.lemke.commonutils.backup.core.BackupRefusal){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // de.lemke.commonutils.backup.core/BackupReadResult.Refused.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // de.lemke.commonutils.backup.core/BackupReadResult.Refused.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // de.lemke.commonutils.backup.core/BackupReadResult.Refused.toString|toString(){}[0]
+    }
+}
+
+sealed interface de.lemke.commonutils.backup.core/BackupRefusal { // de.lemke.commonutils.backup.core/BackupRefusal|null[0]
+    final class NewerFormat : de.lemke.commonutils.backup.core/BackupRefusal { // de.lemke.commonutils.backup.core/BackupRefusal.NewerFormat|null[0]
+        constructor <init>(kotlin/Int) // de.lemke.commonutils.backup.core/BackupRefusal.NewerFormat.<init>|<init>(kotlin.Int){}[0]
+
+        final val format // de.lemke.commonutils.backup.core/BackupRefusal.NewerFormat.format|{}format[0]
+            final fun <get-format>(): kotlin/Int // de.lemke.commonutils.backup.core/BackupRefusal.NewerFormat.format.<get-format>|<get-format>(){}[0]
+
+        final fun component1(): kotlin/Int // de.lemke.commonutils.backup.core/BackupRefusal.NewerFormat.component1|component1(){}[0]
+        final fun copy(kotlin/Int = ...): de.lemke.commonutils.backup.core/BackupRefusal.NewerFormat // de.lemke.commonutils.backup.core/BackupRefusal.NewerFormat.copy|copy(kotlin.Int){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // de.lemke.commonutils.backup.core/BackupRefusal.NewerFormat.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // de.lemke.commonutils.backup.core/BackupRefusal.NewerFormat.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // de.lemke.commonutils.backup.core/BackupRefusal.NewerFormat.toString|toString(){}[0]
+    }
+
+    final class NewerSection : de.lemke.commonutils.backup.core/BackupRefusal { // de.lemke.commonutils.backup.core/BackupRefusal.NewerSection|null[0]
+        constructor <init>(kotlin/String, kotlin/Int) // de.lemke.commonutils.backup.core/BackupRefusal.NewerSection.<init>|<init>(kotlin.String;kotlin.Int){}[0]
+
+        final val id // de.lemke.commonutils.backup.core/BackupRefusal.NewerSection.id|{}id[0]
+            final fun <get-id>(): kotlin/String // de.lemke.commonutils.backup.core/BackupRefusal.NewerSection.id.<get-id>|<get-id>(){}[0]
+        final val version // de.lemke.commonutils.backup.core/BackupRefusal.NewerSection.version|{}version[0]
+            final fun <get-version>(): kotlin/Int // de.lemke.commonutils.backup.core/BackupRefusal.NewerSection.version.<get-version>|<get-version>(){}[0]
+
+        final fun component1(): kotlin/String // de.lemke.commonutils.backup.core/BackupRefusal.NewerSection.component1|component1(){}[0]
+        final fun component2(): kotlin/Int // de.lemke.commonutils.backup.core/BackupRefusal.NewerSection.component2|component2(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/Int = ...): de.lemke.commonutils.backup.core/BackupRefusal.NewerSection // de.lemke.commonutils.backup.core/BackupRefusal.NewerSection.copy|copy(kotlin.String;kotlin.Int){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // de.lemke.commonutils.backup.core/BackupRefusal.NewerSection.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // de.lemke.commonutils.backup.core/BackupRefusal.NewerSection.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // de.lemke.commonutils.backup.core/BackupRefusal.NewerSection.toString|toString(){}[0]
+    }
+
+    final class OtherApp : de.lemke.commonutils.backup.core/BackupRefusal { // de.lemke.commonutils.backup.core/BackupRefusal.OtherApp|null[0]
+        constructor <init>(kotlin/String) // de.lemke.commonutils.backup.core/BackupRefusal.OtherApp.<init>|<init>(kotlin.String){}[0]
+
+        final val app // de.lemke.commonutils.backup.core/BackupRefusal.OtherApp.app|{}app[0]
+            final fun <get-app>(): kotlin/String // de.lemke.commonutils.backup.core/BackupRefusal.OtherApp.app.<get-app>|<get-app>(){}[0]
+
+        final fun component1(): kotlin/String // de.lemke.commonutils.backup.core/BackupRefusal.OtherApp.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): de.lemke.commonutils.backup.core/BackupRefusal.OtherApp // de.lemke.commonutils.backup.core/BackupRefusal.OtherApp.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // de.lemke.commonutils.backup.core/BackupRefusal.OtherApp.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // de.lemke.commonutils.backup.core/BackupRefusal.OtherApp.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // de.lemke.commonutils.backup.core/BackupRefusal.OtherApp.toString|toString(){}[0]
+    }
+
+    final class TooOldSection : de.lemke.commonutils.backup.core/BackupRefusal { // de.lemke.commonutils.backup.core/BackupRefusal.TooOldSection|null[0]
+        constructor <init>(kotlin/String, kotlin/Int) // de.lemke.commonutils.backup.core/BackupRefusal.TooOldSection.<init>|<init>(kotlin.String;kotlin.Int){}[0]
+
+        final val id // de.lemke.commonutils.backup.core/BackupRefusal.TooOldSection.id|{}id[0]
+            final fun <get-id>(): kotlin/String // de.lemke.commonutils.backup.core/BackupRefusal.TooOldSection.id.<get-id>|<get-id>(){}[0]
+        final val version // de.lemke.commonutils.backup.core/BackupRefusal.TooOldSection.version|{}version[0]
+            final fun <get-version>(): kotlin/Int // de.lemke.commonutils.backup.core/BackupRefusal.TooOldSection.version.<get-version>|<get-version>(){}[0]
+
+        final fun component1(): kotlin/String // de.lemke.commonutils.backup.core/BackupRefusal.TooOldSection.component1|component1(){}[0]
+        final fun component2(): kotlin/Int // de.lemke.commonutils.backup.core/BackupRefusal.TooOldSection.component2|component2(){}[0]
+        final fun copy(kotlin/String = ..., kotlin/Int = ...): de.lemke.commonutils.backup.core/BackupRefusal.TooOldSection // de.lemke.commonutils.backup.core/BackupRefusal.TooOldSection.copy|copy(kotlin.String;kotlin.Int){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // de.lemke.commonutils.backup.core/BackupRefusal.TooOldSection.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // de.lemke.commonutils.backup.core/BackupRefusal.TooOldSection.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // de.lemke.commonutils.backup.core/BackupRefusal.TooOldSection.toString|toString(){}[0]
+    }
+
+    final object NoKnownSection : de.lemke.commonutils.backup.core/BackupRefusal { // de.lemke.commonutils.backup.core/BackupRefusal.NoKnownSection|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // de.lemke.commonutils.backup.core/BackupRefusal.NoKnownSection.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // de.lemke.commonutils.backup.core/BackupRefusal.NoKnownSection.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // de.lemke.commonutils.backup.core/BackupRefusal.NoKnownSection.toString|toString(){}[0]
+    }
+
+    final object NotABackup : de.lemke.commonutils.backup.core/BackupRefusal { // de.lemke.commonutils.backup.core/BackupRefusal.NotABackup|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // de.lemke.commonutils.backup.core/BackupRefusal.NotABackup.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // de.lemke.commonutils.backup.core/BackupRefusal.NotABackup.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // de.lemke.commonutils.backup.core/BackupRefusal.NotABackup.toString|toString(){}[0]
+    }
+
+    final object Tampered : de.lemke.commonutils.backup.core/BackupRefusal { // de.lemke.commonutils.backup.core/BackupRefusal.Tampered|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // de.lemke.commonutils.backup.core/BackupRefusal.Tampered.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // de.lemke.commonutils.backup.core/BackupRefusal.Tampered.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // de.lemke.commonutils.backup.core/BackupRefusal.Tampered.toString|toString(){}[0]
+    }
+
+    final object TooLarge : de.lemke.commonutils.backup.core/BackupRefusal { // de.lemke.commonutils.backup.core/BackupRefusal.TooLarge|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // de.lemke.commonutils.backup.core/BackupRefusal.TooLarge.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // de.lemke.commonutils.backup.core/BackupRefusal.TooLarge.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // de.lemke.commonutils.backup.core/BackupRefusal.TooLarge.toString|toString(){}[0]
+    }
+}
+
+sealed interface de.lemke.commonutils.backup.core/EntryCheck { // de.lemke.commonutils.backup.core/EntryCheck|null[0]
+    final class Invalid : de.lemke.commonutils.backup.core/EntryCheck { // de.lemke.commonutils.backup.core/EntryCheck.Invalid|null[0]
+        constructor <init>(kotlin/String) // de.lemke.commonutils.backup.core/EntryCheck.Invalid.<init>|<init>(kotlin.String){}[0]
+
+        final val reason // de.lemke.commonutils.backup.core/EntryCheck.Invalid.reason|{}reason[0]
+            final fun <get-reason>(): kotlin/String // de.lemke.commonutils.backup.core/EntryCheck.Invalid.reason.<get-reason>|<get-reason>(){}[0]
+
+        final fun component1(): kotlin/String // de.lemke.commonutils.backup.core/EntryCheck.Invalid.component1|component1(){}[0]
+        final fun copy(kotlin/String = ...): de.lemke.commonutils.backup.core/EntryCheck.Invalid // de.lemke.commonutils.backup.core/EntryCheck.Invalid.copy|copy(kotlin.String){}[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // de.lemke.commonutils.backup.core/EntryCheck.Invalid.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // de.lemke.commonutils.backup.core/EntryCheck.Invalid.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // de.lemke.commonutils.backup.core/EntryCheck.Invalid.toString|toString(){}[0]
+    }
+
+    final object Valid : de.lemke.commonutils.backup.core/EntryCheck { // de.lemke.commonutils.backup.core/EntryCheck.Valid|null[0]
+        final fun equals(kotlin/Any?): kotlin/Boolean // de.lemke.commonutils.backup.core/EntryCheck.Valid.equals|equals(kotlin.Any?){}[0]
+        final fun hashCode(): kotlin/Int // de.lemke.commonutils.backup.core/EntryCheck.Valid.hashCode|hashCode(){}[0]
+        final fun toString(): kotlin/String // de.lemke.commonutils.backup.core/EntryCheck.Valid.toString|toString(){}[0]
+    }
+}
+
+final class de.lemke.commonutils.backup.core/BackupApp { // de.lemke.commonutils.backup.core/BackupApp|null[0]
+    constructor <init>(kotlin/String, kotlin/Long, de.lemke.commonutils.backup.core/BackupFileExtension) // de.lemke.commonutils.backup.core/BackupApp.<init>|<init>(kotlin.String;kotlin.Long;de.lemke.commonutils.backup.core.BackupFileExtension){}[0]
+
+    final val fileExtension // de.lemke.commonutils.backup.core/BackupApp.fileExtension|{}fileExtension[0]
+        final fun <get-fileExtension>(): de.lemke.commonutils.backup.core/BackupFileExtension // de.lemke.commonutils.backup.core/BackupApp.fileExtension.<get-fileExtension>|<get-fileExtension>(){}[0]
+    final val id // de.lemke.commonutils.backup.core/BackupApp.id|{}id[0]
+        final fun <get-id>(): kotlin/String // de.lemke.commonutils.backup.core/BackupApp.id.<get-id>|<get-id>(){}[0]
+    final val versionCode // de.lemke.commonutils.backup.core/BackupApp.versionCode|{}versionCode[0]
+        final fun <get-versionCode>(): kotlin/Long // de.lemke.commonutils.backup.core/BackupApp.versionCode.<get-versionCode>|<get-versionCode>(){}[0]
+
+    final fun component1(): kotlin/String // de.lemke.commonutils.backup.core/BackupApp.component1|component1(){}[0]
+    final fun component2(): kotlin/Long // de.lemke.commonutils.backup.core/BackupApp.component2|component2(){}[0]
+    final fun component3(): de.lemke.commonutils.backup.core/BackupFileExtension // de.lemke.commonutils.backup.core/BackupApp.component3|component3(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Long = ..., de.lemke.commonutils.backup.core/BackupFileExtension = ...): de.lemke.commonutils.backup.core/BackupApp // de.lemke.commonutils.backup.core/BackupApp.copy|copy(kotlin.String;kotlin.Long;de.lemke.commonutils.backup.core.BackupFileExtension){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // de.lemke.commonutils.backup.core/BackupApp.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // de.lemke.commonutils.backup.core/BackupApp.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // de.lemke.commonutils.backup.core/BackupApp.toString|toString(){}[0]
+}
+
+final class de.lemke.commonutils.backup.core/BackupEngine { // de.lemke.commonutils.backup.core/BackupEngine|null[0]
+    constructor <init>(kotlin.collections/Set<de.lemke.commonutils.backup.core/BackupSection<*>>, de.lemke.commonutils.backup.core/BackupTransaction, de.lemke.commonutils.backup.core/BackupApp, kotlin/Function0<kotlin/String>, de.lemke.commonutils.backup.core/BackupSigner? = ...) // de.lemke.commonutils.backup.core/BackupEngine.<init>|<init>(kotlin.collections.Set<de.lemke.commonutils.backup.core.BackupSection<*>>;de.lemke.commonutils.backup.core.BackupTransaction;de.lemke.commonutils.backup.core.BackupApp;kotlin.Function0<kotlin.String>;de.lemke.commonutils.backup.core.BackupSigner?){}[0]
+
+    final val fileExtension // de.lemke.commonutils.backup.core/BackupEngine.fileExtension|{}fileExtension[0]
+        final fun <get-fileExtension>(): de.lemke.commonutils.backup.core/BackupFileExtension // de.lemke.commonutils.backup.core/BackupEngine.fileExtension.<get-fileExtension>|<get-fileExtension>(){}[0]
+    final val modes // de.lemke.commonutils.backup.core/BackupEngine.modes|{}modes[0]
+        final fun <get-modes>(): kotlin.collections/Set<de.lemke.commonutils.backup.core/ImportMode> // de.lemke.commonutils.backup.core/BackupEngine.modes.<get-modes>|<get-modes>(){}[0]
+
+    final suspend fun export(): de.lemke.commonutils.backup.core/BackupExport // de.lemke.commonutils.backup.core/BackupEngine.export|export(){}[0]
+    final suspend fun read(kotlin.collections/MutableMap<kotlin/String, kotlin/ByteArray>): de.lemke.commonutils.backup.core/BackupReadResult // de.lemke.commonutils.backup.core/BackupEngine.read|read(kotlin.collections.MutableMap<kotlin.String,kotlin.ByteArray>){}[0]
+    final suspend fun restore(de.lemke.commonutils.backup.core/BackupReadResult.Ready, de.lemke.commonutils.backup.core/ImportMode): de.lemke.commonutils.backup.core/RestoreReport // de.lemke.commonutils.backup.core/BackupEngine.restore|restore(de.lemke.commonutils.backup.core.BackupReadResult.Ready;de.lemke.commonutils.backup.core.ImportMode){}[0]
+}
+
+final class de.lemke.commonutils.backup.core/BackupPreview { // de.lemke.commonutils.backup.core/BackupPreview|null[0]
+    constructor <init>(kotlin/String, kotlin/Long, kotlin.collections/List<de.lemke.commonutils.backup.core/SectionPreview>, kotlin.collections/List<kotlin/String>, kotlin.collections/Set<de.lemke.commonutils.backup.core/ImportMode>) // de.lemke.commonutils.backup.core/BackupPreview.<init>|<init>(kotlin.String;kotlin.Long;kotlin.collections.List<de.lemke.commonutils.backup.core.SectionPreview>;kotlin.collections.List<kotlin.String>;kotlin.collections.Set<de.lemke.commonutils.backup.core.ImportMode>){}[0]
+
+    final val appVersionCode // de.lemke.commonutils.backup.core/BackupPreview.appVersionCode|{}appVersionCode[0]
+        final fun <get-appVersionCode>(): kotlin/Long // de.lemke.commonutils.backup.core/BackupPreview.appVersionCode.<get-appVersionCode>|<get-appVersionCode>(){}[0]
+    final val createdAt // de.lemke.commonutils.backup.core/BackupPreview.createdAt|{}createdAt[0]
+        final fun <get-createdAt>(): kotlin/String // de.lemke.commonutils.backup.core/BackupPreview.createdAt.<get-createdAt>|<get-createdAt>(){}[0]
+    final val modes // de.lemke.commonutils.backup.core/BackupPreview.modes|{}modes[0]
+        final fun <get-modes>(): kotlin.collections/Set<de.lemke.commonutils.backup.core/ImportMode> // de.lemke.commonutils.backup.core/BackupPreview.modes.<get-modes>|<get-modes>(){}[0]
+    final val sections // de.lemke.commonutils.backup.core/BackupPreview.sections|{}sections[0]
+        final fun <get-sections>(): kotlin.collections/List<de.lemke.commonutils.backup.core/SectionPreview> // de.lemke.commonutils.backup.core/BackupPreview.sections.<get-sections>|<get-sections>(){}[0]
+    final val skippedSections // de.lemke.commonutils.backup.core/BackupPreview.skippedSections|{}skippedSections[0]
+        final fun <get-skippedSections>(): kotlin.collections/List<kotlin/String> // de.lemke.commonutils.backup.core/BackupPreview.skippedSections.<get-skippedSections>|<get-skippedSections>(){}[0]
+
+    final fun component1(): kotlin/String // de.lemke.commonutils.backup.core/BackupPreview.component1|component1(){}[0]
+    final fun component2(): kotlin/Long // de.lemke.commonutils.backup.core/BackupPreview.component2|component2(){}[0]
+    final fun component3(): kotlin.collections/List<de.lemke.commonutils.backup.core/SectionPreview> // de.lemke.commonutils.backup.core/BackupPreview.component3|component3(){}[0]
+    final fun component4(): kotlin.collections/List<kotlin/String> // de.lemke.commonutils.backup.core/BackupPreview.component4|component4(){}[0]
+    final fun component5(): kotlin.collections/Set<de.lemke.commonutils.backup.core/ImportMode> // de.lemke.commonutils.backup.core/BackupPreview.component5|component5(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Long = ..., kotlin.collections/List<de.lemke.commonutils.backup.core/SectionPreview> = ..., kotlin.collections/List<kotlin/String> = ..., kotlin.collections/Set<de.lemke.commonutils.backup.core/ImportMode> = ...): de.lemke.commonutils.backup.core/BackupPreview // de.lemke.commonutils.backup.core/BackupPreview.copy|copy(kotlin.String;kotlin.Long;kotlin.collections.List<de.lemke.commonutils.backup.core.SectionPreview>;kotlin.collections.List<kotlin.String>;kotlin.collections.Set<de.lemke.commonutils.backup.core.ImportMode>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // de.lemke.commonutils.backup.core/BackupPreview.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // de.lemke.commonutils.backup.core/BackupPreview.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // de.lemke.commonutils.backup.core/BackupPreview.toString|toString(){}[0]
+}
+
+final class de.lemke.commonutils.backup.core/RestoreReport { // de.lemke.commonutils.backup.core/RestoreReport|null[0]
+    constructor <init>(de.lemke.commonutils.backup.core/ImportMode, kotlin.collections/List<de.lemke.commonutils.backup.core/SectionReport>) // de.lemke.commonutils.backup.core/RestoreReport.<init>|<init>(de.lemke.commonutils.backup.core.ImportMode;kotlin.collections.List<de.lemke.commonutils.backup.core.SectionReport>){}[0]
+
+    final val mode // de.lemke.commonutils.backup.core/RestoreReport.mode|{}mode[0]
+        final fun <get-mode>(): de.lemke.commonutils.backup.core/ImportMode // de.lemke.commonutils.backup.core/RestoreReport.mode.<get-mode>|<get-mode>(){}[0]
+    final val sections // de.lemke.commonutils.backup.core/RestoreReport.sections|{}sections[0]
+        final fun <get-sections>(): kotlin.collections/List<de.lemke.commonutils.backup.core/SectionReport> // de.lemke.commonutils.backup.core/RestoreReport.sections.<get-sections>|<get-sections>(){}[0]
+
+    final fun component1(): de.lemke.commonutils.backup.core/ImportMode // de.lemke.commonutils.backup.core/RestoreReport.component1|component1(){}[0]
+    final fun component2(): kotlin.collections/List<de.lemke.commonutils.backup.core/SectionReport> // de.lemke.commonutils.backup.core/RestoreReport.component2|component2(){}[0]
+    final fun copy(de.lemke.commonutils.backup.core/ImportMode = ..., kotlin.collections/List<de.lemke.commonutils.backup.core/SectionReport> = ...): de.lemke.commonutils.backup.core/RestoreReport // de.lemke.commonutils.backup.core/RestoreReport.copy|copy(de.lemke.commonutils.backup.core.ImportMode;kotlin.collections.List<de.lemke.commonutils.backup.core.SectionReport>){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // de.lemke.commonutils.backup.core/RestoreReport.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // de.lemke.commonutils.backup.core/RestoreReport.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // de.lemke.commonutils.backup.core/RestoreReport.toString|toString(){}[0]
+}
+
+final class de.lemke.commonutils.backup.core/SectionPreview { // de.lemke.commonutils.backup.core/SectionPreview|null[0]
+    constructor <init>(kotlin/String, kotlin/Int, kotlin/Int) // de.lemke.commonutils.backup.core/SectionPreview.<init>|<init>(kotlin.String;kotlin.Int;kotlin.Int){}[0]
+
+    final val entries // de.lemke.commonutils.backup.core/SectionPreview.entries|{}entries[0]
+        final fun <get-entries>(): kotlin/Int // de.lemke.commonutils.backup.core/SectionPreview.entries.<get-entries>|<get-entries>(){}[0]
+    final val id // de.lemke.commonutils.backup.core/SectionPreview.id|{}id[0]
+        final fun <get-id>(): kotlin/String // de.lemke.commonutils.backup.core/SectionPreview.id.<get-id>|<get-id>(){}[0]
+    final val skipped // de.lemke.commonutils.backup.core/SectionPreview.skipped|{}skipped[0]
+        final fun <get-skipped>(): kotlin/Int // de.lemke.commonutils.backup.core/SectionPreview.skipped.<get-skipped>|<get-skipped>(){}[0]
+
+    final fun component1(): kotlin/String // de.lemke.commonutils.backup.core/SectionPreview.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // de.lemke.commonutils.backup.core/SectionPreview.component2|component2(){}[0]
+    final fun component3(): kotlin/Int // de.lemke.commonutils.backup.core/SectionPreview.component3|component3(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Int = ..., kotlin/Int = ...): de.lemke.commonutils.backup.core/SectionPreview // de.lemke.commonutils.backup.core/SectionPreview.copy|copy(kotlin.String;kotlin.Int;kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // de.lemke.commonutils.backup.core/SectionPreview.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // de.lemke.commonutils.backup.core/SectionPreview.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // de.lemke.commonutils.backup.core/SectionPreview.toString|toString(){}[0]
+}
+
+final class de.lemke.commonutils.backup.core/SectionReport { // de.lemke.commonutils.backup.core/SectionReport|null[0]
+    constructor <init>(kotlin/String, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int, kotlin/Int) // de.lemke.commonutils.backup.core/SectionReport.<init>|<init>(kotlin.String;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+
+    final val added // de.lemke.commonutils.backup.core/SectionReport.added|{}added[0]
+        final fun <get-added>(): kotlin/Int // de.lemke.commonutils.backup.core/SectionReport.added.<get-added>|<get-added>(){}[0]
+    final val id // de.lemke.commonutils.backup.core/SectionReport.id|{}id[0]
+        final fun <get-id>(): kotlin/String // de.lemke.commonutils.backup.core/SectionReport.id.<get-id>|<get-id>(){}[0]
+    final val kept // de.lemke.commonutils.backup.core/SectionReport.kept|{}kept[0]
+        final fun <get-kept>(): kotlin/Int // de.lemke.commonutils.backup.core/SectionReport.kept.<get-kept>|<get-kept>(){}[0]
+    final val removed // de.lemke.commonutils.backup.core/SectionReport.removed|{}removed[0]
+        final fun <get-removed>(): kotlin/Int // de.lemke.commonutils.backup.core/SectionReport.removed.<get-removed>|<get-removed>(){}[0]
+    final val skipped // de.lemke.commonutils.backup.core/SectionReport.skipped|{}skipped[0]
+        final fun <get-skipped>(): kotlin/Int // de.lemke.commonutils.backup.core/SectionReport.skipped.<get-skipped>|<get-skipped>(){}[0]
+    final val updated // de.lemke.commonutils.backup.core/SectionReport.updated|{}updated[0]
+        final fun <get-updated>(): kotlin/Int // de.lemke.commonutils.backup.core/SectionReport.updated.<get-updated>|<get-updated>(){}[0]
+
+    final fun component1(): kotlin/String // de.lemke.commonutils.backup.core/SectionReport.component1|component1(){}[0]
+    final fun component2(): kotlin/Int // de.lemke.commonutils.backup.core/SectionReport.component2|component2(){}[0]
+    final fun component3(): kotlin/Int // de.lemke.commonutils.backup.core/SectionReport.component3|component3(){}[0]
+    final fun component4(): kotlin/Int // de.lemke.commonutils.backup.core/SectionReport.component4|component4(){}[0]
+    final fun component5(): kotlin/Int // de.lemke.commonutils.backup.core/SectionReport.component5|component5(){}[0]
+    final fun component6(): kotlin/Int // de.lemke.commonutils.backup.core/SectionReport.component6|component6(){}[0]
+    final fun copy(kotlin/String = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ..., kotlin/Int = ...): de.lemke.commonutils.backup.core/SectionReport // de.lemke.commonutils.backup.core/SectionReport.copy|copy(kotlin.String;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int;kotlin.Int){}[0]
+    final fun equals(kotlin/Any?): kotlin/Boolean // de.lemke.commonutils.backup.core/SectionReport.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // de.lemke.commonutils.backup.core/SectionReport.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // de.lemke.commonutils.backup.core/SectionReport.toString|toString(){}[0]
+}
+
+final value class de.lemke.commonutils.backup.core/BackupFileExtension { // de.lemke.commonutils.backup.core/BackupFileExtension|null[0]
+    constructor <init>(kotlin/String) // de.lemke.commonutils.backup.core/BackupFileExtension.<init>|<init>(kotlin.String){}[0]
+
+    final val value // de.lemke.commonutils.backup.core/BackupFileExtension.value|{}value[0]
+        final fun <get-value>(): kotlin/String // de.lemke.commonutils.backup.core/BackupFileExtension.value.<get-value>|<get-value>(){}[0]
+
+    final fun equals(kotlin/Any?): kotlin/Boolean // de.lemke.commonutils.backup.core/BackupFileExtension.equals|equals(kotlin.Any?){}[0]
+    final fun hashCode(): kotlin/Int // de.lemke.commonutils.backup.core/BackupFileExtension.hashCode|hashCode(){}[0]
+    final fun toString(): kotlin/String // de.lemke.commonutils.backup.core/BackupFileExtension.toString|toString(){}[0]
+}
+
+final fun <#A: kotlin/Any, #B: kotlin/Comparable<#B>, #C: kotlin/Comparable<#C>> de.lemke.commonutils.backup.core/higherRankWins(kotlin/Function1<#A, #B>, kotlin/Function1<#A, #C>, kotlin/Comparator<in #A>): kotlin/Function2<#A, #A, #A> // de.lemke.commonutils.backup.core/higherRankWins|higherRankWins(kotlin.Function1<0:0,0:1>;kotlin.Function1<0:0,0:2>;kotlin.Comparator<in|0:0>){0§<kotlin.Any>;1§<kotlin.Comparable<0:1>>;2§<kotlin.Comparable<0:2>>}[0]
+final fun <#A: kotlin/Any, #B: kotlin/Comparable<#B>> de.lemke.commonutils.backup.core/newerWins(kotlin/Function1<#A, #B>, kotlin/Comparator<in #A>): kotlin/Function2<#A, #A, #A> // de.lemke.commonutils.backup.core/newerWins|newerWins(kotlin.Function1<0:0,0:1>;kotlin.Comparator<in|0:0>){0§<kotlin.Any>;1§<kotlin.Comparable<0:1>>}[0]
+final fun <#A: kotlin/Any> de.lemke.commonutils.backup.core/encodedOrder(kotlinx.serialization/KSerializer<#A>): kotlin/Comparator<#A> // de.lemke.commonutils.backup.core/encodedOrder|encodedOrder(kotlinx.serialization.KSerializer<0:0>){0§<kotlin.Any>}[0]

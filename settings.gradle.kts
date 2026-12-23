@@ -79,10 +79,29 @@ dependencyResolutionManagement {
                 includeGroupByRegex("""sesl\..*""")
             }
         }
+        ivy("https://nodejs.org/dist") {
+            name = "Node Distributions"
+            patternLayout { artifact("v[revision]/[artifact](-v[revision]-[classifier]).[ext]") }
+            metadataSources { artifact() }
+            content { includeModule("org.nodejs", "node") }
+        }
+        ivy("https://github.com/yarnpkg/yarn/releases/download") {
+            name = "Yarn Distributions"
+            patternLayout { artifact("v[revision]/[artifact](-v[revision]).[ext]") }
+            metadataSources { artifact() }
+            content { includeModule("com.yarnpkg", "yarn") }
+        }
+        ivy("https://github.com/WebAssembly/binaryen/releases/download") {
+            name = "Binaryen Distributions"
+            patternLayout { artifact("version_[revision]/[artifact]-version_[revision]-[classifier].[ext]") }
+            metadataSources { artifact() }
+            content { includeModule("com.github.webassembly", "binaryen") }
+        }
     }
 }
 
-rootProject.name = "Common Utils"
+rootProject.name = "common-utils"
 include(":lib")
+include(":common-utils-backup")
 include(":transitions")
 include(":test-support")

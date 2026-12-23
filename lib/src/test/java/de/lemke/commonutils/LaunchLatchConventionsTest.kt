@@ -21,9 +21,8 @@ import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.shouldBe
-import kotlin.io.path.Path
+import io.kotest.matchers.string.shouldContain
 import kotlin.io.path.createTempDirectory
-import kotlin.io.path.name
 import kotlin.io.path.writeText
 
 class LaunchLatchConventionsTest : ShouldSpec() {
@@ -435,8 +434,8 @@ class LaunchLatchConventionsTest : ShouldSpec() {
                 listOf(LaunchLatchViolation(3, "dialog.show"))
             LaunchLatchConventions.defaultShowReceivers shouldBe setOf("Snackbar", "Toast", "PopupMenu", "TipPopup")
         }
-        should("list every hit of a scope as project path, line and match") {
-            val dir = createTempDirectory(Path("build", "tmp").toAbsolutePath(), "launch-latch")
+        should("list every hit of a scope as path, line and match") {
+            val dir = createTempDirectory("launch-latch")
             try {
                 dir.resolve("Clean.kt").writeText(
                     """
@@ -456,7 +455,7 @@ class LaunchLatchConventionsTest : ShouldSpec() {
                     """.trimIndent(),
                 )
                 val scope = Konsist.scopeFromExternalDirectories(listOf(dir.toString()))
-                val hitsPath = "/lib/build/tmp/${dir.name}/Hits.kt"
+                val hitsPath = portableProjectPath(dir.resolve("Hits.kt").toString())
 
                 val error = shouldThrow<AssertionError> { scope.assertLaunchLatchConventions() }
 
@@ -464,6 +463,13 @@ class LaunchLatchConventionsTest : ShouldSpec() {
             } finally {
                 dir.toFile().deleteRecursively()
             }
+        }
+        should("list a hit in a project file by its project path") {
+            val file = "lib/src/main/java/de/lemke/commonutils/ui/utils/OpenUtils.kt"
+
+            val error = shouldThrow<AssertionError> { Konsist.scopeFromFile(file).assertLaunchLatchConventions() }
+
+            error.message shouldContain "\n/$file:"
         }
         should("print a Windows project path with / separators") {
             portableProjectPath("""\lib\build\tmp\demo\ui\Hits.kt""", separator = '\\') shouldBe "/lib/build/tmp/demo/ui/Hits.kt"

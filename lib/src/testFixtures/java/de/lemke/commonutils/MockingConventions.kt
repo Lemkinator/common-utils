@@ -113,7 +113,7 @@ public fun KoScope.assertNoMockedOwnTypes(projectScope: KoScope = Konsist.scopeF
                 MockingConventions
                     .mockedNames(file.text)
                     .filter { file.mocksOwnType(it, ownTypes, ownFunctions, ownPackages) }
-                    .map { "${portableProjectPath(file.projectPath)}:${it.line}: mocks own type ${it.name}" }
+                    .map { "${file.portableProjectPath}:${it.line}: mocks own type ${it.name}" }
             }.sorted()
     if (hits.isNotEmpty()) throw AssertionError(hits.joinToString("\n", prefix = "${hits.size} mocked own type(s), use a fake:\n"))
 }

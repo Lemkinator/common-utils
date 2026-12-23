@@ -80,7 +80,7 @@ public fun KoScope.assertHiltTestRuleConventions(requireCloseRuleOnPlainHiltAppl
     }
 }
 
-private fun KoClassDeclaration.describe(problem: String): String = "${portableProjectPath(containingFile.projectPath)}: $name: $problem"
+private fun KoClassDeclaration.describe(problem: String): String = "${containingFile.portableProjectPath}: $name: $problem"
 
 private fun KoClassDeclaration.hiltRuleProblems(): List<String> {
     val file = containingFile

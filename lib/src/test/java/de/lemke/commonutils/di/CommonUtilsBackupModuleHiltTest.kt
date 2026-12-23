@@ -27,7 +27,6 @@ import dagger.multibindings.IntoSet
 import de.lemke.commonutils.backup.BackupDocuments
 import de.lemke.commonutils.backup.BackupScreenDeps
 import de.lemke.commonutils.backup.DefaultBackupDocuments
-import de.lemke.commonutils.backup.HmacSha256BackupSigner
 import de.lemke.commonutils.backup.core.BackupApp
 import de.lemke.commonutils.backup.core.BackupEngine
 import de.lemke.commonutils.backup.core.BackupFileExtension
@@ -35,10 +34,11 @@ import de.lemke.commonutils.backup.core.BackupReadResult
 import de.lemke.commonutils.backup.core.BackupSection
 import de.lemke.commonutils.backup.core.BackupSigner
 import de.lemke.commonutils.backup.core.BackupTransaction
+import de.lemke.commonutils.backup.core.HmacSha256BackupSigner
 import de.lemke.commonutils.backup.core.ImportMode
-import de.lemke.commonutils.backup.core.Item
-import de.lemke.commonutils.backup.core.MergeableMemorySection
 import de.lemke.commonutils.backup.exportFiles
+import de.lemke.commonutils.backup.testsupport.Item
+import de.lemke.commonutils.backup.testsupport.MergeableMemorySection
 import de.lemke.commonutils.data.SettingsRepository
 import de.lemke.commonutils.freshTestPreferences
 import io.kotest.matchers.shouldBe

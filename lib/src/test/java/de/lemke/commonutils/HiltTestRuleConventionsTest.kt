@@ -22,7 +22,6 @@ import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldStartWith
-import kotlin.io.path.Path
 import kotlin.io.path.createTempDirectory
 import kotlin.io.path.writeText
 
@@ -73,7 +72,7 @@ private fun <T> withScope(
     sources: Map<String, String>,
     block: (KoScope) -> T,
 ): T {
-    val dir = createTempDirectory(Path("build", "tmp").toAbsolutePath(), "hilt-rule")
+    val dir = createTempDirectory("hilt-rule")
     try {
         sources.forEach { (name, text) -> dir.resolve(name).writeText(text) }
         return block(Konsist.scopeFromExternalDirectories(listOf(dir.toString())))
@@ -270,6 +269,14 @@ class HiltTestRuleConventionsTest : ShouldSpec() {
             lines[1] shouldContain "A.kt: SampleTest: HiltTestRule $NOT_OUTERMOST"
             lines[2] shouldContain "B.kt: SampleTest: $RULE_FUNCTION"
             lines[3] shouldContain "B.kt: SampleTest: $NO_RULE"
+        }
+        should("list a problem in a project file by its project path") {
+            val name = "CommonUtilsCoroutinesModuleHiltTest"
+            val file = "lib/src/test/java/de/lemke/commonutils/di/$name.kt"
+
+            val message = Konsist.scopeFromFile(file).problems()
+
+            message!! shouldContain "\n/$file: $name: $NO_RULE"
         }
         should("leave a plain Hilt application test unchecked unless asked") {
             withScope(mapOf("Plain.kt" to plainTest("    val x = 1"))) { it.problems() shouldBe null }
