@@ -40,7 +40,7 @@ import kotlinx.coroutines.CoroutineDispatcher
  *
  * It installs itself nowhere. An app includes it from its own module and binds [BackupApp], [BackupTransaction] and its
  * sections with `@Binds @IntoSet`, plus a [BackupSectionLabel] per section with `@Provides @IntoSet`; a [BackupSigner]
- * binding makes it sign. It also binds the [BackupScreenDeps] that make the settings screen show the Backup category.
+ * binding makes it sign. It also binds the [BackupScreenDeps] that make the settings screen show the Import/Export category.
  * It needs the bindings of [CommonUtilsCoroutinesModule] for `@IoDispatcher` and `@DefaultDispatcher`.
  * ```
  * @Module(includes = [CommonUtilsBackupModule::class])

@@ -189,7 +189,33 @@ class BackupPreferencesRobolectricTest {
             picker.action shouldBe Intent.ACTION_CREATE_DOCUMENT
             picker.type shouldBe "application/octet-stream"
             picker.getStringExtra(Intent.EXTRA_TITLE)!! shouldMatch
-                Regex("""CommonUtils_backup_\d{4}_\d{2}_\d{2}_\d{2}_\d{2}_\d{2}""" + Regex.escape(".sudoku"))
+                Regex("""CommonUtils_export_\d{4}_\d{2}_\d{2}_\d{2}_\d{2}_\d{2}""" + Regex.escape(".sudoku"))
+        }
+    }
+
+    private fun CommonUtilsSettingsActivity.entryTexts(keyRes: Int): Pair<String?, String?> {
+        val preference = fragmentOf(this).findPreference<Preference>(getString(keyRes))!!
+        return preference.title?.toString() to preference.summary?.toString()
+    }
+
+    @Test
+    fun `the entries read as import and export with a summary on the export row`() {
+        launch { activity ->
+            activity.entryTexts(R.string.commonutils_preference_key_backup) shouldBe ("Import/Export" to null)
+            activity.entryTexts(R.string.commonutils_preference_key_export_backup) shouldBe
+                ("Export data" to "As a backup or for another device")
+            activity.entryTexts(R.string.commonutils_preference_key_import_backup) shouldBe ("Import data" to null)
+        }
+    }
+
+    @Test
+    @Config(sdk = [36], qualifiers = "de")
+    fun `the entries read in German`() {
+        launch { activity ->
+            activity.entryTexts(R.string.commonutils_preference_key_backup) shouldBe ("Import/Export" to null)
+            activity.entryTexts(R.string.commonutils_preference_key_export_backup) shouldBe
+                ("Daten exportieren" to "Als Sicherung oder für ein anderes Gerät")
+            activity.entryTexts(R.string.commonutils_preference_key_import_backup) shouldBe ("Daten importieren" to null)
         }
     }
 
@@ -212,7 +238,7 @@ class BackupPreferencesRobolectricTest {
             val dialog = latestDialog()
             dialog.message() shouldContain "Saved links: 2 entries, 1 broken entry skipped"
             dialog.message() shouldContain
-                "Merge adds the backup to your data. Entries you deleted since then come back. Replace swaps all data for the backup."
+                "Merge adds the file to your data. Entries you deleted since then come back. Replace swaps all data for the file."
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).text.toString() shouldBe "Merge"
             dialog.getButton(AlertDialog.BUTTON_NEUTRAL).text.toString() shouldBe "Replace"
         }
@@ -240,7 +266,7 @@ class BackupPreferencesRobolectricTest {
             activity.receivePickerResult(Activity.RESULT_OK, Intent().setData(importUri))
             idle()
 
-            latestDialog().message() shouldContain "This backup holds parts this app version does not know: extra. They are skipped."
+            latestDialog().message() shouldContain "This file holds parts this app version does not know: extra. They are skipped."
         }
     }
 
@@ -254,13 +280,13 @@ class BackupPreferencesRobolectricTest {
 
             val warning = latestDialog()
             warning.message() shouldBe
-                "Attention: This deletes the current data of the parts in this backup and replaces it with the backup. This cannot be undone."
+                "Attention: This deletes the current data of the parts in this file and replaces it with the file. This cannot be undone."
             store shouldContainExactly listOf(Item("local"))
 
             warning.click(AlertDialog.BUTTON_POSITIVE)
 
             store shouldContainExactly listOf(Item("a"))
-            latestDialog().message() shouldBe "Backup imported: 1 entry restored, 1 previous entry removed, 0 broken entries skipped."
+            latestDialog().message() shouldBe "Data imported: 1 entry restored, 1 previous entry removed, 0 broken entries skipped."
         }
     }
 
@@ -283,7 +309,7 @@ class BackupPreferencesRobolectricTest {
             activity.receivePickerResult(Activity.RESULT_OK, Intent().setData(importUri))
             idle()
 
-            latestDialog().message() shouldBe "This backup was made with a newer version of the app. Please update the app."
+            latestDialog().message() shouldBe "This file was made with a newer version of the app. Please update the app."
             store shouldBe emptyList()
         }
     }
@@ -295,7 +321,7 @@ class BackupPreferencesRobolectricTest {
             activity.click(R.string.commonutils_preference_key_export_backup)
             activity.receivePickerResult(Activity.RESULT_OK, Intent().setData(exportUri))
             idle()
-            latestDialog().message() shouldBe "Backup exported"
+            latestDialog().message() shouldBe "Data exported"
             latestDialog().click(AlertDialog.BUTTON_POSITIVE)
             store.clear()
             fakeDocuments.files[importUri] = fakeDocuments.files.getValue(exportUri)
@@ -306,7 +332,7 @@ class BackupPreferencesRobolectricTest {
             latestDialog().click(AlertDialog.BUTTON_POSITIVE)
 
             store shouldContainExactly listOf(Item("a", 1), Item("b", 2))
-            latestDialog().message() shouldBe "Backup imported: 2 added, 0 updated, 0 kept, 0 broken entries skipped."
+            latestDialog().message() shouldBe "Data imported: 2 added, 0 updated, 0 kept, 0 broken entries skipped."
         }
     }
 
@@ -345,7 +371,7 @@ class BackupPreferencesRobolectricTest {
             activity.click(R.string.commonutils_preference_key_import_backup)
             activity.receivePickerResult(Activity.RESULT_OK, Intent().setData(importUri))
             idle()
-            latestDialog().message() shouldBe "This backup was changed outside the app."
+            latestDialog().message() shouldBe "This file was changed outside the app."
 
             latestDialog().click(AlertDialog.BUTTON_POSITIVE)
             fakeDocuments.files[importUri] = fakeDocuments.files.getValue(exportUri)
@@ -364,7 +390,7 @@ class BackupPreferencesRobolectricTest {
             activity.receivePickerResult(Activity.RESULT_OK, Intent().setData(exportUri))
             idle()
 
-            latestDialog().message() shouldBe "Error exporting backup"
+            latestDialog().message() shouldBe "Error exporting data"
         }
     }
 
@@ -438,7 +464,7 @@ class BackupPreferencesRobolectricTest {
             holder.cancel()
             holder.export("Notes")
             idle()
-            holder.state.value shouldBe BackupState.PickExportTarget("Notes_backup", BackupFileExtension(".oneurl"))
+            holder.state.value shouldBe BackupState.PickExportTarget("Notes_export", BackupFileExtension(".oneurl"))
         }
     }
 

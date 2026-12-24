@@ -169,7 +169,7 @@ class BackupStateHolderRobolectricTest {
 
             holder.export("Notes")
 
-            holder.state.value shouldBe BackupState.PickExportTarget("Notes_backup", BackupFileExtension(".sudoku"))
+            holder.state.value shouldBe BackupState.PickExportTarget("Notes_export", BackupFileExtension(".sudoku"))
         }
 
     @Test

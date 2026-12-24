@@ -278,14 +278,14 @@ An app opts in with:
 - one `BackupSectionLabel(sectionId, @StringRes label)` per section, `@Provides @IntoSet`: the import preview names the
   section by it, or by its id if the app binds none.
 - `BackupApp(id, versionCode, BackupFileExtension(".oneurl"))`, whose extension (a dot, 1 to 16 lowercase letters or digits, no default)
-  names the saved file `<App>_backup_yyyy_MM_dd_HH_mm_ss.<ext>`, and a `BackupTransaction` bound to its database transaction (an object expression: the interface has a
+  names the saved file `<App>_export_yyyy_MM_dd_HH_mm_ss.<ext>`, and a `BackupTransaction` bound to its database transaction (an object expression: the interface has a
   generic method, so no lambda).
 - `@Module(includes = [CommonUtilsBackupModule::class])` on its own module, with `CommonUtilsCoroutinesModule` bound for
   `@DefaultDispatcher`, plus `R.xml.preferences_backup` in the preference list it passes to
   `setupCommonUtilsSettingsActivity`, called during process start (`Application.onCreate`) because the list is static
   and a recreated screen after process death needs it. The module binds `BackupScreenDeps`; the settings fragment injects
   `Optional<BackupScreenDeps>` through Hilt, so it needs no static setup and works after process death. An app without
-  the module binds nothing and the screen removes the Backup category.
+  the module binds nothing and the screen removes the Import/Export category.
   An app view model that hosts its own backup screen injects `BackupScreenDeps`, calls `stateHolder(viewModelScope)`
   and passes `sectionLabels` to `bindBackupPreferences`.
 

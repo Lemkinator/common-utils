@@ -54,7 +54,7 @@ class BackupTextsRobolectricTest {
     fun `a preview names the date, the entries of each section and nothing else for a replace-only backup`() {
         val message = context.previewMessage(preview(sections = listOf(SectionPreview("urls", 1, 0), SectionPreview("notes", 3, 0))))
 
-        message shouldStartWith "Backup from "
+        message shouldStartWith "Export from "
         message shouldContain "2026"
         message.substringAfter("\n\n") shouldBe "urls: 1 entry\nnotes: 3 entries"
     }
@@ -79,18 +79,18 @@ class BackupTextsRobolectricTest {
     @Test
     fun `a preview of Merge and Replace shows the modes text`() {
         context.previewMessage(preview(modes = ImportMode.entries.toSet())) shouldContain
-            "Merge adds the backup to your data. Entries you deleted since then come back. Replace swaps all data for the backup."
+            "Merge adds the file to your data. Entries you deleted since then come back. Replace swaps all data for the file."
     }
 
     @Test
     fun `a preview joins the skipped sections with commas`() {
         context.previewMessage(preview(skippedSections = listOf("a", "b"))) shouldContain
-            "This backup holds parts this app version does not know: a, b. They are skipped."
+            "This file holds parts this app version does not know: a, b. They are skipped."
     }
 
     @Test
     fun `a preview shows an unparsable date as written`() {
-        context.previewMessage(preview(createdAt = "yesterday")) shouldStartWith "Backup from yesterday"
+        context.previewMessage(preview(createdAt = "yesterday")) shouldStartWith "Export from yesterday"
     }
 
     @Test
@@ -103,35 +103,35 @@ class BackupTextsRobolectricTest {
         val merge = RestoreReport(ImportMode.MERGE, listOf(SectionReport("a", 1, 2, 3, 0, 4), SectionReport("b", 10, 20, 30, 0, 40)))
         val replace = RestoreReport(ImportMode.REPLACE, listOf(SectionReport("a", 5, 0, 0, 6, 7)))
 
-        context.backupResultMessage(BackupResult.Exported) shouldBe "Backup exported"
-        context.backupResultMessage(BackupResult.ExportFailed) shouldBe "Error exporting backup"
-        context.backupResultMessage(BackupResult.ExportTooLarge) shouldBe "Too much data for one backup."
+        context.backupResultMessage(BackupResult.Exported) shouldBe "Data exported"
+        context.backupResultMessage(BackupResult.ExportFailed) shouldBe "Error exporting data"
+        context.backupResultMessage(BackupResult.ExportTooLarge) shouldBe "Too much data for one file."
         context.backupResultMessage(BackupResult.Restored(merge)) shouldBe
-            "Backup imported: 11 added, 22 updated, 33 kept, 44 broken entries skipped."
+            "Data imported: 11 added, 22 updated, 33 kept, 44 broken entries skipped."
         context.backupResultMessage(BackupResult.Restored(replace)) shouldBe
-            "Backup imported: 5 entries restored, 6 previous entries removed, 7 broken entries skipped."
+            "Data imported: 5 entries restored, 6 previous entries removed, 7 broken entries skipped."
         context.backupResultMessage(BackupResult.ReadFailed) shouldBe "The file could not be read."
-        context.backupResultMessage(BackupResult.RestoreFailed) shouldBe "Error importing backup. Your data is unchanged."
+        context.backupResultMessage(BackupResult.RestoreFailed) shouldBe "Error importing data. Your data is unchanged."
     }
 
     @Test
     @Config(sdk = [36], qualifiers = "de")
     fun `the too large export message reads in German`() {
-        context.backupResultMessage(BackupResult.ExportTooLarge) shouldBe "Zu viele Daten für eine Sicherung."
+        context.backupResultMessage(BackupResult.ExportTooLarge) shouldBe "Zu viele Daten für eine Datei."
     }
 
     @Test
     fun `refusal messages tell what to do`() {
-        context.backupRefusalMessage(BackupRefusal.NotABackup) shouldBe "This file is not a backup."
-        context.backupRefusalMessage(BackupRefusal.OtherApp("sudoku")) shouldBe "This backup belongs to another app."
+        context.backupRefusalMessage(BackupRefusal.NotABackup) shouldBe "This file is not an export of this app."
+        context.backupRefusalMessage(BackupRefusal.OtherApp("sudoku")) shouldBe "This file belongs to another app."
         context.backupRefusalMessage(BackupRefusal.NewerFormat(2)) shouldBe
-            "This backup was made with a newer version of the app. Please update the app."
+            "This file was made with a newer version of the app. Please update the app."
         context.backupRefusalMessage(BackupRefusal.NewerSection("urls", 3)) shouldBe
-            "This backup was made with a newer version of the app. Please update the app."
-        context.backupRefusalMessage(BackupRefusal.TooOldSection("urls", 1)) shouldBe "This backup is too old to be imported."
-        context.backupRefusalMessage(BackupRefusal.NoKnownSection) shouldBe "This backup holds no data this app version knows."
+            "This file was made with a newer version of the app. Please update the app."
+        context.backupRefusalMessage(BackupRefusal.TooOldSection("urls", 1)) shouldBe "This file is too old to be imported."
+        context.backupRefusalMessage(BackupRefusal.NoKnownSection) shouldBe "This file holds no data this app version knows."
         context.backupRefusalMessage(BackupRefusal.TooLarge) shouldBe "The file could not be read."
-        context.backupRefusalMessage(BackupRefusal.Tampered) shouldBe "This backup was changed outside the app."
-        context.backupResultMessage(BackupResult.Refused(BackupRefusal.NotABackup)) shouldBe "This file is not a backup."
+        context.backupRefusalMessage(BackupRefusal.Tampered) shouldBe "This file was changed outside the app."
+        context.backupResultMessage(BackupResult.Refused(BackupRefusal.NotABackup)) shouldBe "This file is not an export of this app."
     }
 }

@@ -194,12 +194,13 @@
     <string name="commonutils_openOnPhone">Open on Phone</string>
 
     <!--Backup-->
-    <string name="commonutils_backup">Backup</string>
-    <string name="commonutils_export_backup">Export backup</string>
-    <string name="commonutils_import_backup">Import backup</string>
+    <string name="commonutils_backup">Import/Export</string>
+    <string name="commonutils_export_backup">Export data</string>
+    <string name="commonutils_export_backup_summary">As a backup or for another device</string>
+    <string name="commonutils_import_backup">Import data</string>
     <string name="commonutils_backup_merge">Merge</string>
     <string name="commonutils_backup_replace">Replace</string>
-    <string name="commonutils_backup_preview_date">Backup from %1$s</string>
+    <string name="commonutils_backup_preview_date">Export from %1$s</string>
     <string name="commonutils_backup_section_line">%1$s: %2$s</string>
     <string name="commonutils_backup_section_line_skipped">%1$s: %2$s, %3$s</string>
     <plurals name="commonutils_backup_entries">
@@ -210,14 +211,14 @@
         <item quantity="one">%d broken entry skipped</item>
         <item quantity="other">%d broken entries skipped</item>
     </plurals>
-    <string name="commonutils_backup_modes_info">Merge adds the backup to your data. Entries you deleted since then come back. Replace swaps all data for the backup.</string>
-    <string name="commonutils_backup_skipped_sections">This backup holds parts this app version does not know: %1$s. They are skipped.</string>
+    <string name="commonutils_backup_modes_info">Merge adds the file to your data. Entries you deleted since then come back. Replace swaps all data for the file.</string>
+    <string name="commonutils_backup_skipped_sections">This file holds parts this app version does not know: %1$s. They are skipped.</string>
     <string name="commonutils_backup_replace_title">Replace data?</string>
-    <string name="commonutils_backup_replace_warning">Attention: This deletes the current data of the parts in this backup and replaces it with the backup. This cannot be undone.</string>
-    <string name="commonutils_backup_exported">Backup exported</string>
-    <string name="commonutils_backup_export_failed">Error exporting backup</string>
-    <string name="commonutils_backup_export_too_large">Too much data for one backup.</string>
-    <string name="commonutils_backup_restored">Backup imported: %1$s.</string>
+    <string name="commonutils_backup_replace_warning">Attention: This deletes the current data of the parts in this file and replaces it with the file. This cannot be undone.</string>
+    <string name="commonutils_backup_exported">Data exported</string>
+    <string name="commonutils_backup_export_failed">Error exporting data</string>
+    <string name="commonutils_backup_export_too_large">Too much data for one file.</string>
+    <string name="commonutils_backup_restored">Data imported: %1$s.</string>
     <plurals name="commonutils_backup_added">
         <item quantity="one">%d added</item>
         <item quantity="other">%d added</item>
@@ -239,12 +240,12 @@
         <item quantity="other">%d previous entries removed</item>
     </plurals>
     <string name="commonutils_backup_read_failed">The file could not be read.</string>
-    <string name="commonutils_backup_restore_failed">Error importing backup. Your data is unchanged.</string>
-    <string name="commonutils_backup_refused_not_a_backup">This file is not a backup.</string>
-    <string name="commonutils_backup_refused_other_app">This backup belongs to another app.</string>
-    <string name="commonutils_backup_refused_newer">This backup was made with a newer version of the app. Please update the app.</string>
-    <string name="commonutils_backup_refused_too_old">This backup is too old to be imported.</string>
-    <string name="commonutils_backup_refused_no_known_section">This backup holds no data this app version knows.</string>
-    <string name="commonutils_backup_refused_tampered">This backup was changed outside the app.</string>
+    <string name="commonutils_backup_restore_failed">Error importing data. Your data is unchanged.</string>
+    <string name="commonutils_backup_refused_not_a_backup">This file is not an export of this app.</string>
+    <string name="commonutils_backup_refused_other_app">This file belongs to another app.</string>
+    <string name="commonutils_backup_refused_newer">This file was made with a newer version of the app. Please update the app.</string>
+    <string name="commonutils_backup_refused_too_old">This file is too old to be imported.</string>
+    <string name="commonutils_backup_refused_no_known_section">This file holds no data this app version knows.</string>
+    <string name="commonutils_backup_refused_tampered">This file was changed outside the app.</string>
 
 </resources>
