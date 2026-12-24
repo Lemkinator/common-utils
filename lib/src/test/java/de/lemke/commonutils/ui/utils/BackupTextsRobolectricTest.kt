@@ -122,7 +122,7 @@ class BackupTextsRobolectricTest {
 
     @Test
     fun `refusal messages tell what to do`() {
-        context.backupRefusalMessage(BackupRefusal.NotABackup) shouldBe "This file is not an export of this app."
+        context.backupRefusalMessage(BackupRefusal.NotABackup) shouldBe "This file is not a valid export."
         context.backupRefusalMessage(BackupRefusal.OtherApp("sudoku")) shouldBe "This file belongs to another app."
         context.backupRefusalMessage(BackupRefusal.NewerFormat(2)) shouldBe
             "This file was made with a newer version of the app. Please update the app."
@@ -132,6 +132,6 @@ class BackupTextsRobolectricTest {
         context.backupRefusalMessage(BackupRefusal.NoKnownSection) shouldBe "This file holds no data this app version knows."
         context.backupRefusalMessage(BackupRefusal.TooLarge) shouldBe "The file could not be read."
         context.backupRefusalMessage(BackupRefusal.Tampered) shouldBe "This file was changed outside the app."
-        context.backupResultMessage(BackupResult.Refused(BackupRefusal.NotABackup)) shouldBe "This file is not an export of this app."
+        context.backupResultMessage(BackupResult.Refused(BackupRefusal.NotABackup)) shouldBe "This file is not a valid export."
     }
 }

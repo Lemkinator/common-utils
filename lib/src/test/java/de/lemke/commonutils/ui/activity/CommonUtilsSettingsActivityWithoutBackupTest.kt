@@ -63,7 +63,7 @@ class CommonUtilsSettingsActivityWithoutBackupTest {
     }
 
     @Test
-    fun `an app without the backup module shows no Backup category`() {
+    fun `an app without the backup module shows no Import-Export category`() {
         setupCommonUtilsSettingsActivity(listOf(R.xml.preferences_backup), relativeLinksCard = false)
 
         ActivityScenario.launch(CommonUtilsSettingsActivity::class.java).use {

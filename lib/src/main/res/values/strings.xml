@@ -241,7 +241,7 @@
     </plurals>
     <string name="commonutils_backup_read_failed">The file could not be read.</string>
     <string name="commonutils_backup_restore_failed">Error importing data. Your data is unchanged.</string>
-    <string name="commonutils_backup_refused_not_a_backup">This file is not an export of this app.</string>
+    <string name="commonutils_backup_refused_not_a_backup">This file is not a valid export.</string>
     <string name="commonutils_backup_refused_other_app">This file belongs to another app.</string>
     <string name="commonutils_backup_refused_newer">This file was made with a newer version of the app. Please update the app.</string>
     <string name="commonutils_backup_refused_too_old">This file is too old to be imported.</string>

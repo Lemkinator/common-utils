@@ -200,7 +200,7 @@
     </plurals>
     <string name="commonutils_backup_read_failed">Die Datei konnte nicht gelesen werden.</string>
     <string name="commonutils_backup_restore_failed">Fehler beim Importieren der Daten. Deine Daten sind unverändert.</string>
-    <string name="commonutils_backup_refused_not_a_backup">Diese Datei ist kein Export dieser App.</string>
+    <string name="commonutils_backup_refused_not_a_backup">Diese Datei ist kein gültiger Export.</string>
     <string name="commonutils_backup_refused_other_app">Diese Datei gehört zu einer anderen App.</string>
     <string name="commonutils_backup_refused_newer">Diese Datei stammt von einer neueren Version der App. Bitte aktualisiere die App.</string>
     <string name="commonutils_backup_refused_too_old">Diese Datei ist zu alt, um importiert zu werden.</string>
