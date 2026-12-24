@@ -276,20 +276,6 @@ public final class de/lemke/commonutils/backup/TestBackupScreenDepsKt {
 	public static synthetic fun testBackupScreenDeps$default (Lde/lemke/commonutils/backup/core/BackupEngine;Lkotlinx/coroutines/CoroutineDispatcher;Lde/lemke/commonutils/backup/BackupDocuments;Ljava/util/Set;ILjava/lang/Object;)Lde/lemke/commonutils/backup/BackupScreenDeps;
 }
 
-public final class de/lemke/commonutils/data/FakePackageLookup : de/lemke/commonutils/data/PackageLookup {
-	public static final field $stable I
-	public fun <init> ([Landroid/content/pm/ApplicationInfo;)V
-	public fun applicationInfo (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public final fun getApplicationInfos ()Ljava/util/Map;
-	public final fun getGate ()Lkotlinx/coroutines/CompletableDeferred;
-	public final fun getInstalledAppsCalls ()I
-	public final fun getInstalledAppsResult-d1pmJ48 ()Ljava/lang/Object;
-	public final fun getLookedUpPackages ()Ljava/util/List;
-	public fun installedApps (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public final fun setGate (Lkotlinx/coroutines/CompletableDeferred;)V
-	public final fun setInstalledAppsResult (Ljava/lang/Object;)V
-}
-
 public final class de/lemke/commonutils/data/FakeSharedPreferences : android/content/SharedPreferences {
 	public static final field $stable I
 	public fun <init> ()V

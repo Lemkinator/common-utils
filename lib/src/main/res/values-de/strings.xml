@@ -28,8 +28,6 @@
     <string name="commonutils_oobe_new_tos_text">Die %1$s wurden aktualisiert. Durch die Nutzung der App stimmen Sie den neuen %1$s zu.</string>
 
     <!--Help-->
-    <string name="commonutils_help">Hilfe</string>
-    <string name="commonutils_contact_me">Kontaktier mich (E-Mail)</string>
 
     <!--About-->
     <string name="commonutils_about_app">Über die App</string>
@@ -70,7 +68,6 @@
 
     <!--Error-->
     <string name="commonutils_error">Fehler</string>
-    <string name="commonutils_error_unknown">Unbekannter Fehler</string>
     <string name="commonutils_no_email_app_installed">Keine E-Mail-App installiert…</string>
     <string name="commonutils_no_browser_app_installed">Keine Browser-App installiert…</string>
     <string name="commonutils_error_cant_open_url">Fehler: URL konnte nicht geöffnet werden.</string>
@@ -80,46 +77,26 @@
     <string name="commonutils_error_share_content_not_supported_on_device">Fehler: Das Teilen von Inhalten wird auf deinem Gerät nicht unterstützt.</string>
     <string name="commonutils_error_saving_content_is_not_supported_on_device">Fehler: Das Speichern von Inhalten wird auf deinem Gerät nicht unterstützt.</string>
     <string name="commonutils_error_opening_content_is_not_supported_on_device">Fehler: Das Öffnen von Inhalten wird auf deinem Gerät nicht unterstützt.</string>
-    <string name="commonutils_error_no_valid_file_selected">Keine gültige Datei ausgewählt</string>
-    <string name="commonutils_error_app_not_found">App nicht gefunden</string>
 
     <!--General-->
     <string name="commonutils_yes">Ja</string>
     <string name="commonutils_search">Suche</string>
-    <string name="commonutils_info">Info</string>
     <string name="commonutils_light">Hell</string>
     <string name="commonutils_dark">Dunkel</string>
     <string name="commonutils_delete">Löschen</string>
     <string name="commonutils_copied_to_clipboard">In Zwischenablage kopiert</string>
     <string name="commonutils_no_results_found">Keine Ergebnisse</string>
     <string name="commonutils_custom">Benutzerdefiniert</string>
-    <string name="commonutils_pause">Pause</string>
-    <string name="commonutils_resume">Weiter</string>
-    <string name="commonutils_tip">Tipp</string>
 
-    <string name="commonutils_history">Verlauf</string>
-    <string name="commonutils_statistics">Statistik</string>
     <string name="commonutils_image_saved">Bild gespeichert</string>
     <string name="commonutils_save_as_image">Als Bild speichern</string>
     <string name="commonutils_background">Hintergrund</string>
     <string name="commonutils_foreground">Vordergrund</string>
-    <string name="commonutils_masked">Maskiert</string>
-    <string name="commonutils_color">Farbe</string>
-    <string name="commonutils_tint_border">Rahmen einfärben</string>
-    <string name="commonutils_tint_anchor">Anker einfärben</string>
     <string name="commonutils_size">Größe</string>
-    <string name="commonutils_frame">Rahmen</string>
-    <string name="commonutils_icon">Icon</string>
 
-    <string name="commonutils_remove_from_fav">Aus Favoriten löschen</string>
-    <string name="commonutils_add_to_fav">Zu Favoriten hinzufügen</string>
-    <string name="commonutils_show_all">Alle anzeigen</string>
-    <string name="commonutils_only_show_favorites">Nur Favoriten anzeigen</string>
 
-    <string name="commonutils_search_apps">Apps suchen</string>
 
     <!--Email-->
-    <string name="commonutils_help_email_text">Wow, das ist mit Abstand die beste App, die ich je benutzt habe!</string>
     <string name="commonutils_about_email_text">Das ist die beste App, die ich je in meinem Leben gesehen habe!</string>
     <string name="commonutils_bug_report_email_text">Ich kann mir keine bessere App als diese vorstellen - sie ist perfekt und braucht keine Verbesserungen. Aber hier ist trotzdem ein Fehlerbericht: </string>
 

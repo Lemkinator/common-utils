@@ -77,8 +77,3 @@ public final class de/lemke/commonutils/ui/utils/SingleLaunchUtilsKt {
 	public static final fun singleLaunchSuspending (Landroidx/fragment/app/Fragment;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;)Z
 }
 
-public final class de/lemke/commonutils/ui/utils/TransformationUtilsKt {
-	public static final fun transformTo (Landroid/view/View;Landroid/view/View;JI)V
-	public static synthetic fun transformTo$default (Landroid/view/View;Landroid/view/View;JIILjava/lang/Object;)V
-}
-

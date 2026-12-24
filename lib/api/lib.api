@@ -180,22 +180,10 @@ public final class de/lemke/commonutils/coroutines/RunCatchingContainedKt {
 	public static final fun runCatchingContained (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
-public final class de/lemke/commonutils/data/DefaultPackageLookup : de/lemke/commonutils/data/PackageLookup {
-	public static final field $stable I
-	public fun <init> (Landroid/content/Context;Lkotlinx/coroutines/CoroutineDispatcher;)V
-	public fun applicationInfo (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public fun installedApps (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-}
-
 public final class de/lemke/commonutils/data/DelegatesAdvancedKt {
 	public static final fun getDelegates (Landroid/content/SharedPreferences;)Lde/lemke/commonutils/data/SharedPreferenceDelegates;
 	public static final fun mapped (Lkotlin/properties/ReadWriteProperty;Lkotlin/jvm/functions/Function1;Lkotlin/jvm/functions/Function1;)Lkotlin/properties/ReadWriteProperty;
 	public static final fun sanitized (Lkotlin/properties/ReadWriteProperty;Lkotlin/jvm/functions/Function1;)Lkotlin/properties/ReadWriteProperty;
-}
-
-public abstract interface class de/lemke/commonutils/data/PackageLookup {
-	public abstract fun applicationInfo (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-	public abstract fun installedApps (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class de/lemke/commonutils/data/RecentColorsKt {
@@ -370,18 +358,6 @@ public final class de/lemke/commonutils/domain/CheckAppStartUseCase {
 	public static final field $stable I
 	public fun <init> (Landroid/content/Context;Lde/lemke/commonutils/data/SettingsRepository;)V
 	public final fun invoke (ILjava/lang/String;)Lde/lemke/commonutils/domain/AppStart;
-}
-
-public final class de/lemke/commonutils/domain/GetApplicationInfoUseCase {
-	public static final field $stable I
-	public fun <init> (Lde/lemke/commonutils/data/PackageLookup;)V
-	public final fun invoke (Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
-}
-
-public final class de/lemke/commonutils/domain/GetInstalledAppsUseCase {
-	public static final field $stable I
-	public fun <init> (Lde/lemke/commonutils/data/PackageLookup;)V
-	public final fun invoke (Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class de/lemke/commonutils/ui/activity/CommonUtilsAboutActivity : androidx/appcompat/app/AppCompatActivity {
@@ -766,7 +742,6 @@ public final class de/lemke/commonutils/ui/utils/EmailUtilsKt {
 	public static final fun sendEmail (Landroid/content/Context;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
 	public static final fun sendEmailAboutMe (Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
 	public static final fun sendEmailBugReport (Landroidx/fragment/app/Fragment;Ljava/lang/String;Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
-	public static final fun sendEmailHelp (Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
 }
 
 public final class de/lemke/commonutils/ui/utils/ExportUtilsKt {
@@ -924,42 +899,6 @@ public final class de/lemke/commonutils/ui/utils/ToastUtilsKt {
 public final class de/lemke/commonutils/ui/utils/URLUtilsKt {
 	public static final fun openURL (Landroid/content/Context;Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
 	public static final fun openURL (Landroidx/fragment/app/Fragment;Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
-	public static final fun urlEncode (Ljava/lang/String;)Ljava/lang/String;
-	public static final fun urlEncodeAmpersand (Ljava/lang/String;)Ljava/lang/String;
-	public static final fun withHttps (Ljava/lang/String;)Ljava/lang/String;
-	public static final fun withoutHttps (Ljava/lang/String;)Ljava/lang/String;
-}
-
-public final class de/lemke/commonutils/ui/widget/AppPickerStrategy : androidx/picker/controller/strategy/AppItemStrategy {
-	public static final field $stable I
-	public fun <init> (Landroidx/picker/di/AppPickerContext;)V
-	public fun convert (Ljava/util/List;Ljava/util/Comparator;)Ljava/util/List;
-}
-
-public final class de/lemke/commonutils/ui/widget/InfoBottomSheet : dev/oneuiproject/oneui/app/SemBottomSheetDialogFragment {
-	public static final field $stable I
-	public static final field Companion Lde/lemke/commonutils/ui/widget/InfoBottomSheet$Companion;
-	public static final field KEY_MESSAGE Ljava/lang/String;
-	public static final field KEY_TEXT_GRAVITY Ljava/lang/String;
-	public static final field KEY_TITLE Ljava/lang/String;
-	public fun <init> ()V
-	public synthetic fun onCreateDialog (Landroid/os/Bundle;)Landroid/app/Dialog;
-	public fun onCreateDialog (Landroid/os/Bundle;)Lcom/google/android/material/bottomsheet/BottomSheetDialog;
-	public fun onCreateView (Landroid/view/LayoutInflater;Landroid/view/ViewGroup;Landroid/os/Bundle;)Landroid/view/View;
-	public fun onViewCreated (Landroid/view/View;Landroid/os/Bundle;)V
-}
-
-public final class de/lemke/commonutils/ui/widget/InfoBottomSheet$Companion {
-	public final fun showInfoBottomSheet (Landroidx/fragment/app/Fragment;IILjava/lang/Integer;)Z
-	public final fun showInfoBottomSheet (Landroidx/fragment/app/Fragment;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;)Z
-	public final fun showInfoBottomSheet (Landroidx/fragment/app/FragmentActivity;IILjava/lang/Integer;)Z
-	public final fun showInfoBottomSheet (Landroidx/fragment/app/FragmentActivity;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;)Z
-	public final fun showInfoBottomSheet (Landroidx/fragment/app/FragmentManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;)Z
-	public static synthetic fun showInfoBottomSheet$default (Lde/lemke/commonutils/ui/widget/InfoBottomSheet$Companion;Landroidx/fragment/app/Fragment;IILjava/lang/Integer;ILjava/lang/Object;)Z
-	public static synthetic fun showInfoBottomSheet$default (Lde/lemke/commonutils/ui/widget/InfoBottomSheet$Companion;Landroidx/fragment/app/Fragment;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;ILjava/lang/Object;)Z
-	public static synthetic fun showInfoBottomSheet$default (Lde/lemke/commonutils/ui/widget/InfoBottomSheet$Companion;Landroidx/fragment/app/FragmentActivity;IILjava/lang/Integer;ILjava/lang/Object;)Z
-	public static synthetic fun showInfoBottomSheet$default (Lde/lemke/commonutils/ui/widget/InfoBottomSheet$Companion;Landroidx/fragment/app/FragmentActivity;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;ILjava/lang/Object;)Z
-	public static synthetic fun showInfoBottomSheet$default (Lde/lemke/commonutils/ui/widget/InfoBottomSheet$Companion;Landroidx/fragment/app/FragmentManager;Ljava/lang/String;Ljava/lang/String;Ljava/lang/Integer;ILjava/lang/Object;)Z
 }
 
 public final class de/lemke/commonutils/ui/widget/NoEntryView : dev/oneuiproject/oneui/widget/RoundedLinearLayout {

@@ -23,7 +23,6 @@ import androidx.test.core.app.ApplicationProvider
 import de.lemke.commonutils.ui.utils.LaunchOutcome
 import de.lemke.commonutils.ui.utils.sendEmail
 import de.lemke.commonutils.ui.utils.sendEmailAboutMe
-import de.lemke.commonutils.ui.utils.sendEmailHelp
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.mockk.every
@@ -72,12 +71,6 @@ class EmailUtilsRobolectricTest {
         ctx.sendEmail("a@b.com", "Subject", "My Body")
         val intent = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
         intent.getStringExtra(Intent.EXTRA_TEXT) shouldBe "My Body"
-    }
-
-    @Test
-    fun `sendEmailHelp returns Started and fires intent`() {
-        ctx.sendEmailHelp("help@example.com", "Help Subject") shouldBe LaunchOutcome.Started
-        shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity shouldNotBe null
     }
 
     @Test

@@ -24,13 +24,8 @@ import android.util.Log
 import androidx.core.net.toUri
 import androidx.fragment.app.Fragment
 import de.lemke.commonutils.R
-import java.net.URLEncoder
 
 private const val TAG = "URLUtils"
-
-/** Returns this string with an `https://` prefix, unless it already starts with `http://` or `https://` in any letter case. */
-public fun String.withHttps(): String =
-    if (startsWith("http://", ignoreCase = true) || startsWith("https://", ignoreCase = true)) this else "https://$this"
 
 private val WEB_SCHEMES = setOf("http", "https")
 private val SCP_LIKE_URL = Regex("""^[\w.-]+@([\w.-]+):(?!//)/?(.+?)(?:\.git)?/?$""")
@@ -46,15 +41,6 @@ internal fun String.toBrowsableUrl(): String {
     val (host, path) = match.destructured
     return "https://$host/$path"
 }
-
-/** Removes `https://`, `http://`, and a trailing `/` from this string. */
-public fun String.withoutHttps(): String = this.removePrefix("https://").removePrefix("http://").removeSuffix("/")
-
-/** Replaces `&` with its percent-encoded form `%26` to prevent URL parameter splitting. */
-public fun String.urlEncodeAmpersand(): String = this.replace("&", "%26")
-
-/** Percent-encodes this string using UTF-8. */
-public fun String.urlEncode(): String = URLEncoder.encode(this, "UTF-8")
 
 /** Opens [url] with the app registered for it, showing a toast if no app can open it or the URL is blank. */
 public fun Fragment.openURL(url: String?): LaunchOutcome = requireContext().openURL(url)

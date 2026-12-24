@@ -60,12 +60,6 @@ public fun Context.sendEmail(
         LaunchOutcome.Failed
     }
 
-/** Sends a help request email with a pre-filled body. */
-public fun Context.sendEmailHelp(
-    email: String,
-    subject: String,
-): LaunchOutcome = sendEmail(email, subject, getString(R.string.commonutils_help_email_text))
-
 /** Sends an "about me" contact email with a pre-filled body. */
 public fun Context.sendEmailAboutMe(
     email: String,
