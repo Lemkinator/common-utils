@@ -467,10 +467,6 @@ public final class de/lemke/commonutils/ui/utils/AppUpdateManagerUtilsKt {
 	public static final fun onAppUpdateAvailable (Landroid/content/Context;Lkotlin/jvm/functions/Function0;)V
 }
 
-public final class de/lemke/commonutils/ui/utils/AutoClearedUtilsKt {
-	public static final fun autoCleared (Landroidx/fragment/app/Fragment;Lkotlin/jvm/functions/Function0;)Lkotlin/properties/ReadOnlyProperty;
-}
-
 public final class de/lemke/commonutils/ui/utils/BackupPreferencesKt {
 	public static final fun bindBackupPreferences (Landroidx/preference/PreferenceFragmentCompat;Ljava/util/Set;Lkotlin/jvm/functions/Function0;)V
 }
@@ -703,8 +699,6 @@ public final class de/lemke/commonutils/ui/utils/ClipboardUtilsKt {
 public final class de/lemke/commonutils/ui/utils/ColorUtilsKt {
 	public static final fun bindColorSwatch (Landroid/widget/Button;IZ)V
 	public static synthetic fun bindColorSwatch$default (Landroid/widget/Button;IZILjava/lang/Object;)V
-	public static final fun contrastingTextColor (II)I
-	public static synthetic fun contrastingTextColor$default (IIILjava/lang/Object;)I
 	public static final fun showColorPickerOnce (Landroid/content/Context;Ljava/lang/String;ILjava/util/List;Lkotlin/jvm/functions/Function1;)Z
 }
 
@@ -860,7 +854,6 @@ public final class de/lemke/commonutils/ui/utils/Onboarding {
 public final class de/lemke/commonutils/ui/utils/OnboardingUtilsKt {
 	public static final field EXTRA_SKIP_ONBOARDING Ljava/lang/String;
 	public static final fun advanceOnboarding (Landroid/app/Activity;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
-	public static final fun isOnboardingStep (Landroid/app/Activity;)Z
 	public static final fun onboardIfNeeded (Landroidx/appcompat/app/AppCompatActivity;ILjava/lang/String;Lde/lemke/commonutils/data/SettingsRepository;Z)Lde/lemke/commonutils/domain/AppStart;
 	public static synthetic fun onboardIfNeeded$default (Landroidx/appcompat/app/AppCompatActivity;ILjava/lang/String;Lde/lemke/commonutils/data/SettingsRepository;ZILjava/lang/Object;)Lde/lemke/commonutils/domain/AppStart;
 	public static final fun setupOnboarding (Ljava/util/List;)V
@@ -883,7 +876,6 @@ public final class de/lemke/commonutils/ui/utils/OpenUtilsKt {
 	public static final fun openApp (Landroid/content/Context;Ljava/lang/String;Z)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
 	public static final fun openApp (Landroidx/fragment/app/Fragment;Ljava/lang/String;Z)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
 	public static final fun openAppLocaleSettings (Landroidx/fragment/app/Fragment;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
-	public static final fun openApplicationSettings (Landroid/content/Context;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
 }
 
 public final class de/lemke/commonutils/ui/utils/PreferenceUtilsKt {
@@ -914,34 +906,12 @@ public final class de/lemke/commonutils/ui/utils/SharingUtilsKt {
 	public static synthetic fun startActivityForOutcome$default (Landroidx/fragment/app/Fragment;Landroid/content/Intent;IILjava/lang/Object;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
 }
 
-public final class de/lemke/commonutils/ui/utils/SnackBarUtilsKt {
-	public static final fun suggestiveSnackBar (Landroid/app/Activity;ILandroid/view/View;Ljava/lang/Integer;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/google/android/material/snackbar/Snackbar;
-	public static final fun suggestiveSnackBar (Landroid/app/Activity;Ljava/lang/String;Landroid/view/View;Ljava/lang/Integer;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/google/android/material/snackbar/Snackbar;
-	public static final fun suggestiveSnackBar (Landroidx/fragment/app/Fragment;ILandroid/view/View;Ljava/lang/Integer;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/google/android/material/snackbar/Snackbar;
-	public static final fun suggestiveSnackBar (Landroidx/fragment/app/Fragment;Ljava/lang/String;Landroid/view/View;Ljava/lang/Integer;Ljava/lang/String;Lkotlin/jvm/functions/Function1;)Lcom/google/android/material/snackbar/Snackbar;
-	public static synthetic fun suggestiveSnackBar$default (Landroid/app/Activity;ILandroid/view/View;Ljava/lang/Integer;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/google/android/material/snackbar/Snackbar;
-	public static synthetic fun suggestiveSnackBar$default (Landroid/app/Activity;Ljava/lang/String;Landroid/view/View;Ljava/lang/Integer;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/google/android/material/snackbar/Snackbar;
-	public static synthetic fun suggestiveSnackBar$default (Landroidx/fragment/app/Fragment;ILandroid/view/View;Ljava/lang/Integer;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/google/android/material/snackbar/Snackbar;
-	public static synthetic fun suggestiveSnackBar$default (Landroidx/fragment/app/Fragment;Ljava/lang/String;Landroid/view/View;Ljava/lang/Integer;Ljava/lang/String;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)Lcom/google/android/material/snackbar/Snackbar;
-}
-
 public final class de/lemke/commonutils/ui/utils/SystemServiceUtilsKt {
 	public static final fun setClip (Landroid/content/Context;Landroid/content/ClipData;)Z
 	public static final fun showSoftInput (Landroid/view/View;I)V
 	public static synthetic fun showSoftInput$default (Landroid/view/View;IILjava/lang/Object;)V
 	public static final fun withSystemService (Landroid/content/Context;Ljava/lang/Class;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
 	public static final fun withSystemService (Landroid/content/Context;Ljava/lang/Class;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
-}
-
-public final class de/lemke/commonutils/ui/utils/TipPopupUtilsKt {
-	public static final fun showDimmingTipPopup (Landroid/view/View;ILjava/lang/Integer;Lkotlin/jvm/functions/Function0;)V
-	public static final fun showDimmingTipPopup (Landroid/view/View;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)V
-	public static synthetic fun showDimmingTipPopup$default (Landroid/view/View;ILjava/lang/Integer;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
-	public static synthetic fun showDimmingTipPopup$default (Landroid/view/View;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
-	public static final fun showTouchBlockingTipPopup (Landroid/view/View;ILjava/lang/Integer;Lkotlin/jvm/functions/Function0;)V
-	public static final fun showTouchBlockingTipPopup (Landroid/view/View;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;)V
-	public static synthetic fun showTouchBlockingTipPopup$default (Landroid/view/View;ILjava/lang/Integer;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
-	public static synthetic fun showTouchBlockingTipPopup$default (Landroid/view/View;Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
 }
 
 public final class de/lemke/commonutils/ui/utils/ToastUtilsKt {
@@ -964,17 +934,6 @@ public final class de/lemke/commonutils/ui/widget/AppPickerStrategy : androidx/p
 	public static final field $stable I
 	public fun <init> (Landroidx/picker/di/AppPickerContext;)V
 	public fun convert (Ljava/util/List;Ljava/util/Comparator;)Ljava/util/List;
-}
-
-public class de/lemke/commonutils/ui/widget/DimmingView : android/view/View {
-	public static final field $stable I
-	public static final field Companion Lde/lemke/commonutils/ui/widget/DimmingView$Companion;
-	public fun <init> (Landroid/content/Context;)V
-	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
-	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
-}
-
-public final class de/lemke/commonutils/ui/widget/DimmingView$Companion {
 }
 
 public final class de/lemke/commonutils/ui/widget/InfoBottomSheet : dev/oneuiproject/oneui/app/SemBottomSheetDialogFragment {

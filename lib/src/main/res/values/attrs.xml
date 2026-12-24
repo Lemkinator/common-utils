@@ -15,10 +15,6 @@
     limitations under the License.
 -->
 <resources>
-    <declare-styleable name="DimmingView">
-        <!-- Alpha value for the dimming view. -->
-        <attr name="alpha" format="float" />
-    </declare-styleable>
 
     <declare-styleable name="NoEntryView">
         <!-- No entry text to display. -->

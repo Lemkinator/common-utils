@@ -75,13 +75,3 @@ dependencies {
 
     testFixturesApi(libs.androidx.test.core)
 }
-
-kover {
-    reports {
-        filters {
-            excludes {
-                annotatedBy("de.lemke.commonutils.transitions.NoCoverage")
-            }
-        }
-    }
-}

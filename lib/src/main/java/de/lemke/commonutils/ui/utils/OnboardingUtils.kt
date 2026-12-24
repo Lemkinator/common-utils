@@ -204,6 +204,3 @@ private fun Activity.startNextOnboardingStep(ctx: OnboardingContext): LaunchOutc
     val next = nextInChain(chain, current) ?: ctx.mainActivityName
     return launchForOutcome { startActivity(Intent().setClassName(this, next).putOnboardingContext(ctx)) }
 }
-
-/** `true` if this activity was launched as a step of the onboarding chain (vs. standalone). */
-public fun Activity.isOnboardingStep(): Boolean = intent.onboardingContext != null

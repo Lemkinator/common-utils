@@ -26,7 +26,6 @@ import de.lemke.commonutils.ui.utils.LaunchOutcome
 import de.lemke.commonutils.ui.utils.Onboarding
 import de.lemke.commonutils.ui.utils.OnboardingContext
 import de.lemke.commonutils.ui.utils.advanceOnboarding
-import de.lemke.commonutils.ui.utils.isOnboardingStep
 import de.lemke.commonutils.ui.utils.onboardIfNeeded
 import de.lemke.commonutils.ui.utils.setupOnboarding
 import de.lemke.commonutils.ui.utils.singleLaunch
@@ -88,23 +87,6 @@ class OnboardingUtilsRobolectricTest {
         lastVersionName = "",
         tosChanged = false,
     )
-
-    @Test
-    fun `isOnboardingStep returns false when intent has no onboarding context`() {
-        activity().isOnboardingStep().shouldBeFalse()
-    }
-
-    @Test
-    fun `isOnboardingStep returns true when intent carries onboarding context`() {
-        val intent = Intent().apply { putExtra("commonUtilsOnboardingContext", onboardingContext()) }
-        Robolectric
-            .buildActivity(Activity::class.java, intent)
-            .setup()
-            .track(destroyActivities)
-            .get()
-            .isOnboardingStep()
-            .shouldBeTrue()
-    }
 
     @Test
     fun `advanceOnboarding finishes activity when no onboarding context`() {

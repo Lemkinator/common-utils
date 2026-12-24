@@ -104,17 +104,6 @@
     <string name="commonutils_report_bug">Report bug or improvement</string>
 
     <!--Mute/DND-->
-    <string name="commonutils_phone_settings">Device settings</string>
-    <string name="commonutils_mute_all_audio_streams">Mute all audio streams</string>
-    <string name="commonutils_dnd">Do not disturb</string>
-    <string name="commonutils_dnd_summary">Enable/disable Do not disturb mode</string>
-    <string name="commonutils_dnd_activated">Do not disturb mode activated</string>
-    <string name="commonutils_dnd_deactivated">Do not disturb mode deactivated</string>
-    <string name="commonutils_mute">Mute</string>
-    <string name="commonutils_failed_to_mute_streams">Oops, I failed to mute all streams…</string>
-    <string name="commonutils_need_access">Permission needed</string>
-    <string name="commonutils_need_access_dnd">To enable the "Do not disturb" mode, the app needs the "Do not disturb" permission</string>
-    <string name="commonutils_grant_access">Grant permission</string>
 
     <!--Error-->
     <string name="commonutils_error">Error</string>
@@ -123,44 +112,33 @@
     <string name="commonutils_no_browser_app_installed">No browser app installed…</string>
     <string name="commonutils_error_cant_open_url">Error: URL could not be opened.</string>
     <string name="commonutils_error_cant_open_app">Error: App could not be opened.</string>
-    <string name="commonutils_error_cant_open_app_settings">Error: App settings could not be opened.</string>
     <string name="commonutils_error_saving_image">Error saving image</string>
     <string name="commonutils_error_creating_file">Error creating file</string>
     <string name="commonutils_error_share_content_not_supported_on_device">Error: Sharing content is not supported on your device.</string>
     <string name="commonutils_error_saving_content_is_not_supported_on_device">Error: Saving content is not supported on your device.</string>
     <string name="commonutils_error_opening_content_is_not_supported_on_device">Error: Opening content is not supported on your device.</string>
     <string name="commonutils_error_no_valid_file_selected">No valid file selected</string>
-    <string name="commonutils_error_loading_apps">Error loading apps</string>
     <string name="commonutils_error_app_not_found">App not found</string>
 
     <!--General-->
     <string name="commonutils_ok" translatable="false" tools:ignore="ButtonCase,Typos">Ok</string>
     <string name="commonutils_yes">Yes</string>
-    <string name="commonutils_no">No</string>
     <string name="commonutils_search">Search</string>
-    <string name="commonutils_warning">Warning</string>
     <string name="commonutils_info">Info</string>
     <string name="commonutils_light">Light</string>
     <string name="commonutils_dark">Dark</string>
-    <string name="commonutils_experimental">Experimental</string>
-    <string name="commonutils_new_badge_text">NEW</string>
     <string name="commonutils_delete">Delete</string>
     <string name="commonutils_copied_to_clipboard">Copied to clipboard</string>
-    <string name="commonutils_no_entry">No entry</string>
     <string name="commonutils_no_results_found">No results found</string>
     <string name="commonutils_custom">Custom</string>
     <string name="commonutils_downloads" translatable="false">Downloads</string>
     <string name="commonutils_pictures" translatable="false">Pictures</string>
     <string name="commonutils_dcim" translatable="false">DCIM</string>
-    <string name="commonutils_reset">Reset</string>
     <string name="commonutils_pause">Pause</string>
     <string name="commonutils_resume">Resume</string>
     <string name="commonutils_tip">Tip</string>
-    <string name="commonutils_dont_show_again">Don\'t show again</string>
 
     <string name="commonutils_history">History</string>
-    <string name="commonutils_delete_history">Delete history</string>
-    <string name="commonutils_delete_history_message">Are you sure you want to delete the history?</string>
     <string name="commonutils_statistics">Statistics</string>
     <string name="commonutils_image_saved">Image saved</string>
     <string name="commonutils_save_as_image">Save as image</string>
@@ -174,15 +152,12 @@
     <string name="commonutils_frame">Frame</string>
     <string name="commonutils_icon">Icon</string>
 
-    <string name="commonutils_favorites">Favorites</string>
     <string name="commonutils_remove_from_fav">Remove from favorites</string>
     <string name="commonutils_add_to_fav">Add to favorites</string>
     <string name="commonutils_show_all">Show all</string>
     <string name="commonutils_only_show_favorites">Only show favorites</string>
 
     <string name="commonutils_search_apps">Search Apps</string>
-    <string name="commonutils_show_system_apps">Show system apps</string>
-    <string name="commonutils_hide_system_apps">Hide system apps</string>
 
     <!--Email-->
     <string name="commonutils_help_email_text">By far, this is the greatest app I’ve ever used!</string>
@@ -190,8 +165,6 @@
     <string name="commonutils_bug_report_email_text">I can’t imagine a better app than this — it’s perfect and doesn’t need any improvements. But here’s a bug report anyway: </string>
 
     <!--Other-->
-    <string name="commonutils_openInStore">Open in Store</string>
-    <string name="commonutils_openOnPhone">Open on Phone</string>
 
     <!--Backup-->
     <string name="commonutils_backup">Import/Export</string>

@@ -56,11 +56,6 @@ public final class de/lemke/commonutils/ui/utils/PopOverOrStartUtilsKt {
 	public static synthetic fun popOverOrStartActivity$default (Landroid/view/View;Ljava/lang/Class;Ldev/oneuiproject/oneui/popover/PopOverOptions;ILjava/lang/Object;)Z
 }
 
-public final class de/lemke/commonutils/ui/utils/PredictiveBackGestureUtilsKt {
-	public static final fun addOnBackLogic (Landroidx/fragment/app/Fragment;Lkotlinx/coroutines/flow/StateFlow;Lkotlin/jvm/functions/Function0;)V
-	public static synthetic fun addOnBackLogic$default (Landroidx/fragment/app/Fragment;Lkotlinx/coroutines/flow/StateFlow;Lkotlin/jvm/functions/Function0;ILjava/lang/Object;)V
-}
-
 public abstract class de/lemke/commonutils/ui/utils/SingleLaunchResultLauncher : androidx/activity/result/ActivityResultLauncher {
 	public fun <init> ()V
 	public final fun launch (Ljava/lang/Object;Landroidx/core/app/ActivityOptionsCompat;)V

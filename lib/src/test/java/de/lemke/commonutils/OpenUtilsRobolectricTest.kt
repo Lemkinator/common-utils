@@ -19,7 +19,6 @@ import android.app.Activity
 import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
-import android.provider.Settings
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.test.core.app.ApplicationProvider
@@ -27,7 +26,6 @@ import de.lemke.commonutils.ui.utils.LaunchOutcome
 import de.lemke.commonutils.ui.utils.areAppLocalSettingsSupported
 import de.lemke.commonutils.ui.utils.openApp
 import de.lemke.commonutils.ui.utils.openAppLocaleSettings
-import de.lemke.commonutils.ui.utils.openApplicationSettings
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.shouldBe
@@ -62,14 +60,6 @@ class OpenUtilsApi36Test {
     }
 
     @Test
-    fun `openApplicationSettings fires ACTION_APPLICATION_DETAILS_SETTINGS intent`() {
-        ctx.openApplicationSettings() shouldBe LaunchOutcome.Started
-        val intent = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity
-        intent shouldNotBe null
-        intent.action shouldBe Settings.ACTION_APPLICATION_DETAILS_SETTINGS
-    }
-
-    @Test
     fun `openApp with tryLocalFirst false fires Play Store intent`() {
         ctx.openApp("com.example.nonexistent", tryLocalFirst = false) shouldBe LaunchOutcome.Started
         shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity shouldNotBe null
@@ -93,20 +83,6 @@ class OpenUtilsApi36Test {
             )
         every { a.startActivity(any<Intent>()) } throws ActivityNotFoundException("no store")
         a.openApp("com.example.pkg", tryLocalFirst = false) shouldBe LaunchOutcome.Failed
-    }
-
-    @Test
-    fun `openApplicationSettings ActivityNotFoundException returns Failed`() {
-        val a =
-            spyk(
-                Robolectric
-                    .buildActivity(Activity::class.java)
-                    .setup()
-                    .track(destroyActivities)
-                    .get(),
-            )
-        every { a.startActivity(any<Intent>()) } throws ActivityNotFoundException("no settings")
-        a.openApplicationSettings() shouldBe LaunchOutcome.Failed
     }
 
     @Test

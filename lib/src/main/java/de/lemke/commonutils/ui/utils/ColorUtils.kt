@@ -54,14 +54,14 @@ private fun Int.compositeOver(
 /**
  * Returns [Color.BLACK] or [Color.WHITE], whichever contrasts more with [background].
  *
- * [background] may be translucent: it is composited over the [over] backdrop (source-over, straight alpha,
- * default [Color.WHITE]) before measuring luminance, since [android.graphics.Color.luminance] ignores alpha.
+ * [background] may be translucent: it is composited over the [over] backdrop (source-over, straight alpha)
+ * before measuring luminance, since [android.graphics.Color.luminance] ignores alpha.
  * [over]'s own alpha is ignored - it is always treated as opaque.
  */
 @ColorInt
-public fun contrastingTextColor(
+private fun contrastingTextColor(
     @ColorInt background: Int,
-    @ColorInt over: Int = Color.WHITE,
+    @ColorInt over: Int,
 ): Int {
     val luminance = background.compositeOver(over).toColor().luminance()
     return if (luminance >= CONTRASTING_TEXT_LUMINANCE_THRESHOLD) Color.BLACK else Color.WHITE

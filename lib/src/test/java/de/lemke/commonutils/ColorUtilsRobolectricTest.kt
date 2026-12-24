@@ -29,7 +29,6 @@ import androidx.picker.R
 import androidx.picker3.app.SeslColorPickerDialog
 import androidx.test.core.app.ApplicationProvider
 import de.lemke.commonutils.ui.utils.bindColorSwatch
-import de.lemke.commonutils.ui.utils.contrastingTextColor
 import de.lemke.commonutils.ui.utils.showColorPickerOnce
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
@@ -64,46 +63,47 @@ class ColorUtilsRobolectricTest {
             .get()
 
     @Test
-    fun `contrastingTextColor just below the luminance threshold returns WHITE`() {
+    fun `bindColorSwatch just below the luminance threshold uses white text`() {
         // rgb(117,117,117): relative luminance 0.177888..., just under sqrt(1.05*0.05)-0.05
-        contrastingTextColor(Color.rgb(117, 117, 117)) shouldBe Color.WHITE
+        val button = Button(ctx)
+        button.bindColorSwatch(Color.rgb(117, 117, 117))
+        button.currentTextColor shouldBe Color.WHITE
     }
 
     @Test
-    fun `contrastingTextColor just above the luminance threshold returns BLACK`() {
+    fun `bindColorSwatch just above the luminance threshold uses black text`() {
         // rgb(118,118,118): relative luminance 0.181164..., just over sqrt(1.05*0.05)-0.05
-        contrastingTextColor(Color.rgb(118, 118, 118)) shouldBe Color.BLACK
+        val button = Button(ctx)
+        button.bindColorSwatch(Color.rgb(118, 118, 118))
+        button.currentTextColor shouldBe Color.BLACK
     }
 
     @Test
-    fun `contrastingTextColor for 808080 returns BLACK`() {
-        contrastingTextColor(0xFF808080.toInt()) shouldBe Color.BLACK
+    fun `bindColorSwatch of 808080 uses black text`() {
+        val button = Button(ctx)
+        button.bindColorSwatch(0xFF808080.toInt())
+        button.currentTextColor shouldBe Color.BLACK
     }
 
     @Test
-    fun `contrastingTextColor for black returns WHITE`() {
-        contrastingTextColor(Color.BLACK) shouldBe Color.WHITE
+    fun `bindColorSwatch of black uses white text`() {
+        val button = Button(ctx)
+        button.bindColorSwatch(Color.BLACK)
+        button.currentTextColor shouldBe Color.WHITE
     }
 
     @Test
-    fun `contrastingTextColor for white returns BLACK`() {
-        contrastingTextColor(Color.WHITE) shouldBe Color.BLACK
+    fun `bindColorSwatch of white uses black text`() {
+        val button = Button(ctx)
+        button.bindColorSwatch(Color.WHITE)
+        button.currentTextColor shouldBe Color.BLACK
     }
 
     @Test
-    fun `contrastingTextColor composites 50 percent alpha black over white backdrop before measuring`() {
-        contrastingTextColor(Color.argb(128, 0, 0, 0)) shouldBe Color.BLACK
-    }
-
-    @Test
-    fun `contrastingTextColor composites 50 percent alpha black over black backdrop before measuring`() {
-        contrastingTextColor(Color.argb(128, 0, 0, 0), over = Color.BLACK) shouldBe Color.WHITE
-    }
-
-    @Test
-    fun `contrastingTextColor for fully transparent background returns BLACK`() {
-        // alpha 0 -> composited color is just the default white backdrop -> BLACK
-        contrastingTextColor(Color.TRANSPARENT) shouldBe Color.BLACK
+    fun `bindColorSwatch of a transparent color measures the window background alone`() {
+        val button = Button(ContextThemeWrapper(ctx, android.R.style.Theme_Light))
+        button.bindColorSwatch(Color.TRANSPARENT)
+        button.currentTextColor shouldBe Color.BLACK
     }
 
     @Test

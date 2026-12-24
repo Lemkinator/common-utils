@@ -67,17 +67,6 @@
     <string name="commonutils_report_bug">Bug oder Verbesserung melden</string>
 
     <!--Mute/DND-->
-    <string name="commonutils_phone_settings">Geräte-Einstellungen</string>
-    <string name="commonutils_mute_all_audio_streams">Alle Audio-Streams stummschalten</string>
-    <string name="commonutils_dnd">Bitte-Nicht-Stören</string>
-    <string name="commonutils_dnd_summary">Bitte-Nicht-Stören Modus aktivieren/deaktivieren</string>
-    <string name="commonutils_dnd_activated">Bitte-Nicht-Stören Modus wurde aktiviert</string>
-    <string name="commonutils_dnd_deactivated">Bitte-Nicht-Stören Modus wurde deaktiviert</string>
-    <string name="commonutils_mute">Stummschalten</string>
-    <string name="commonutils_failed_to_mute_streams">Hoppla, ich habe es nicht geschafft alles Stummzuschalten…</string>
-    <string name="commonutils_need_access">Berechtigung benötigt</string>
-    <string name="commonutils_need_access_dnd">Um den \"Bitte-Nicht-Stören\"-Modus zu aktivieren, benötigt die App die \"Nicht-Stören\"-Berechtigung</string>
-    <string name="commonutils_grant_access">Berechtigung erteilen</string>
 
     <!--Error-->
     <string name="commonutils_error">Fehler</string>
@@ -86,40 +75,29 @@
     <string name="commonutils_no_browser_app_installed">Keine Browser-App installiert…</string>
     <string name="commonutils_error_cant_open_url">Fehler: URL konnte nicht geöffnet werden.</string>
     <string name="commonutils_error_cant_open_app">Fehler: App konnte nicht geöffnet werden.</string>
-    <string name="commonutils_error_cant_open_app_settings">Fehler: App-Einstellungen konnten nicht geöffnet werden.</string>
     <string name="commonutils_error_saving_image">Fehler beim Speichern des Bildes</string>
     <string name="commonutils_error_creating_file">Fehler beim Erstellen der Datei</string>
     <string name="commonutils_error_share_content_not_supported_on_device">Fehler: Das Teilen von Inhalten wird auf deinem Gerät nicht unterstützt.</string>
     <string name="commonutils_error_saving_content_is_not_supported_on_device">Fehler: Das Speichern von Inhalten wird auf deinem Gerät nicht unterstützt.</string>
     <string name="commonutils_error_opening_content_is_not_supported_on_device">Fehler: Das Öffnen von Inhalten wird auf deinem Gerät nicht unterstützt.</string>
     <string name="commonutils_error_no_valid_file_selected">Keine gültige Datei ausgewählt</string>
-    <string name="commonutils_error_loading_apps">Fehler beim Laden der Apps</string>
     <string name="commonutils_error_app_not_found">App nicht gefunden</string>
 
     <!--General-->
     <string name="commonutils_yes">Ja</string>
-    <string name="commonutils_no">Nein</string>
     <string name="commonutils_search">Suche</string>
-    <string name="commonutils_warning">Warnung</string>
     <string name="commonutils_info">Info</string>
     <string name="commonutils_light">Hell</string>
     <string name="commonutils_dark">Dunkel</string>
-    <string name="commonutils_experimental">Experimentell</string>
-    <string name="commonutils_new_badge_text">NEU</string>
     <string name="commonutils_delete">Löschen</string>
     <string name="commonutils_copied_to_clipboard">In Zwischenablage kopiert</string>
-    <string name="commonutils_no_entry">Kein Eintrag</string>
     <string name="commonutils_no_results_found">Keine Ergebnisse</string>
     <string name="commonutils_custom">Benutzerdefiniert</string>
-    <string name="commonutils_reset">Zurücksetzen</string>
     <string name="commonutils_pause">Pause</string>
     <string name="commonutils_resume">Weiter</string>
     <string name="commonutils_tip">Tipp</string>
-    <string name="commonutils_dont_show_again">Nicht mehr anzeigen</string>
 
     <string name="commonutils_history">Verlauf</string>
-    <string name="commonutils_delete_history">Verlauf löschen</string>
-    <string name="commonutils_delete_history_message">Verlauf wirklich löschen?</string>
     <string name="commonutils_statistics">Statistik</string>
     <string name="commonutils_image_saved">Bild gespeichert</string>
     <string name="commonutils_save_as_image">Als Bild speichern</string>
@@ -133,15 +111,12 @@
     <string name="commonutils_frame">Rahmen</string>
     <string name="commonutils_icon">Icon</string>
 
-    <string name="commonutils_favorites">Favoriten</string>
     <string name="commonutils_remove_from_fav">Aus Favoriten löschen</string>
     <string name="commonutils_add_to_fav">Zu Favoriten hinzufügen</string>
     <string name="commonutils_show_all">Alle anzeigen</string>
     <string name="commonutils_only_show_favorites">Nur Favoriten anzeigen</string>
 
     <string name="commonutils_search_apps">Apps suchen</string>
-    <string name="commonutils_show_system_apps">System Apps anzeigen</string>
-    <string name="commonutils_hide_system_apps">System Apps ausblenden</string>
 
     <!--Email-->
     <string name="commonutils_help_email_text">Wow, das ist mit Abstand die beste App, die ich je benutzt habe!</string>
@@ -149,8 +124,6 @@
     <string name="commonutils_bug_report_email_text">Ich kann mir keine bessere App als diese vorstellen - sie ist perfekt und braucht keine Verbesserungen. Aber hier ist trotzdem ein Fehlerbericht: </string>
 
     <!--Other-->
-    <string name="commonutils_openInStore">Im Store Öffnen</string>
-    <string name="commonutils_openOnPhone">Auf Telefon Öffnen</string>
 
     <!--Backup-->
     <string name="commonutils_backup">Import/Export</string>

@@ -46,7 +46,7 @@ class NoCoverageConventionsTest : ShouldSpec() {
         should("keep @NoCoverage on inline functions only") {
             Konsist.scopeFromProduction().misplacedNoCoverage().shouldBeEmpty()
         }
-        should("see the annotated inline functions of both modules") {
+        should("see the annotated inline function of the production code") {
             val annotated =
                 Konsist
                     .scopeFromProduction()
@@ -55,7 +55,7 @@ class NoCoverageConventionsTest : ShouldSpec() {
                     .map { it.name }
                     .toSet()
 
-            annotated.containsAll(listOf("restoreSearchAndActionMode", "addOnBackLogic")) shouldBe true
+            annotated.contains("restoreSearchAndActionMode") shouldBe true
         }
         should("accept @NoCoverage on an inline function") {
             val source =

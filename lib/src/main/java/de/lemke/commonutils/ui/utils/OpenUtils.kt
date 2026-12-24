@@ -19,11 +19,9 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.Intent.ACTION_VIEW
-import android.content.Intent.FLAG_ACTIVITY_CLEAR_TASK
 import android.content.Intent.FLAG_ACTIVITY_NEW_TASK
 import android.os.Build.VERSION.SDK_INT
 import android.os.Build.VERSION_CODES.TIRAMISU
-import android.provider.Settings.ACTION_APPLICATION_DETAILS_SETTINGS
 import android.provider.Settings.ACTION_APP_LOCALE_SETTINGS
 import android.util.Log
 import androidx.annotation.ChecksSdkIntAtLeast
@@ -110,18 +108,3 @@ public fun Fragment.openAppLocaleSettings(): LaunchOutcome {
         LaunchOutcome.Failed
     }
 }
-
-/** Opens the system application settings screen for this app; a failure shows the error toast. */
-public fun Context.openApplicationSettings(): LaunchOutcome =
-    try {
-        launchForOutcome {
-            startActivity(
-                Intent(ACTION_APPLICATION_DETAILS_SETTINGS, "package:$packageName".toUri())
-                    .setFlags(FLAG_ACTIVITY_NEW_TASK or FLAG_ACTIVITY_CLEAR_TASK),
-            )
-        }
-    } catch (e: ActivityNotFoundException) {
-        Log.e(TAG, "Failed to open application settings", e)
-        toast(R.string.commonutils_error_cant_open_app_settings)
-        LaunchOutcome.Failed
-    }
