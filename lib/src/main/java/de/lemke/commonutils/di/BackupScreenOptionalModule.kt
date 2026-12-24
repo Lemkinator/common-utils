@@ -21,7 +21,7 @@ import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import de.lemke.commonutils.backup.BackupScreenDeps
 
-/** Declares [BackupScreenDeps] optional, so an app without the backup module still builds and shows no Backup category. */
+/** Declares [BackupScreenDeps] optional, so an app without the backup module still builds and shows no Import/Export category. */
 @Module
 @InstallIn(SingletonComponent::class)
 internal interface BackupScreenOptionalModule {

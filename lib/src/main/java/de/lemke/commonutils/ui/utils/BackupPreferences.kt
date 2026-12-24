@@ -39,7 +39,7 @@ private const val REPLACE_DIALOG_TAG = "commonutils_backup_replace"
 private const val RESULT_DIALOG_TAG = "commonutils_backup_result"
 
 /**
- * Wires the "Export backup" and "Import backup" entries of `preferences_backup` to the [BackupStateHolder] that [holder]
+ * Wires the "Export data" and "Import data" entries of `preferences_backup` to the [BackupStateHolder] that [holder]
  * returns: the pickers, the preview, the Replace warning and the result dialogs. The preview names a section by its
  * entry in [sectionLabels], or by its id if it has none.
  *

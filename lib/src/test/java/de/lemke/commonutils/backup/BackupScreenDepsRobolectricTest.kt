@@ -57,7 +57,7 @@ class BackupScreenDepsRobolectricTest {
             val target = "content://documents/export".toUri()
 
             holder.export("Notes")
-            holder.state.value shouldBe BackupState.PickExportTarget("Notes_backup", BackupFileExtension(".notes"))
+            holder.state.value shouldBe BackupState.PickExportTarget("Notes_export", BackupFileExtension(".notes"))
             holder.onExportTargetPicked(DocumentPick.Created(target))
 
             holder.state.value shouldBe BackupState.Result(BackupResult.Exported)

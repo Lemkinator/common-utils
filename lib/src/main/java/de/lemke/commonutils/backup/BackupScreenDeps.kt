@@ -21,7 +21,7 @@ import kotlinx.coroutines.CoroutineScope
 
 /**
  * The backup dependencies of the app's Hilt graph. `CommonUtilsBackupModule` binds it; the common-utils settings screen
- * shows the Backup category only if the graph holds it. An app view model injects it to host its own backup screen:
+ * shows the Import/Export category only if the graph holds it. An app view model injects it to host its own backup screen:
  * [stateHolder] builds the [BackupStateHolder] and [sectionLabels] names the sections of an import preview.
  */
 public class BackupScreenDeps internal constructor(

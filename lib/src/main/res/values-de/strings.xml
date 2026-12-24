@@ -153,12 +153,13 @@
     <string name="commonutils_openOnPhone">Auf Telefon Öffnen</string>
 
     <!--Backup-->
-    <string name="commonutils_backup">Sicherung</string>
-    <string name="commonutils_export_backup">Sicherung exportieren</string>
-    <string name="commonutils_import_backup">Sicherung importieren</string>
+    <string name="commonutils_backup">Import/Export</string>
+    <string name="commonutils_export_backup">Daten exportieren</string>
+    <string name="commonutils_export_backup_summary">Als Sicherung oder für ein anderes Gerät</string>
+    <string name="commonutils_import_backup">Daten importieren</string>
     <string name="commonutils_backup_merge">Zusammenführen</string>
     <string name="commonutils_backup_replace">Ersetzen</string>
-    <string name="commonutils_backup_preview_date">Sicherung vom %1$s</string>
+    <string name="commonutils_backup_preview_date">Export vom %1$s</string>
     <string name="commonutils_backup_section_line">%1$s: %2$s</string>
     <string name="commonutils_backup_section_line_skipped">%1$s: %2$s, %3$s</string>
     <plurals name="commonutils_backup_entries">
@@ -169,14 +170,14 @@
         <item quantity="one">%d defekter Eintrag übersprungen</item>
         <item quantity="other">%d defekte Einträge übersprungen</item>
     </plurals>
-    <string name="commonutils_backup_modes_info">Zusammenführen fügt die Sicherung deinen Daten hinzu. Einträge, die du seitdem gelöscht hast, kommen zurück. Ersetzen tauscht alle Daten gegen die Sicherung.</string>
-    <string name="commonutils_backup_skipped_sections">Diese Sicherung enthält Teile, die diese App-Version nicht kennt: %1$s. Sie werden übersprungen.</string>
+    <string name="commonutils_backup_modes_info">Zusammenführen fügt die Datei deinen Daten hinzu. Einträge, die du seitdem gelöscht hast, kommen zurück. Ersetzen tauscht alle Daten gegen die Datei.</string>
+    <string name="commonutils_backup_skipped_sections">Diese Datei enthält Teile, die diese App-Version nicht kennt: %1$s. Sie werden übersprungen.</string>
     <string name="commonutils_backup_replace_title">Daten ersetzen?</string>
-    <string name="commonutils_backup_replace_warning">Achtung: Dadurch werden die aktuellen Daten der Teile in dieser Sicherung gelöscht und durch die Sicherung ersetzt. Das kann nicht rückgängig gemacht werden.</string>
-    <string name="commonutils_backup_exported">Sicherung exportiert</string>
-    <string name="commonutils_backup_export_failed">Fehler beim Exportieren der Sicherung</string>
-    <string name="commonutils_backup_export_too_large">Zu viele Daten für eine Sicherung.</string>
-    <string name="commonutils_backup_restored">Sicherung importiert: %1$s.</string>
+    <string name="commonutils_backup_replace_warning">Achtung: Dadurch werden die aktuellen Daten der Teile in dieser Datei gelöscht und durch die Datei ersetzt. Das kann nicht rückgängig gemacht werden.</string>
+    <string name="commonutils_backup_exported">Daten exportiert</string>
+    <string name="commonutils_backup_export_failed">Fehler beim Exportieren der Daten</string>
+    <string name="commonutils_backup_export_too_large">Zu viele Daten für eine Datei.</string>
+    <string name="commonutils_backup_restored">Daten importiert: %1$s.</string>
     <plurals name="commonutils_backup_added">
         <item quantity="one">%d hinzugefügt</item>
         <item quantity="other">%d hinzugefügt</item>
@@ -198,12 +199,12 @@
         <item quantity="other">%d bisherige Einträge entfernt</item>
     </plurals>
     <string name="commonutils_backup_read_failed">Die Datei konnte nicht gelesen werden.</string>
-    <string name="commonutils_backup_restore_failed">Fehler beim Importieren der Sicherung. Deine Daten sind unverändert.</string>
-    <string name="commonutils_backup_refused_not_a_backup">Diese Datei ist keine Sicherung.</string>
-    <string name="commonutils_backup_refused_other_app">Diese Sicherung gehört zu einer anderen App.</string>
-    <string name="commonutils_backup_refused_newer">Diese Sicherung stammt von einer neueren Version der App. Bitte aktualisiere die App.</string>
-    <string name="commonutils_backup_refused_too_old">Diese Sicherung ist zu alt, um importiert zu werden.</string>
-    <string name="commonutils_backup_refused_no_known_section">Diese Sicherung enthält keine Daten, die diese App-Version kennt.</string>
-    <string name="commonutils_backup_refused_tampered">Diese Sicherung wurde außerhalb der App geändert.</string>
+    <string name="commonutils_backup_restore_failed">Fehler beim Importieren der Daten. Deine Daten sind unverändert.</string>
+    <string name="commonutils_backup_refused_not_a_backup">Diese Datei ist kein gültiger Export.</string>
+    <string name="commonutils_backup_refused_other_app">Diese Datei gehört zu einer anderen App.</string>
+    <string name="commonutils_backup_refused_newer">Diese Datei stammt von einer neueren Version der App. Bitte aktualisiere die App.</string>
+    <string name="commonutils_backup_refused_too_old">Diese Datei ist zu alt, um importiert zu werden.</string>
+    <string name="commonutils_backup_refused_no_known_section">Diese Datei enthält keine Daten, die diese App-Version kennt.</string>
+    <string name="commonutils_backup_refused_tampered">Diese Datei wurde außerhalb der App geändert.</string>
 
 </resources>
