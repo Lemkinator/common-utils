@@ -54,7 +54,7 @@ dependencyAnalysis {
         }
         project(":common-utils-app") {
             // testFixtures(common-utils-app) re-exports the common-utils-android fixtures to consumers.
-            onIncorrectConfiguration { exclude(":common-utils-android") }
+            onUnusedDependencies { exclude(":common-utils-android") }
         }
     }
     structure {

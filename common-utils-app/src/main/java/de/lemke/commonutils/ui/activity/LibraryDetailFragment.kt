@@ -22,12 +22,12 @@ import androidx.appcompat.app.AlertDialog
 import androidx.core.view.isVisible
 import androidx.fragment.app.DialogFragment
 import androidx.fragment.app.FragmentManager
-import de.lemke.commonutils.R
 import de.lemke.commonutils.databinding.DialogLibraryCommonUtilsBinding
 import de.lemke.commonutils.ui.utils.onSingleLaunchClick
 import de.lemke.commonutils.ui.utils.openURL
 import de.lemke.commonutils.ui.utils.showOnce
 import de.lemke.commonutils.ui.utils.toBrowsableUrl
+import de.lemke.commonutils.android.R as commonutilsAndroidR
 
 private const val TAG = "commonutils_library"
 private const val ARG_UNIQUE_ID = "uniqueId"
@@ -50,7 +50,7 @@ internal class LibraryDetailFragment : DialogFragment() {
         return builder
             .setTitle(library.name)
             .setView(binding.root)
-            .setPositiveButton(R.string.commonutils_ok, null)
+            .setPositiveButton(commonutilsAndroidR.string.commonutils_ok, null)
             .create()
     }
 

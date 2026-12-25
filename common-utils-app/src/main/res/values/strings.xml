@@ -23,8 +23,6 @@
     <string name="commonutils_my_insta" translatable="false">https://www.instagram.com/lemkinator5/</string>
     <string name="commonutils_my_github" translatable="false">https://github.com/Lemkinator</string>
     <string name="commonutils_playstore_developer_page_link" translatable="false">https://play.google.com/store/apps/dev?id=4961154860499174073</string>
-    <string name="commonutils_playstore_link" translatable="false">https://play.google.com/store/apps/details?id=</string>
-    <string name="commonutils_playstore_app_link" translatable="false">market://details?id=</string>
     <string name="commonutils_rick_roll_troll_link" translatable="false">https://www.leonard-lemke.com/rr</string>
 
     <string name="commonutils_playstore" translatable="false">Play Store</string>
@@ -94,7 +92,6 @@
     <string name="commonutils_general">General</string>
     <string name="commonutils_language">Language</string>
     <string name="commonutils_change_language">Change app language</string>
-    <string name="commonutils_change_language_not_supported_by_device">Change language is not supported by your device.</string>
     <string name="commonutils_image_save_location">File storage location for images</string>
     <string name="commonutils_delete_appdata_and_exit">Delete App-Data and exit</string>
     <string name="commonutils_delete_appdata_and_exit_warning">Attention: This will delete all personal data. Continue? </string>
@@ -106,32 +103,15 @@
     <!--Mute/DND-->
 
     <!--Error-->
-    <string name="commonutils_error">Error</string>
-    <string name="commonutils_no_email_app_installed">No e-mail app installed…</string>
-    <string name="commonutils_no_browser_app_installed">No browser app installed…</string>
-    <string name="commonutils_error_cant_open_url">Error: URL could not be opened.</string>
-    <string name="commonutils_error_cant_open_app">Error: App could not be opened.</string>
-    <string name="commonutils_error_saving_image">Error saving image</string>
-    <string name="commonutils_error_creating_file">Error creating file</string>
-    <string name="commonutils_error_share_content_not_supported_on_device">Error: Sharing content is not supported on your device.</string>
-    <string name="commonutils_error_saving_content_is_not_supported_on_device">Error: Saving content is not supported on your device.</string>
-    <string name="commonutils_error_opening_content_is_not_supported_on_device">Error: Opening content is not supported on your device.</string>
 
     <!--General-->
-    <string name="commonutils_ok" translatable="false" tools:ignore="ButtonCase,Typos">Ok</string>
     <string name="commonutils_yes">Yes</string>
     <string name="commonutils_search">Search</string>
     <string name="commonutils_light">Light</string>
     <string name="commonutils_dark">Dark</string>
     <string name="commonutils_delete">Delete</string>
-    <string name="commonutils_copied_to_clipboard">Copied to clipboard</string>
     <string name="commonutils_no_results_found">No results found</string>
-    <string name="commonutils_custom">Custom</string>
-    <string name="commonutils_downloads" translatable="false">Downloads</string>
-    <string name="commonutils_pictures" translatable="false">Pictures</string>
-    <string name="commonutils_dcim" translatable="false">DCIM</string>
 
-    <string name="commonutils_image_saved">Image saved</string>
     <string name="commonutils_save_as_image">Save as image</string>
     <string name="commonutils_background">Background</string>
     <string name="commonutils_foreground">Foreground</string>
@@ -140,8 +120,6 @@
 
 
     <!--Email-->
-    <string name="commonutils_about_email_text">This is the best app I’ve ever seen in my life!</string>
-    <string name="commonutils_bug_report_email_text">I can’t imagine a better app than this — it’s perfect and doesn’t need any improvements. But here’s a bug report anyway: </string>
 
     <!--Other-->
 

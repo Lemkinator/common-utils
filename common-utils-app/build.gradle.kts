@@ -71,6 +71,8 @@ android {
             getByName(name).kotlin.directories += "src/testShared/java"
         }
         getByName("test").kotlin.directories += "../common-utils-backup/src/testShared/kotlin"
+        getByName("androidTest").kotlin.directories += "../common-utils-android/src/testShared/java"
+        getByName("androidTest").res.directories += "../common-utils-android/src/testShared/res"
     }
     @Suppress("UnstableApiUsage")
     testFixtures {
@@ -108,7 +110,7 @@ dependencies {
     testImplementation(project(":test-support"))
 
     testFixturesApi(testFixtures(project(":common-utils-android")))
-    testFixturesApi(libs.androidx.test.core)
+    testFixturesImplementation(libs.androidx.test.core)
     // PreferenceXmlParity.kt hosts a real PreferenceFragmentCompat (SESL/OneUI's androidx.preference
     // fork, via oneui.design) through Robolectric.buildActivity to inflate preference XML and read
     // defaults. compileOnly, not implementation: a `testFixturesImplementation` runtime dependency here

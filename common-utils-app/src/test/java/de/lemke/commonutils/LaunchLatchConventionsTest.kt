@@ -465,7 +465,7 @@ class LaunchLatchConventionsTest : ShouldSpec() {
             }
         }
         should("list a hit in a project file by its project path") {
-            val file = "common-utils-app/src/main/java/de/lemke/commonutils/ui/utils/OpenUtils.kt"
+            val file = "common-utils-android/src/main/java/de/lemke/commonutils/ui/utils/OpenUtils.kt"
 
             val error = shouldThrow<AssertionError> { Konsist.scopeFromFile(file).assertLaunchLatchConventions() }
 

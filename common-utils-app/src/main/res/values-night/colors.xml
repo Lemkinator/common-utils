@@ -15,7 +15,6 @@
     limitations under the License.
 -->
 <resources>
-    <color name="commonutils_secondary_text_icon_color">#ff999999</color>
 
     <!--color name="commonutils_filled_background_color">#373737</color-->
     <!--color name="commonutils_filled_background_color">#17171a</color>

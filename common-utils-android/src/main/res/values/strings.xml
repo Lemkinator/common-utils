@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2024-2026 Leonard Lemke
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+        https://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+-->
+<resources xmlns:tools="http://schemas.android.com/tools" tools:locale="en">
+    <string name="commonutils_about_email_text">This is the best app I’ve ever seen in my life!</string>
+    <string name="commonutils_bug_report_email_text">I can’t imagine a better app than this — it’s perfect and doesn’t need any improvements. But here’s a bug report anyway: </string>
+    <string name="commonutils_change_language_not_supported_by_device">Change language is not supported by your device.</string>
+    <string name="commonutils_copied_to_clipboard">Copied to clipboard</string>
+    <string name="commonutils_custom">Custom</string>
+    <string name="commonutils_dcim" translatable="false">DCIM</string>
+    <string name="commonutils_downloads" translatable="false">Downloads</string>
+    <string name="commonutils_pictures" translatable="false">Pictures</string>
+    <string name="commonutils_error">Error</string>
+    <string name="commonutils_error_cant_open_app">Error: App could not be opened.</string>
+    <string name="commonutils_error_cant_open_url">Error: URL could not be opened.</string>
+    <string name="commonutils_error_creating_file">Error creating file</string>
+    <string name="commonutils_error_opening_content_is_not_supported_on_device">Error: Opening content is not supported on your device.</string>
+    <string name="commonutils_error_saving_content_is_not_supported_on_device">Error: Saving content is not supported on your device.</string>
+    <string name="commonutils_error_saving_image">Error saving image</string>
+    <string name="commonutils_error_share_content_not_supported_on_device">Error: Sharing content is not supported on your device.</string>
+    <string name="commonutils_image_saved">Image saved</string>
+    <string name="commonutils_no_browser_app_installed">No browser app installed…</string>
+    <string name="commonutils_no_email_app_installed">No e-mail app installed…</string>
+    <string name="commonutils_ok" translatable="false" tools:ignore="ButtonCase,Typos">Ok</string>
+    <string name="commonutils_playstore_app_link" translatable="false">market://details?id=</string>
+    <string name="commonutils_playstore_link" translatable="false">https://play.google.com/store/apps/details?id=</string>
+</resources>

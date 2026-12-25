@@ -1,9 +1,304 @@
 public abstract interface annotation class de/lemke/commonutils/android/InternalCommonUtilsApi : java/lang/annotation/Annotation {
 }
 
+public final class de/lemke/commonutils/coroutines/RunCatchingContainedKt {
+	public static final fun runCatchingContained (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
 public abstract interface class de/lemke/commonutils/data/InAppReviewCooldown {
 	public abstract fun getLastInAppReview ()J
 	public abstract fun setLastInAppReview (J)V
+}
+
+public final class de/lemke/commonutils/data/RecentColorsKt {
+	public static final field MAX_RECENT_COLORS I
+	public static final fun withRecentColor (Ljava/util/List;II)Ljava/util/List;
+	public static synthetic fun withRecentColor$default (Ljava/util/List;IIILjava/lang/Object;)Ljava/util/List;
+}
+
+public final class de/lemke/commonutils/data/SaveLocation : java/lang/Enum {
+	public static final field CUSTOM Lde/lemke/commonutils/data/SaveLocation;
+	public static final field Companion Lde/lemke/commonutils/data/SaveLocation$Companion;
+	public static final field DCIM Lde/lemke/commonutils/data/SaveLocation;
+	public static final field DOWNLOADS Lde/lemke/commonutils/data/SaveLocation;
+	public static final field PICTURES Lde/lemke/commonutils/data/SaveLocation;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public final fun getNeedsPicker ()Z
+	public final fun getPublicDirectoryType ()Ljava/lang/String;
+	public final fun toLocalizedString (Landroid/content/Context;)Ljava/lang/String;
+	public static fun valueOf (Ljava/lang/String;)Lde/lemke/commonutils/data/SaveLocation;
+	public static fun values ()[Lde/lemke/commonutils/data/SaveLocation;
+}
+
+public final class de/lemke/commonutils/data/SaveLocation$Companion {
+	public final fun fromStringOrDefault (Ljava/lang/String;)Lde/lemke/commonutils/data/SaveLocation;
+	public final fun getDefault ()Lde/lemke/commonutils/data/SaveLocation;
+	public final fun getEntryValues ()[Ljava/lang/String;
+	public final fun getLocalizedEntries (Landroid/content/Context;)[Ljava/lang/String;
+}
+
+public abstract interface class de/lemke/commonutils/ui/utils/BitmapExport {
+}
+
+public final class de/lemke/commonutils/ui/utils/BitmapExport$Copy : de/lemke/commonutils/ui/utils/BitmapExport$Result {
+	public fun <init> (Landroid/content/ClipData;)V
+	public final fun component1 ()Landroid/content/ClipData;
+	public final fun copy (Landroid/content/ClipData;)Lde/lemke/commonutils/ui/utils/BitmapExport$Copy;
+	public static synthetic fun copy$default (Lde/lemke/commonutils/ui/utils/BitmapExport$Copy;Landroid/content/ClipData;ILjava/lang/Object;)Lde/lemke/commonutils/ui/utils/BitmapExport$Copy;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getClip ()Landroid/content/ClipData;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/lemke/commonutils/ui/utils/BitmapExport$CopyFailed : de/lemke/commonutils/ui/utils/BitmapExport$Result {
+	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/BitmapExport$CopyFailed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/lemke/commonutils/ui/utils/BitmapExport$Idle : de/lemke/commonutils/ui/utils/BitmapExport {
+	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/BitmapExport$Idle;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/lemke/commonutils/ui/utils/BitmapExport$OpenPicker : de/lemke/commonutils/ui/utils/BitmapExport$Result {
+	public fun <init> (Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/BitmapExport$OpenPicker;
+	public static synthetic fun copy$default (Lde/lemke/commonutils/ui/utils/BitmapExport$OpenPicker;Ljava/lang/String;ILjava/lang/Object;)Lde/lemke/commonutils/ui/utils/BitmapExport$OpenPicker;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFileName ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class de/lemke/commonutils/ui/utils/BitmapExport$Result : de/lemke/commonutils/ui/utils/BitmapExport {
+}
+
+public final class de/lemke/commonutils/ui/utils/BitmapExport$Running : de/lemke/commonutils/ui/utils/BitmapExport {
+	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/BitmapExport$Running;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/lemke/commonutils/ui/utils/BitmapExport$SaveFinished : de/lemke/commonutils/ui/utils/BitmapExport$Result {
+	public fun <init> (Lde/lemke/commonutils/ui/utils/BitmapSaveResult$Finished;)V
+	public final fun component1 ()Lde/lemke/commonutils/ui/utils/BitmapSaveResult$Finished;
+	public final fun copy (Lde/lemke/commonutils/ui/utils/BitmapSaveResult$Finished;)Lde/lemke/commonutils/ui/utils/BitmapExport$SaveFinished;
+	public static synthetic fun copy$default (Lde/lemke/commonutils/ui/utils/BitmapExport$SaveFinished;Lde/lemke/commonutils/ui/utils/BitmapSaveResult$Finished;ILjava/lang/Object;)Lde/lemke/commonutils/ui/utils/BitmapExport$SaveFinished;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getResult ()Lde/lemke/commonutils/ui/utils/BitmapSaveResult$Finished;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/lemke/commonutils/ui/utils/BitmapExport$Share : de/lemke/commonutils/ui/utils/BitmapExport$Result {
+	public fun <init> (Lde/lemke/commonutils/ui/utils/BitmapShareFile$Written;Lde/lemke/commonutils/ui/utils/ShareTarget;)V
+	public synthetic fun <init> (Lde/lemke/commonutils/ui/utils/BitmapShareFile$Written;Lde/lemke/commonutils/ui/utils/ShareTarget;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
+	public final fun component1 ()Lde/lemke/commonutils/ui/utils/BitmapShareFile$Written;
+	public final fun component2 ()Lde/lemke/commonutils/ui/utils/ShareTarget;
+	public final fun copy (Lde/lemke/commonutils/ui/utils/BitmapShareFile$Written;Lde/lemke/commonutils/ui/utils/ShareTarget;)Lde/lemke/commonutils/ui/utils/BitmapExport$Share;
+	public static synthetic fun copy$default (Lde/lemke/commonutils/ui/utils/BitmapExport$Share;Lde/lemke/commonutils/ui/utils/BitmapShareFile$Written;Lde/lemke/commonutils/ui/utils/ShareTarget;ILjava/lang/Object;)Lde/lemke/commonutils/ui/utils/BitmapExport$Share;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getFile ()Lde/lemke/commonutils/ui/utils/BitmapShareFile$Written;
+	public final fun getTarget ()Lde/lemke/commonutils/ui/utils/ShareTarget;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/lemke/commonutils/ui/utils/BitmapExport$ShareFailed : de/lemke/commonutils/ui/utils/BitmapExport$Result {
+	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/BitmapExport$ShareFailed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/lemke/commonutils/ui/utils/BitmapExportKt {
+	public static final fun launchBitmapExport (Landroid/content/Context;Lde/lemke/commonutils/ui/utils/BitmapExport$Result;Lde/lemke/commonutils/ui/utils/SingleLaunchResultLauncher;)Z
+}
+
+public final class de/lemke/commonutils/ui/utils/BitmapExportStateHolder {
+	public fun <init> (Lkotlinx/coroutines/CoroutineScope;Lde/lemke/commonutils/ui/utils/BitmapExporter;)V
+	public final fun copy (Landroid/graphics/Bitmap;)V
+	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
+	public final fun onDocumentPicked (Lde/lemke/commonutils/ui/utils/DocumentPick;Landroid/graphics/Bitmap;)V
+	public final fun onHandled (Lde/lemke/commonutils/ui/utils/BitmapExport$Result;)V
+	public final fun save (Landroid/graphics/Bitmap;Ljava/lang/String;Lde/lemke/commonutils/data/SaveLocation;)V
+	public final fun share (Landroid/graphics/Bitmap;Lde/lemke/commonutils/ui/utils/ShareTarget;)V
+	public static synthetic fun share$default (Lde/lemke/commonutils/ui/utils/BitmapExportStateHolder;Landroid/graphics/Bitmap;Lde/lemke/commonutils/ui/utils/ShareTarget;ILjava/lang/Object;)V
+}
+
+public abstract interface class de/lemke/commonutils/ui/utils/BitmapExporter {
+	public abstract fun createClip (Landroid/graphics/Bitmap;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun createShareFile (Landroid/graphics/Bitmap;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun deleteCreatedDocument (Landroid/net/Uri;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun saveToCreatedDocument (Landroid/net/Uri;Landroid/graphics/Bitmap;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public abstract fun saveToDirectory (Lde/lemke/commonutils/data/SaveLocation;Landroid/graphics/Bitmap;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public abstract interface class de/lemke/commonutils/ui/utils/BitmapSaveResult {
+}
+
+public final class de/lemke/commonutils/ui/utils/BitmapSaveResult$Canceled : de/lemke/commonutils/ui/utils/BitmapSaveResult$UriResult {
+	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/BitmapSaveResult$Canceled;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class de/lemke/commonutils/ui/utils/BitmapSaveResult$DirectoryResult : de/lemke/commonutils/ui/utils/BitmapSaveResult {
+}
+
+public final class de/lemke/commonutils/ui/utils/BitmapSaveResult$EncodingFailed : de/lemke/commonutils/ui/utils/BitmapSaveResult$Finished {
+	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/BitmapSaveResult$EncodingFailed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class de/lemke/commonutils/ui/utils/BitmapSaveResult$Finished : de/lemke/commonutils/ui/utils/BitmapSaveResult$DirectoryResult, de/lemke/commonutils/ui/utils/BitmapSaveResult$UriResult {
+}
+
+public final class de/lemke/commonutils/ui/utils/BitmapSaveResult$NeedsPicker : de/lemke/commonutils/ui/utils/BitmapSaveResult$DirectoryResult {
+	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/BitmapSaveResult$NeedsPicker;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/lemke/commonutils/ui/utils/BitmapSaveResult$Saved : de/lemke/commonutils/ui/utils/BitmapSaveResult$Finished {
+	public fun <init> (Lde/lemke/commonutils/data/SaveLocation;)V
+	public final fun component1 ()Lde/lemke/commonutils/data/SaveLocation;
+	public final fun copy (Lde/lemke/commonutils/data/SaveLocation;)Lde/lemke/commonutils/ui/utils/BitmapSaveResult$Saved;
+	public static synthetic fun copy$default (Lde/lemke/commonutils/ui/utils/BitmapSaveResult$Saved;Lde/lemke/commonutils/data/SaveLocation;ILjava/lang/Object;)Lde/lemke/commonutils/ui/utils/BitmapSaveResult$Saved;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getLocation ()Lde/lemke/commonutils/data/SaveLocation;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class de/lemke/commonutils/ui/utils/BitmapSaveResult$UriResult : de/lemke/commonutils/ui/utils/BitmapSaveResult {
+}
+
+public final class de/lemke/commonutils/ui/utils/BitmapSaveResult$WriteFailed : de/lemke/commonutils/ui/utils/BitmapSaveResult$Finished {
+	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/BitmapSaveResult$WriteFailed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public abstract interface class de/lemke/commonutils/ui/utils/BitmapShareFile {
+}
+
+public final class de/lemke/commonutils/ui/utils/BitmapShareFile$Dropped : de/lemke/commonutils/ui/utils/BitmapShareFile {
+	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/BitmapShareFile$Dropped;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/lemke/commonutils/ui/utils/BitmapShareFile$Failed : de/lemke/commonutils/ui/utils/BitmapShareFile {
+	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/BitmapShareFile$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/lemke/commonutils/ui/utils/BitmapShareFile$Written : de/lemke/commonutils/ui/utils/BitmapShareFile {
+	public fun <init> (Landroid/net/Uri;)V
+	public final fun component1 ()Landroid/net/Uri;
+	public final fun copy (Landroid/net/Uri;)Lde/lemke/commonutils/ui/utils/BitmapShareFile$Written;
+	public static synthetic fun copy$default (Lde/lemke/commonutils/ui/utils/BitmapShareFile$Written;Landroid/net/Uri;ILjava/lang/Object;)Lde/lemke/commonutils/ui/utils/BitmapShareFile$Written;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getUri ()Landroid/net/Uri;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/lemke/commonutils/ui/utils/BitmapSharingUtilsKt {
+	public static final fun createBitmapShareFile (Landroid/content/Context;Landroid/graphics/Bitmap;Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun createBitmapShareFile (Landroidx/fragment/app/Fragment;Landroid/graphics/Bitmap;Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun createBitmapShareFile$default (Landroid/content/Context;Landroid/graphics/Bitmap;Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun createBitmapShareFile$default (Landroidx/fragment/app/Fragment;Landroid/graphics/Bitmap;Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun isSamsungQuickShareAvailable (Landroid/content/Context;)Z
+	public static final fun quickShareBitmap (Landroid/content/Context;Lde/lemke/commonutils/ui/utils/BitmapShareFile;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun quickShareBitmap (Landroidx/fragment/app/Fragment;Lde/lemke/commonutils/ui/utils/BitmapShareFile;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun shareBitmap (Landroid/content/Context;Lde/lemke/commonutils/ui/utils/BitmapShareFile;Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun shareBitmap (Landroidx/fragment/app/Fragment;Lde/lemke/commonutils/ui/utils/BitmapShareFile;Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static synthetic fun shareBitmap$default (Landroid/content/Context;Lde/lemke/commonutils/ui/utils/BitmapShareFile;Ljava/lang/String;ILjava/lang/Object;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static synthetic fun shareBitmap$default (Landroidx/fragment/app/Fragment;Lde/lemke/commonutils/ui/utils/BitmapShareFile;Ljava/lang/String;ILjava/lang/Object;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+}
+
+public final class de/lemke/commonutils/ui/utils/ClipboardUtilsKt {
+	public static final fun copyToClipboard (Landroid/content/Context;Landroid/content/ClipData;)Z
+	public static final fun copyToClipboard (Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Z
+	public static final fun copyToClipboard (Landroidx/fragment/app/Fragment;Landroid/content/ClipData;)Z
+	public static final fun copyToClipboard (Landroidx/fragment/app/Fragment;Ljava/lang/String;Ljava/lang/String;)Z
+	public static final fun createBitmapClip (Landroid/content/Context;Landroid/graphics/Bitmap;Ljava/lang/String;Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static final fun createBitmapClip (Landroidx/fragment/app/Fragment;Landroid/graphics/Bitmap;Ljava/lang/String;Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun createBitmapClip$default (Landroid/content/Context;Landroid/graphics/Bitmap;Ljava/lang/String;Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static synthetic fun createBitmapClip$default (Landroidx/fragment/app/Fragment;Landroid/graphics/Bitmap;Ljava/lang/String;Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+}
+
+public final class de/lemke/commonutils/ui/utils/ColorUtilsKt {
+	public static final fun bindColorSwatch (Landroid/widget/Button;IZ)V
+	public static synthetic fun bindColorSwatch$default (Landroid/widget/Button;IZILjava/lang/Object;)V
+	public static final fun showColorPickerOnce (Landroid/content/Context;Ljava/lang/String;ILjava/util/List;Lkotlin/jvm/functions/Function1;)Z
+}
+
+public final class de/lemke/commonutils/ui/utils/DefaultBitmapExporter : de/lemke/commonutils/ui/utils/BitmapExporter {
+	public fun <init> (Landroid/content/Context;Lkotlinx/coroutines/CoroutineDispatcher;Ljava/lang/String;Ljava/lang/String;)V
+	public fun createClip (Landroid/graphics/Bitmap;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun createShareFile (Landroid/graphics/Bitmap;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun deleteCreatedDocument (Landroid/net/Uri;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun saveToCreatedDocument (Landroid/net/Uri;Landroid/graphics/Bitmap;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public fun saveToDirectory (Lde/lemke/commonutils/data/SaveLocation;Landroid/graphics/Bitmap;Ljava/lang/String;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+}
+
+public final class de/lemke/commonutils/ui/utils/DialogUtilsKt {
+	public static final fun showOnce (Landroid/app/Dialog;Ljava/lang/String;)Z
+	public static final fun showOnce (Landroidx/appcompat/app/AlertDialog$Builder;Ljava/lang/String;)Landroidx/appcompat/app/AlertDialog;
+	public static final fun showOnce (Landroidx/fragment/app/DialogFragment;Landroidx/fragment/app/FragmentManager;Ljava/lang/String;)Z
+}
+
+public abstract interface class de/lemke/commonutils/ui/utils/DocumentPick {
+}
+
+public final class de/lemke/commonutils/ui/utils/DocumentPick$Canceled : de/lemke/commonutils/ui/utils/DocumentPick {
+	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/DocumentPick$Canceled;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/lemke/commonutils/ui/utils/DocumentPick$Created : de/lemke/commonutils/ui/utils/DocumentPick {
+	public fun <init> (Landroid/net/Uri;)V
+	public final fun component1 ()Landroid/net/Uri;
+	public final fun copy (Landroid/net/Uri;)Lde/lemke/commonutils/ui/utils/DocumentPick$Created;
+	public static synthetic fun copy$default (Lde/lemke/commonutils/ui/utils/DocumentPick$Created;Landroid/net/Uri;ILjava/lang/Object;)Lde/lemke/commonutils/ui/utils/DocumentPick$Created;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getUri ()Landroid/net/Uri;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/lemke/commonutils/ui/utils/DocumentPick$MissingUri : de/lemke/commonutils/ui/utils/DocumentPick {
+	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/DocumentPick$MissingUri;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/lemke/commonutils/ui/utils/EmailUtilsKt {
+	public static final fun sendEmail (Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun sendEmail (Landroid/content/Context;[Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun sendEmailAboutMe (Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun sendEmailBugReport (Landroidx/fragment/app/Fragment;Ljava/lang/String;Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
 }
 
 public final class de/lemke/commonutils/ui/utils/ExpandAppBarOnBackCallback : androidx/activity/OnBackPressedCallback {
@@ -23,6 +318,35 @@ public final class de/lemke/commonutils/ui/utils/ExpandAppBarOnBackCallback : an
 public final class de/lemke/commonutils/ui/utils/ExpandAppBarOnBackCallback$Companion {
 }
 
+public final class de/lemke/commonutils/ui/utils/ExportUtilsKt {
+	public static final fun exportBitmap (Landroid/content/Context;Ljava/lang/String;Lde/lemke/commonutils/ui/utils/SingleLaunchResultLauncher;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun exportBitmap (Landroidx/fragment/app/Fragment;Ljava/lang/String;Lde/lemke/commonutils/ui/utils/SingleLaunchResultLauncher;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun launchCreateDocument (Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lde/lemke/commonutils/ui/utils/SingleLaunchResultLauncher;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun launchCreateDocument (Landroidx/fragment/app/Fragment;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Lde/lemke/commonutils/ui/utils/SingleLaunchResultLauncher;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun registerForDocumentPick (Landroidx/activity/ComponentActivity;Lkotlin/jvm/functions/Function1;)Lde/lemke/commonutils/ui/utils/SingleLaunchResultLauncher;
+	public static final fun registerForDocumentPick (Landroidx/fragment/app/Fragment;Lkotlin/jvm/functions/Function1;)Lde/lemke/commonutils/ui/utils/SingleLaunchResultLauncher;
+	public static final fun saveBitmapToDirectory (Lde/lemke/commonutils/data/SaveLocation;Landroid/graphics/Bitmap;Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun saveBitmapToDirectory$default (Lde/lemke/commonutils/data/SaveLocation;Landroid/graphics/Bitmap;Ljava/lang/String;Lkotlinx/coroutines/CoroutineDispatcher;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun saveBitmapToUri (Landroid/content/Context;Landroid/net/Uri;Landroid/graphics/Bitmap;ZLkotlinx/coroutines/CoroutineDispatcher;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+	public static synthetic fun saveBitmapToUri$default (Landroid/content/Context;Landroid/net/Uri;Landroid/graphics/Bitmap;ZLkotlinx/coroutines/CoroutineDispatcher;Lkotlin/coroutines/Continuation;ILjava/lang/Object;)Ljava/lang/Object;
+	public static final fun toDocumentPick (Landroidx/activity/result/ActivityResult;)Lde/lemke/commonutils/ui/utils/DocumentPick;
+	public static final fun toSafeFileName (Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
+	public static final fun toast (Landroid/content/Context;Lde/lemke/commonutils/ui/utils/BitmapSaveResult$Finished;)V
+	public static final fun toast (Landroidx/fragment/app/Fragment;Lde/lemke/commonutils/ui/utils/BitmapSaveResult$Finished;)V
+}
+
+public final class de/lemke/commonutils/ui/utils/FileSharingUtilsKt {
+	public static final fun getFileUri (Ljava/io/File;Landroid/content/Context;)Landroid/net/Uri;
+	public static final fun share (Ljava/io/File;Landroid/content/Context;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun share (Ljava/io/File;Landroid/content/Context;Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun share (Ljava/io/File;Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun share (Ljava/util/List;Landroid/content/Context;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun share (Ljava/util/List;Landroid/content/Context;Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun share (Ljava/util/List;Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static synthetic fun share$default (Ljava/io/File;Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static synthetic fun share$default (Ljava/util/List;Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+}
+
 public abstract interface class de/lemke/commonutils/ui/utils/InAppReview {
 	public abstract fun canShow ()Z
 	public abstract fun showIfPossible (Landroidx/appcompat/app/AppCompatActivity;)V
@@ -36,6 +360,62 @@ public final class de/lemke/commonutils/ui/utils/InAppReviewOnBackKt {
 public final class de/lemke/commonutils/ui/utils/InAppReviewUtilsKt {
 	public static final fun showInAppReviewIfPossible (Landroidx/appcompat/app/AppCompatActivity;Lde/lemke/commonutils/data/InAppReviewCooldown;)V
 	public static final fun showInAppReviewOrFinish (Landroidx/appcompat/app/AppCompatActivity;Lde/lemke/commonutils/data/InAppReviewCooldown;)V
+}
+
+public abstract interface class de/lemke/commonutils/ui/utils/LaunchOutcome {
+	public fun isSettled ()Z
+}
+
+public final class de/lemke/commonutils/ui/utils/LaunchOutcome$Dropped : de/lemke/commonutils/ui/utils/LaunchOutcome {
+	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/LaunchOutcome$Dropped;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/lemke/commonutils/ui/utils/LaunchOutcome$Failed : de/lemke/commonutils/ui/utils/LaunchOutcome {
+	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/LaunchOutcome$Failed;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/lemke/commonutils/ui/utils/LaunchOutcome$Started : de/lemke/commonutils/ui/utils/LaunchOutcome {
+	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/LaunchOutcome$Started;
+	public fun equals (Ljava/lang/Object;)Z
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/lemke/commonutils/ui/utils/LifecycleUtilsKt {
+	public static final fun collectState (Landroidx/appcompat/app/AppCompatActivity;Lkotlinx/coroutines/flow/StateFlow;Landroidx/lifecycle/Lifecycle$State;Lkotlin/jvm/functions/Function1;)V
+	public static final fun collectState (Landroidx/fragment/app/Fragment;Lkotlinx/coroutines/flow/StateFlow;Landroidx/lifecycle/Lifecycle$State;Lkotlin/jvm/functions/Function1;)V
+	public static synthetic fun collectState$default (Landroidx/appcompat/app/AppCompatActivity;Lkotlinx/coroutines/flow/StateFlow;Landroidx/lifecycle/Lifecycle$State;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static synthetic fun collectState$default (Landroidx/fragment/app/Fragment;Lkotlinx/coroutines/flow/StateFlow;Landroidx/lifecycle/Lifecycle$State;Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
+	public static final fun launchAndRepeatWithLifecycle (Landroidx/appcompat/app/AppCompatActivity;Landroidx/lifecycle/Lifecycle$State;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun launchAndRepeatWithLifecycle$default (Landroidx/appcompat/app/AppCompatActivity;Landroidx/lifecycle/Lifecycle$State;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public static final fun launchAndRepeatWithViewLifecycle (Landroidx/fragment/app/Fragment;Landroidx/lifecycle/Lifecycle$State;Lkotlin/jvm/functions/Function2;)V
+	public static synthetic fun launchAndRepeatWithViewLifecycle$default (Landroidx/fragment/app/Fragment;Landroidx/lifecycle/Lifecycle$State;Lkotlin/jvm/functions/Function2;ILjava/lang/Object;)V
+	public static final fun stateInViewModel-Wn2Vu4Y (Lkotlinx/coroutines/flow/Flow;Lkotlinx/coroutines/CoroutineScope;Ljava/lang/Object;J)Lkotlinx/coroutines/flow/StateFlow;
+	public static synthetic fun stateInViewModel-Wn2Vu4Y$default (Lkotlinx/coroutines/flow/Flow;Lkotlinx/coroutines/CoroutineScope;Ljava/lang/Object;JILjava/lang/Object;)Lkotlinx/coroutines/flow/StateFlow;
+}
+
+public final class de/lemke/commonutils/ui/utils/OpenDocumentUtilsKt {
+	public static final fun launchOpenDocument (Landroid/content/Context;Ljava/lang/String;Lde/lemke/commonutils/ui/utils/SingleLaunchResultLauncher;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun launchOpenDocument (Landroid/content/Context;Ljava/lang/String;Lde/lemke/commonutils/ui/utils/SingleLaunchResultLauncher;Ljava/util/List;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun launchOpenDocument (Landroidx/fragment/app/Fragment;Ljava/lang/String;Lde/lemke/commonutils/ui/utils/SingleLaunchResultLauncher;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun launchOpenDocument (Landroidx/fragment/app/Fragment;Ljava/lang/String;Lde/lemke/commonutils/ui/utils/SingleLaunchResultLauncher;Ljava/util/List;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static synthetic fun launchOpenDocument$default (Landroid/content/Context;Ljava/lang/String;Lde/lemke/commonutils/ui/utils/SingleLaunchResultLauncher;Ljava/util/List;ILjava/lang/Object;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static synthetic fun launchOpenDocument$default (Landroidx/fragment/app/Fragment;Ljava/lang/String;Lde/lemke/commonutils/ui/utils/SingleLaunchResultLauncher;Ljava/util/List;ILjava/lang/Object;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun registerForOpenDocument (Landroidx/activity/ComponentActivity;Lkotlin/jvm/functions/Function1;)Lde/lemke/commonutils/ui/utils/SingleLaunchResultLauncher;
+	public static final fun registerForOpenDocument (Landroidx/fragment/app/Fragment;Lkotlin/jvm/functions/Function1;)Lde/lemke/commonutils/ui/utils/SingleLaunchResultLauncher;
+}
+
+public final class de/lemke/commonutils/ui/utils/OpenUtilsKt {
+	public static final fun areAppLocalSettingsSupported ()Z
+	public static final fun openApp (Landroid/content/Context;Ljava/lang/String;Z)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun openApp (Landroidx/fragment/app/Fragment;Ljava/lang/String;Z)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun openAppLocaleSettings (Landroidx/fragment/app/Fragment;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
 }
 
 public final class de/lemke/commonutils/ui/utils/PlayInAppReview : de/lemke/commonutils/ui/utils/InAppReview {
@@ -54,6 +434,27 @@ public final class de/lemke/commonutils/ui/utils/PopOverOrStartUtilsKt {
 	public static synthetic fun popOverOrStartActivity$default (Landroid/app/Activity;Ljava/lang/Class;Ldev/oneuiproject/oneui/popover/PopOverOptions;ILjava/lang/Object;)Z
 	public static synthetic fun popOverOrStartActivity$default (Landroid/view/View;Landroid/content/Intent;Ldev/oneuiproject/oneui/popover/PopOverOptions;ILjava/lang/Object;)Z
 	public static synthetic fun popOverOrStartActivity$default (Landroid/view/View;Ljava/lang/Class;Ldev/oneuiproject/oneui/popover/PopOverOptions;ILjava/lang/Object;)Z
+}
+
+public final class de/lemke/commonutils/ui/utils/ShareTarget : java/lang/Enum {
+	public static final field QUICK_SHARE Lde/lemke/commonutils/ui/utils/ShareTarget;
+	public static final field SHARE_SHEET Lde/lemke/commonutils/ui/utils/ShareTarget;
+	public static fun getEntries ()Lkotlin/enums/EnumEntries;
+	public static fun valueOf (Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/ShareTarget;
+	public static fun values ()[Lde/lemke/commonutils/ui/utils/ShareTarget;
+}
+
+public final class de/lemke/commonutils/ui/utils/SharingUtilsKt {
+	public static final fun shareApp (Landroid/content/Context;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun shareApp (Landroidx/fragment/app/Fragment;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun shareText (Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun shareText (Landroidx/fragment/app/Fragment;Ljava/lang/String;Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static synthetic fun shareText$default (Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static synthetic fun shareText$default (Landroidx/fragment/app/Fragment;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun startActivityForOutcome (Landroid/content/Context;Landroid/content/Intent;I)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun startActivityForOutcome (Landroidx/fragment/app/Fragment;Landroid/content/Intent;I)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static synthetic fun startActivityForOutcome$default (Landroid/content/Context;Landroid/content/Intent;IILjava/lang/Object;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static synthetic fun startActivityForOutcome$default (Landroidx/fragment/app/Fragment;Landroid/content/Intent;IILjava/lang/Object;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
 }
 
 public abstract class de/lemke/commonutils/ui/utils/SingleLaunchResultLauncher : androidx/activity/result/ActivityResultLauncher {
@@ -75,5 +476,26 @@ public final class de/lemke/commonutils/ui/utils/SingleLaunchUtilsKt {
 	public static final fun singleLaunchMenuItem (Landroid/content/Context;Lkotlin/jvm/functions/Function0;)Z
 	public static final fun singleLaunchSuspending (Landroidx/activity/ComponentActivity;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;)Z
 	public static final fun singleLaunchSuspending (Landroidx/fragment/app/Fragment;Lkotlin/jvm/functions/Function2;Lkotlin/jvm/functions/Function1;)Z
+}
+
+public final class de/lemke/commonutils/ui/utils/SystemServiceUtilsKt {
+	public static final fun setClip (Landroid/content/Context;Landroid/content/ClipData;)Z
+	public static final fun showSoftInput (Landroid/view/View;I)V
+	public static synthetic fun showSoftInput$default (Landroid/view/View;IILjava/lang/Object;)V
+	public static final fun withSystemService (Landroid/content/Context;Ljava/lang/Class;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+	public static final fun withSystemService (Landroid/content/Context;Ljava/lang/Class;Lkotlin/jvm/functions/Function1;)Ljava/lang/Object;
+}
+
+public final class de/lemke/commonutils/ui/utils/ToastUtilsKt {
+	public static final fun toast (Landroid/content/Context;I)V
+	public static final fun toast (Landroid/content/Context;Ljava/lang/String;)V
+	public static final fun toast (Landroidx/fragment/app/Fragment;I)V
+	public static final fun toast (Landroidx/fragment/app/Fragment;Ljava/lang/String;)V
+}
+
+public final class de/lemke/commonutils/ui/utils/URLUtilsKt {
+	public static final fun openURL (Landroid/content/Context;Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun openURL (Landroidx/fragment/app/Fragment;Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun toBrowsableUrl (Ljava/lang/String;)Ljava/lang/String;
 }
 

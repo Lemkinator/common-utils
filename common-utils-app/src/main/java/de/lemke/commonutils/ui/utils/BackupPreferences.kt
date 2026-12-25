@@ -29,6 +29,7 @@ import de.lemke.commonutils.backup.BackupState
 import de.lemke.commonutils.backup.BackupStateHolder
 import de.lemke.commonutils.backup.core.ImportMode
 import kotlinx.coroutines.launch
+import de.lemke.commonutils.android.R as commonutilsAndroidR
 import dev.oneuiproject.oneui.design.R as designR
 
 private const val TAG = "BackupPreferences"
@@ -122,7 +123,7 @@ private fun Fragment.showResult(
     AlertDialog
         .Builder(requireContext())
         .setMessage(requireContext().backupResultMessage(state.result))
-        .setPositiveButton(R.string.commonutils_ok) { _, _ -> holder.onHandled(state) }
+        .setPositiveButton(commonutilsAndroidR.string.commonutils_ok) { _, _ -> holder.onHandled(state) }
         .setOnCancelListener { holder.onHandled(state) }
         .showOnce(RESULT_DIALOG_TAG)
 }

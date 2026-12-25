@@ -45,6 +45,10 @@ android {
             test.systemProperty("robolectric.graphicsMode", "NATIVE")
         }
     }
+    sourceSets {
+        getByName("test").res.directories += "src/testShared/res"
+        getByName("test").kotlin.directories += "src/testShared/java"
+    }
     @Suppress("UnstableApiUsage")
     testFixtures {
         enable = true
@@ -60,6 +64,7 @@ dependencies {
     testImplementation(libs.kotest.runner.junit5)
     testImplementation(libs.kotest.assertions.core)
     testImplementation(libs.mockk)
+    testImplementation(libs.turbine)
     testImplementation(libs.kotlinx.coroutines.test)
     testImplementation(libs.robolectric)
     testRuntimeOnly(libs.roborazzi)
@@ -70,4 +75,7 @@ dependencies {
     testRuntimeOnly(libs.junit.vintage.engine)
 
     testFixturesApi(libs.androidx.test.core)
+    testFixturesCompileOnly(libs.robolectric)
+    testFixturesCompileOnly(libs.kotest.runner.junit5)
+    testFixturesCompileOnly(libs.kotlinx.coroutines.test)
 }
