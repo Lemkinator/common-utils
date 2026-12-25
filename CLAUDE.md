@@ -5,49 +5,52 @@ with code in this repository.
 
 ## Overview
 
-Android utility library published to GitHub Packages as
-`io.github.lemkinator:common-utils`. Four modules: `:lib`, `:transitions`, `:common-utils-backup` and the unpublished
-`:test-support`.
+Android utility libraries published to GitHub Packages as `io.github.lemkinator:common-utils-app`,
+`common-utils-android` and `common-utils-backup`. Four modules: `:common-utils-app`, `:common-utils-android`,
+`:common-utils-backup` and the unpublished `:test-support`.
 See `gradle/libs.versions.toml` for SDK and language versions.
 
 ## Modules
 
-- `:transitions` (`io.github.lemkinator:common-utils-transitions`, same version): the Android-only helpers for
-  screen changes. It holds `TransformationUtils.kt` (`View.transformTo` only), `PredictiveBackGestureUtils.kt`
-  (`addOnBackLogic` only), `ExpandAppBarOnBackCallback.kt` (back expands a collapsed `AppBarLayout` before the screen closes), `SingleLaunchUtils.kt` (the launch latch), `PopOverOrStartUtils.kt`, `InAppReviewOnBack.kt`, the
-  in-app review (`InAppReview`, `PlayInAppReview`, `InAppReviewCooldown`, the Play `review` dependency) and their tests. It depends on
-  `oneui-design`, not on `:lib`.
+- `:common-utils-android` (`io.github.lemkinator:common-utils-android`, same version): the base for every Android app,
+  without screens, Hilt, Lottie or Compose. It holds the helpers for page starts and the launch latch
+  (`SingleLaunchUtils.kt`, `PopOverOrStartUtils.kt`, `ExpandAppBarOnBackCallback.kt`), the in-app review (`InAppReview`,
+  `PlayInAppReview`, `InAppReviewCooldown`, the Play `review` dependency), sharing, export, clipboard, dialog, URL,
+  email, toast, color and lifecycle helpers, `SaveLocation`, `RecentColors`, and their strings and test fixtures. It
+  depends on `oneui-design`, not on `:common-utils-app`.
   `WindowKind` (`WindowKind.kt`) is the one source for "this window is a One UI pop-over" (a device other than One UI is always `FullScreen`): every
   `popOverOrStartActivity` overload starts a pop-over page when the launching activity is itself a pop-over.
 - `:common-utils-backup` (`io.github.lemkinator:common-utils-backup`, same version): the backup engine as a Kotlin
   Multiplatform library with a `jvm` and a `wasmJs` target; Android takes the jvm artifact. See "Backup".
-  `src/testShared/kotlin` holds the in-memory sections that its tests and the tests of `:lib` share; `:lib` compiles
+  `src/testShared/kotlin` holds the in-memory sections that its tests and the tests of `:common-utils-app` share; `:common-utils-app` compiles
   that folder into its unit tests, so it uses public API only.
-- `:lib`: everything else. It re-exports `:transitions` and `:common-utils-backup` with `api`, so an app that depends on
-  `common-utils` also gets their classes.
+- `:common-utils-app` (`io.github.lemkinator:common-utils-app`): the screens, the settings store, the backup screens,
+  onboarding, Hilt modules and everything else. It re-exports `:common-utils-android` and `:common-utils-backup` with
+  `api`, so an app that depends on it also gets their classes and test fixtures.
 - `:test-support`: an Android library that no publication includes. It holds the Robolectric helpers that the tests of
-  `:lib` and `:transitions` share: `DestroyActivitiesRule`, `DrainMainLooperRule`, `LatchTestActivity` (registered in
+  `:common-utils-app` and `:common-utils-android` share: `DestroyActivitiesRule`, `DrainMainLooperRule`, `LatchTestActivity` (registered in
   its manifest), `LatchTestFragment`, `LaunchLatchRobolectricTest`, `StartActivityFailingContext` and
   `FakeInAppReviewCooldown`. Both modules add it with `testImplementation(project(":test-support"))`. Put a helper
   that only these tests use there; put one that apps call in the testFixtures of the module that owns the type.
-- `launchGated`, `singleLaunchOrNull` and `admitsLaunchPreparation` are public in
-  `:transitions` so that `:lib` and `:test-support` can call them. They carry `@InternalCommonUtilsApi`, a
-  `RequiresOptIn(ERROR)` marker: the build opts every module in through the Kotlin compiler options, an app that calls
-  one fails to compile, and the ABI validation lists the marker as a non-public marker, so they are not in the dump.
-- `SettingsRepository` implements `InAppReviewCooldown`, the narrow interface `:transitions` reads and writes
+- `launchGated`, `singleLaunchOrNull`, `admitsLaunchPreparation`, `runContained`, `launchForOutcome` and
+  `deleteDocument` are public in `:common-utils-android` only so that the other modules can call them. They carry
+  `@InternalCommonUtilsApi`, a `RequiresOptIn(ERROR)` marker: the build opts every module in through the Kotlin
+  compiler options, an app that calls one fails to compile, and the ABI validation lists the marker as a non-public
+  marker, so they are not in the dump.
+- `SettingsRepository` implements `InAppReviewCooldown`, the narrow interface `:common-utils-android` reads and writes
   `lastInAppReview` through. `PlayInAppReview` and the `showInAppReview*` functions take an `InAppReviewCooldown`.
-  `CommonUtilsInAppReviewModule` in `:lib` provides `PlayInAppReview(settings)`.
+  `CommonUtilsInAppReviewModule` in `:common-utils-app` provides `PlayInAppReview(settings)`.
 - `build-logic/` is an included build with the convention plugins: `commonutils.code-quality` (group, version, Spotless,
   Detekt, dependency analysis), `commonutils.android-library` (Android, lint, explicit API, opt-in marker, SESL
   exclusions), `commonutils.kmp-library` (the jvm and wasmJs targets, lint, explicit API, the `detektMain` and
-  `detektTest` tasks), `commonutils.publishing` (the Maven publication; a module sets `description` and
-  `commonUtilsPublishing { artifactId }`), `commonutils.kmp-publishing` (the publications of a multiplatform module; a
+  `detektTest` tasks), `commonutils.publishing` (the Maven publication under the project name; a module sets
+  `description`), `commonutils.kmp-publishing` (the publications of a multiplatform module; a
   module sets `description`), `commonutils.api-validation` (the `apiBuild`, `apiCheck` and `apiDump` tasks of an Android
   module), `commonutils.coverage` (the 100 % Kover floor, of the debug variant or of the jvm target),
-  `commonutils.managed-device` (the one Gradle Managed Device, `pixel9Api35`; only `:lib` applies it, because only `:lib` holds device tests)
+  `commonutils.managed-device` (the one Gradle Managed Device, `pixel9Api35`; only `:common-utils-app` applies it, because only it holds device tests)
   and `commonutils.root`. The `unitTests.all` block stays in each module's build file.
-- Each published module has its own ABI dump (`lib/api`, `transitions/api`, `common-utils-backup/api`) and Kover floor.
-  `:lib` and `:transitions` each declare an internal `NoCoverage` annotation in their own package.
+- Each published module has its own ABI dump (`common-utils-app/api`, `common-utils-android/api`, `common-utils-backup/api`) and Kover floor.
+  `:common-utils-app` declares an internal `NoCoverage` annotation.
   `:common-utils-backup` checks its ABI with the validation of the Kotlin Gradle plugin, for jvm and klib.
 
 ## Build Commands
@@ -65,10 +68,10 @@ See `gradle/libs.versions.toml` for SDK and language versions.
 ./gradlew apiDump        # Rewrite the api dumps after an intended API change
 ./gradlew buildHealth    # Dependency analysis report and gate
 ./gradlew detektMain detektTest  # Detekt with type resolution; check and CI run these
-./gradlew :lib:pixel9Api35DebugAndroidTest  # Device tests on the managed device
+./gradlew :common-utils-app:pixel9Api35DebugAndroidTest  # Device tests on the managed device
 ```
 
-Tests live under `lib/src/test/java/de/lemke/commonutils/`, `transitions/src/test/java/de/lemke/commonutils/` and
+Tests live under `common-utils-app/src/test/java/de/lemke/commonutils/`, `common-utils-android/src/test/java/de/lemke/commonutils/` and
 `common-utils-backup/src/{commonTest,jvmTest}/kotlin/`; the shared helpers of the Android tests live in
 `test-support/src/main/java/de/lemke/commonutils/`.
 
@@ -137,7 +140,7 @@ boundaries. The KDoc lists the forms it detects and the inferred-type cases it m
   `Intent.shouldBePlainStartTo(cls, options)` — assert the started intent and its options bundle (the `intent` and `options` of
   Robolectric's `IntentForResult`) after `popOverOrStartActivity` or `singleLaunchActivity`: the target class, the single-top flag
   (pop-over from a full-window screen only; a start from inside a pop-over and a plain start have none) and the activity options (a plain start has none). They do not check the
-  pop-over position. They live in the transitions testFixtures. `popOverOrStartActivity` started
+  pop-over position. They live in the `:common-utils-android` testFixtures. `popOverOrStartActivity` started
   from an activity that is itself a pop-over (`WindowKind.PopOver`) starts a pop-over page, so `shouldBePopOverFromPopOverTo` holds there.
 - `idleMainLooper`, `awaitMainLooperUntil`, `ActivityScenario.read` and `returnFromLaunchedScreen` (Robolectric);
   `ActivityScenario.waitUntil` and `RecyclerView.isSettled` (instrumented).
@@ -161,7 +164,7 @@ every live `AppCompatActivity` process-wide (including ones left over from a pre
 class), and a leaked activity's Hilt injection then fails against its now-dead test
 component. More generally: Robolectric only resets its **own** shadowed framework
 statics between tests — a real third-party static singleton (e.g.
-`com.google.android.material.snackbar.SnackbarManager`, see `SnackBarUtilsRobolectricTest`)
+`com.google.android.material.snackbar.SnackbarManager`)
 is not a shadow and keeps whatever state a previous test left it in. Drain/reset any such
 singleton after each test, not just defensively before it — for pending main-Looper tasks,
 add `@get:Rule val drainMainLooper = DrainMainLooperRule()` rather than hand-rolling an
@@ -195,7 +198,7 @@ Enable local static-analysis checks before every commit:
 git config core.hooksPath .githooks
 ```
 
-`lib/lint.xml` lists the approved Overdraw files.
+`common-utils-app/lint.xml` lists the approved Overdraw files.
 
 Detekt runs with type resolution through `./gradlew detektMain detektTest`: together they analyze every source set once.
 The `release` tasks skip the source sets `debug` already analyzes. The plugin adds each component's compiled classes
@@ -211,31 +214,28 @@ with a targeted message if `core.autocrlf=true` is detected.
 
 ## Architecture
 
-**Multi-module utility library** (`:lib`, plus `:transitions` and `:common-utils-backup` that it re-exports and the
+**Multi-module utility library** (`:common-utils-app`, plus `:common-utils-android` and `:common-utils-backup` that it re-exports and the
 unpublished `:test-support`) — ships opt-in Hilt modules and one ViewModel, `BackupViewModel`, which hosts
 the backup flow of the settings screen.
 Code is organized into:
 
-- **Root utilities** (`lib/src/main/java/de/lemke/commonutils/`):
-  ~19 extension-function files targeting `Context`, `Activity`, `Fragment`
+- **Helpers** (`ui/utils/` in both Android modules): extension functions on `Context`, `Activity` and `Fragment`
   (e.g., `SharingUtils.kt`, `URLUtils.kt`, `EmailUtils.kt`).
 - **Pre-built Activities** (`ui/activity/`): Drop-in About, Settings,
-  OOBE, LibraryInfo, and AboutMe screens.
+  OOBE, open source licenses and AboutMe screens.
 - **Screen setup** (`setupCommonUtilsSettingsActivity`, `setupCommonUtilsAboutMeActivity` and
   `setupCommonUtilsAboutActivity`, `ActivityUtils.kt`): call each in `Application.onCreate`. A screen that the system recreates
   after process death reads the setup when it is created, so a later call misses it. The About Me share action reads
   its callback at tap time, so a later call applies there.
-- **UI Widgets** (`ui/widget/`, `ui/fragment/`): Reusable components like
-  `InfoBottomSheet`, `NoEntryView`, `DimmingView`.
+- **UI Widgets** (`ui/widget/`): `NoEntryView`.
 - **Data layer** (`data/`): `SettingsRepository.kt`
   (SharedPreferences-backed app settings) and `DelegatesAdvanced.kt`
   (type-safe `ReadWriteProperty` delegates for preferences).
 
 **UI stack**: Samsung OneUI Design system (`io.github.tribalfs:oneui-design`)
-is the primary UI framework. Jetpack Compose / Material3 is used
-selectively. View Binding is enabled.
+is the UI framework. Screens are Views with View Binding; the library uses no Compose.
 
-**Key dependencies**: Lottie (animations), AboutLibraries (OSS license
+**Key dependencies**: Lottie (animations), AboutLibraries core (the data behind the license
 screen), Play Core (in-app updates + reviews), Splashscreen.
 
 **Dependency exclusions**: Many AndroidX libraries are excluded in the
@@ -264,7 +264,7 @@ The engine lives in `:common-utils-backup`, package `de.lemke.commonutils.backup
 `androidx.*`, `java.*` or `javax.*` import, guarded by `ArchitectureTest`) holds the manifest, read, upgrade, validate,
 Merge, Replace and the optional signature interface. `jvmMain` holds `zipBackup` and `unzipBackup`,
 `HmacSha256BackupSigner` and the offset stamps. `jvmMain` compiles against the Java 8 API (`-Xjdk-release`): lint checks
-no API level outside an Android module. `lib/src/main/java/de/lemke/commonutils/backup/` holds the Android layer:
+no API level outside an Android module. `common-utils-app/src/main/java/de/lemke/commonutils/backup/` holds the Android layer:
 `BackupDocuments`, `BackupStateHolder`, `BackupViewModel`.
 
 A section id matches `[a-z0-9_-]+`; the engine refuses another id. The engine also refuses an empty section set, so an app with the backup module binds at least one section. An export that exceeds an import limit returns
@@ -376,18 +376,16 @@ Hilt modules need no ProGuard/R8 keep rules.
 
 - Version catalog: `gradle/libs.versions.toml`
 - Build config: configuration cache enabled, JVM max heap set in `gradle.properties`
-- Maven artifacts: `io.github.lemkinator:common-utils`, `io.github.lemkinator:common-utils-transitions` and
+- Maven artifacts: `io.github.lemkinator:common-utils-app`, `io.github.lemkinator:common-utils-android` and
   `io.github.lemkinator:common-utils-backup` (with `-jvm` and `-wasm-js`) at the version defined in
   `libs.versions.toml`
-- Package namespace: `de.lemke.commonutils`
+- Package namespace: `de.lemke.commonutils`; the R class of `:common-utils-android` is `de.lemke.commonutils.android.R`
 
 ## Releases
 
-Releases are a manual owner step. A push to main that changes the
-`common-utils` version in `gradle/libs.versions.toml` publishes.
-Agents never bump the version or release. A release bumps the patch number,
-or the minor number when compiled callers break (changed or removed public
-signatures).
+A push to main that changes the `common-utils` version in `gradle/libs.versions.toml` publishes. A release that
+an app needs takes no question first (owner 2026-12-23). A release bumps the patch number, or the minor number when
+compiled callers break (changed or removed public signatures).
 
 ## First-Run Flow
 
@@ -406,7 +404,6 @@ finish-then-start-next (`OnboardingUtils.kt`):
 - `advanceOnboarding()` — a step calls this when done; starts the next step or, past the
   last, commits `acceptedTosVersion` and starts the main activity. Returns a `LaunchOutcome`:
   on `Dropped` the step stays open and restores its controls.
-- `isOnboardingStep()` — for dual-context steps (also reachable standalone).
 
 Why: each step is task root ⇒ predictive back = app exit, no main behind. Redirect
 before building main ⇒ no leak on first start. Commit only past the last step ⇒
