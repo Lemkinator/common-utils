@@ -44,8 +44,8 @@ jobs:
         with:
           name: detekt-report
           path: |
-            lib/build/reports/detekt/
-            transitions/build/reports/detekt/
+            common-utils-app/build/reports/detekt/
+            common-utils-android/build/reports/detekt/
             test-support/build/reports/detekt/
             common-utils-backup/build/reports/detekt/
       - name: Upload dependency analysis report
@@ -83,8 +83,8 @@ jobs:
         with:
           name: lint-report
           path: |
-            lib/build/reports/lint-results-*
-            transitions/build/reports/lint-results-*
+            common-utils-app/build/reports/lint-results-*
+            common-utils-android/build/reports/lint-results-*
             test-support/build/reports/lint-results-*
             common-utils-backup/build/reports/lint-results*
 
@@ -111,17 +111,17 @@ jobs:
           GH_USERNAME: ${{ secrets.GH_USERNAME }}
           GH_ACCESS_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
       - name: Strip zero-instruction lines from coverage report
-        run: python3 .github/scripts/strip-zero-instruction-lines.py lib/build/reports/kover/reportDebug.xml transitions/build/reports/kover/reportDebug.xml common-utils-backup/build/reports/kover/reportJvm.xml
+        run: python3 .github/scripts/strip-zero-instruction-lines.py common-utils-app/build/reports/kover/reportDebug.xml common-utils-android/build/reports/kover/reportDebug.xml common-utils-backup/build/reports/kover/reportJvm.xml
       - name: Upload coverage to Codecov
         uses: codecov/codecov-action@v7
         with:
-          files: lib/build/reports/kover/reportDebug.xml,transitions/build/reports/kover/reportDebug.xml,common-utils-backup/build/reports/kover/reportJvm.xml
+          files: common-utils-app/build/reports/kover/reportDebug.xml,common-utils-android/build/reports/kover/reportDebug.xml,common-utils-backup/build/reports/kover/reportJvm.xml
           flags: unittests
       - name: Upload test results to Codecov
         if: ${{ !cancelled() }}
         uses: codecov/test-results-action@v1
         with:
-          files: lib/build/test-results/testDebugUnitTest/*.xml,transitions/build/test-results/testDebugUnitTest/*.xml,common-utils-backup/build/test-results/jvmTest/*.xml,common-utils-backup/build/test-results/wasmJsNodeTest/*.xml
+          files: common-utils-app/build/test-results/testDebugUnitTest/*.xml,common-utils-android/build/test-results/testDebugUnitTest/*.xml,common-utils-backup/build/test-results/jvmTest/*.xml,common-utils-backup/build/test-results/wasmJsNodeTest/*.xml
           flags: unittests
       - name: Upload coverage report on failure
         if: failure()
@@ -129,25 +129,25 @@ jobs:
         with:
           name: kover-coverage-report
           path: |
-            lib/build/reports/kover/htmlDebug/
-            transitions/build/reports/kover/htmlDebug/
+            common-utils-app/build/reports/kover/htmlDebug/
+            common-utils-android/build/reports/kover/htmlDebug/
             common-utils-backup/build/reports/kover/htmlJvm/
       - name: Upload roborazzi diff on failure
         if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: roborazzi-diff
-          path: lib/build/reports/roborazzi/
+          path: common-utils-app/build/reports/roborazzi/
       - name: Upload unit test report on failure
         if: failure()
         uses: actions/upload-artifact@v7
         with:
           name: unit-test-report
           path: |
-            lib/build/reports/tests/testDebugUnitTest/
-            lib/build/test-results/testDebugUnitTest/
-            transitions/build/reports/tests/testDebugUnitTest/
-            transitions/build/test-results/testDebugUnitTest/
+            common-utils-app/build/reports/tests/testDebugUnitTest/
+            common-utils-app/build/test-results/testDebugUnitTest/
+            common-utils-android/build/reports/tests/testDebugUnitTest/
+            common-utils-android/build/test-results/testDebugUnitTest/
             common-utils-backup/build/reports/tests/
             common-utils-backup/build/test-results/
 
@@ -198,7 +198,7 @@ jobs:
         run: |
           set -o pipefail
           chmod +x ./gradlew
-          ./gradlew :lib:pixel9Api35DebugAndroidTest \
+          ./gradlew :common-utils-app:pixel9Api35DebugAndroidTest \
             -Pandroid.testoptions.manageddevices.emulator.gpu=swiftshader_indirect \
             -Pandroid.experimental.testOptions.managedDevices.emulator.showKernelLogging=true \
             --info \
@@ -225,7 +225,7 @@ jobs:
           failures_pattern='[[:space:]]failures="([0-9]+)"'
           errors_pattern='[[:space:]]errors="([0-9]+)"'
           status=0
-          for module in lib; do
+          for module in common-utils-app; do
             results="$module/build/outputs/androidTest-results/managedDevice/debug"
             reports=("$results"/**/TEST-*.xml)
             if [ ${#reports[@]} -eq 0 ]; then
@@ -307,7 +307,7 @@ jobs:
           path: |
             ~/.android/avd/gradle-managed/**/*.txt
             gmd-build.log
-            lib/build/outputs/androidTest-results/managedDevice/
+            common-utils-app/build/outputs/androidTest-results/managedDevice/
 
   assemble:
     runs-on: ubuntu-26.04

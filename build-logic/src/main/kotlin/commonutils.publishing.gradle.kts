@@ -20,8 +20,6 @@ plugins {
     `maven-publish`
 }
 
-val commonUtilsPublishing = extensions.create<CommonUtilsPublishingExtension>("commonUtilsPublishing")
-
 extensions.configure<LibraryExtension> {
     publishing {
         singleVariant("release") {
@@ -31,32 +29,13 @@ extensions.configure<LibraryExtension> {
     }
 }
 
-// AGP derives a testFixtures configuration's published capability from the Gradle project name, not from the
-// artifactId, so consumers doing testFixtures(libs.common.utils) can't resolve it without this.
-// Capabilities are additive, so add the correct one alongside AGP's rather than renaming the project (which
-// would also silently rename every task path).
-configurations
-    .matching {
-        it.name in
-            setOf(
-                "releaseTestFixturesApiElements",
-                "releaseTestFixturesRuntimeElements",
-                "releaseTestFixturesVariantReleaseApiPublication",
-                "releaseTestFixturesVariantReleaseRuntimePublication",
-            )
-    }.configureEach {
-        outgoing.capability("$group:${commonUtilsPublishing.artifactId.get()}-test-fixtures:$version")
-    }
-
 extensions.configure<PublishingExtension> {
     components.matching { it.name == "release" }.configureEach {
         val release = this
         publications {
             create<MavenPublication>("mavenJava") {
-                val artifact = commonUtilsPublishing.artifactId.get()
-                artifactId = artifact
                 from(release)
-                pom.commonUtilsPom(artifact, provider { requireNotNull(project.description) { "Set description in ${project.path}" } })
+                pom.commonUtilsPom(project.name, provider { requireNotNull(project.description) { "Set description in ${project.path}" } })
             }
         }
     }
