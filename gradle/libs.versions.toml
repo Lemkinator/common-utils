@@ -11,7 +11,6 @@ compileSdkMinor = "1"
 jvmTarget = "21"
 
 aboutlibraries = "15.3.0"
-activity-compose = "1.13.1"
 agp = "9.5.3"
 androidx-test = "1.7.0"
 androidx-test-espresso = "3.7.0"
@@ -37,8 +36,6 @@ ksp = "2.3.14"
 #noinspection UnusedVersionCatalogEntry
 ktlint = "1.7.1"
 lottie = "6.7.1"
-material3 = "1.5.0"
-compose-ui-test = "1.13.1"
 mockk = "1.14.13"
 oneui-design = "0.9.20+oneui8"
 oneui-icons = "1.1.0"
@@ -52,11 +49,7 @@ turbine = "1.2.1"
 abi-asm = { module = "org.ow2.asm:asm", version.ref = "asm" }
 abi-asm-tree = { module = "org.ow2.asm:asm-tree", version.ref = "asm" }
 abi-kotlin-metadata-jvm = { module = "org.jetbrains.kotlin:kotlin-metadata-jvm", version.ref = "kotlin" }
-aboutlibraries-compose-m3 = { module = "com.mikepenz:aboutlibraries-compose-m3", version.ref = "aboutlibraries" }
-androidx-activity-compose = { group = "androidx.activity", name = "activity-compose", version.ref = "activity-compose" }
-androidx-compose-ui-test = { group = "androidx.compose.ui", name = "ui-test", version.ref = "compose-ui-test" }
-androidx-compose-ui-test-junit4 = { group = "androidx.compose.ui", name = "ui-test-junit4", version.ref = "compose-ui-test" }
-androidx-material3 = { group = "androidx.compose.material3", name = "material3", version.ref = "material3" }
+aboutlibraries-core = { module = "com.mikepenz:aboutlibraries-core", version.ref = "aboutlibraries" }
 androidx-test-core = { module = "androidx.test:core", version.ref = "androidx-test" }
 androidx-test-espresso-core = { module = "androidx.test.espresso:espresso-core", version.ref = "androidx-test-espresso" }
 androidx-test-espresso-intents = { module = "androidx.test.espresso:espresso-intents", version.ref = "androidx-test-espresso" }
@@ -104,7 +97,6 @@ hilt-android = { id = "com.google.dagger.hilt.android", version.ref = "hilt" }
 kotlin-android = { id = "org.jetbrains.kotlin.android", version.ref = "kotlin" }
 kotlin-multiplatform = { id = "org.jetbrains.kotlin.multiplatform", version.ref = "kotlin" }
 kotlin-serialization = { id = "org.jetbrains.kotlin.plugin.serialization", version.ref = "kotlin" }
-kotlin-compose = { id = "org.jetbrains.kotlin.plugin.compose", version.ref = "kotlin" }
 kover = { id = "org.jetbrains.kotlinx.kover", version.ref = "kover" }
 ksp = { id = "com.google.devtools.ksp", version.ref = "ksp" }
 roborazzi = { id = "io.github.takahirom.roborazzi", version.ref = "roborazzi" }

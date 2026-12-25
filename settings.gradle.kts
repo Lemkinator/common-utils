@@ -101,7 +101,7 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "common-utils"
-include(":lib")
+include(":common-utils-app")
 include(":common-utils-backup")
-include(":transitions")
+include(":common-utils-android")
 include(":test-support")

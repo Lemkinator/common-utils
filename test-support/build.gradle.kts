@@ -24,7 +24,7 @@ android {
 }
 
 dependencies {
-    api(project(":transitions"))
+    api(project(":common-utils-android"))
     api(libs.oneui.design)
     api(libs.robolectric)
     api(libs.junit4)

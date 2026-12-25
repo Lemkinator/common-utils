@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+    Copyright 2024-2026 Leonard Lemke
+
+    Licensed under the Apache License, Version 2.0 (the "License");
+    you may not use this file except in compliance with the License.
+    You may obtain a copy of the License at
+
+        https://www.apache.org/licenses/LICENSE-2.0
+
+    Unless required by applicable law or agreed to in writing, software
+    distributed under the License is distributed on an "AS IS" BASIS,
+    WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+    See the License for the specific language governing permissions and
+    limitations under the License.
+-->
+<resources>
+    <style name="ButtonStyle" parent="">
+        <item name="android:ellipsize">end</item>
+        <item name="android:gravity">center</item>
+        <item name="android:layout_gravity">center</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:minHeight">52dp</item>
+        <item name="android:minWidth">140dp</item>
+        <item name="android:maxLines">2</item>
+    </style>
+
+    <style name="ButtonStyle.Colored" parent="ButtonStyle">
+        <item name="android:theme">@style/OneUI.ContainedPrimaryColorButtonTheme</item>
+    </style>
+
+    <style name="ButtonStyle.Filled" parent="ButtonStyle">
+        <item name="android:theme">@style/OneUI.ContainedButtonTheme</item>
+    </style>
+
+    <style name="ButtonStyle.Transparent" parent="ButtonStyle">
+        <item name="android:theme">@style/OneUI.ContainedTransparentButtonTheme</item>
+    </style>
+
+
+
+    <!-- OOBE -->
+    <style name="OOBE.TextView.ToS" parent="TextAppearance.AppCompat">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">@color/commonutils_primary_text_icon_color</item>
+        <item name="android:textColorLink">@color/primary_color_themed</item>
+    </style>
+
+</resources>
