@@ -36,8 +36,12 @@ private const val ARG_UNIQUE_ID = "uniqueId"
 internal class LibraryDetailFragment : DialogFragment() {
     override fun onCreateDialog(savedInstanceState: Bundle?): Dialog {
         val uniqueId = requireArguments().getString(ARG_UNIQUE_ID)
-        val library = (requireActivity() as CommonUtilsLibsActivity).libraries.first { it.uniqueId == uniqueId }
+        val library = (requireActivity() as CommonUtilsLibsActivity).libraries.firstOrNull { it.uniqueId == uniqueId }
         val builder = AlertDialog.Builder(requireContext())
+        if (library == null) {
+            dismiss()
+            return builder.create()
+        }
         val binding = DialogLibraryCommonUtilsBinding.inflate(layoutInflater)
         binding.libraryDescription.text = library.description
         binding.libraryDescription.isVisible = !library.description.isNullOrBlank()

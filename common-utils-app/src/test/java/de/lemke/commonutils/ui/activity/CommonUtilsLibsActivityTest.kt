@@ -26,6 +26,7 @@ import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.widget.Toolbar
 import androidx.core.view.children
 import androidx.core.view.isVisible
+import androidx.core.widget.NestedScrollView
 import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -87,6 +88,9 @@ class CommonUtilsLibsActivityTest {
     private val AlertDialog.title: String get() = findViewById<TextView>(appcompatR.id.alertTitle)!!.text.toString()
 
     private fun AlertDialog.text(id: Int): String = findViewById<TextView>(id)!!.text.toString()
+
+    private val AlertDialog.scroll: NestedScrollView
+        get() = findViewById(R.id.library_scroll)!!
 
     private val linkIds =
         listOf(R.id.library_source, R.id.library_website, R.id.library_sponsor, R.id.library_view_license)
@@ -238,6 +242,31 @@ class CommonUtilsLibsActivityTest {
         idleMainLooper()
 
         (controller.get().list.layoutManager as LinearLayoutManager).findFirstVisibleItemPosition() shouldBe 3
+    }
+
+    @Test
+    fun `a dialog for a library the list no longer holds closes itself`() {
+        val activity = launch().get()
+
+        LibraryDetailFragment.showOnce(activity.supportFragmentManager, "org.example.fixture:removed")
+        idleMainLooper()
+
+        activity.supportFragmentManager.fragments.filterIsInstance<DialogFragment>() shouldBe emptyList()
+        ShadowDialog.getLatestDialog().isShowing.shouldBeFalse()
+    }
+
+    @Test
+    @Config(qualifiers = "h400dp")
+    fun `dialog keeps its scroll position across a recreation`() {
+        val controller = launch()
+        LibraryDetailFragment.showOnce(controller.get().supportFragmentManager, "org.example.fixture:b-dual")
+        idleMainLooper()
+        (ShadowDialog.getLatestDialog() as AlertDialog).scroll.scrollTo(0, 20)
+
+        controller.recreate()
+        idleMainLooper()
+
+        (ShadowDialog.getLatestDialog() as AlertDialog).scroll.scrollY shouldBe 20
     }
 
     @Test
