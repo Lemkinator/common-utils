@@ -130,7 +130,7 @@ class InstrumentedWaitsTest {
             woke.await(TEST_TIMEOUT_SECONDS, TimeUnit.SECONDS)
 
             error.message shouldBe "main thread not idle within 200ms"
-            elapsed shouldBeLessThan BUSY_TIMEOUT + STALL_GRACE + BUSY_MARGIN
+            elapsed shouldBeLessThan BUSY_TIMEOUT + 1.seconds + BUSY_MARGIN
         }
     }
 
