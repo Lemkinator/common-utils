@@ -17,7 +17,6 @@
 @file:OptIn(ExperimentalRoborazziApi::class)
 
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
-import kotlinx.validation.KotlinApiBuildTask
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
 plugins {
@@ -27,7 +26,6 @@ plugins {
     id("commonutils.managed-device")
     alias(libs.plugins.hilt.android)
     alias(libs.plugins.ksp)
-    alias(libs.plugins.kotlin.compose)
     alias(libs.plugins.kotlin.serialization)
     alias(libs.plugins.roborazzi)
     id("kotlin-parcelize")
@@ -97,9 +95,7 @@ dependencies {
     api(libs.oneui.design)
     implementation(libs.oneui.icons)
     implementation(libs.app.update)
-    implementation(libs.aboutlibraries.compose.m3)
-    implementation(libs.androidx.activity.compose)
-    implementation(libs.androidx.material3)
+    implementation(libs.aboutlibraries.core)
     implementation(libs.core.splashscreen)
     api(libs.kotlinx.serialization.json)
     api(libs.lottie)
@@ -117,10 +113,6 @@ dependencies {
 
     testFixturesApi(testFixtures(project(":transitions")))
     testFixturesApi(libs.androidx.test.core)
-    // Compose compiler plugin applies to every Kotlin compile task in this module, including
-    // testFixtures — it fails outright if no Compose runtime is on that classpath, even though
-    // none of these test helpers use Compose.
-    testFixturesImplementation(libs.androidx.material3)
     // PreferenceXmlParity.kt hosts a real PreferenceFragmentCompat (SESL/OneUI's androidx.preference
     // fork, via oneui.design) through Robolectric.buildActivity to inflate preference XML and read
     // defaults. compileOnly, not implementation: a `testFixturesImplementation` runtime dependency here
@@ -148,8 +140,6 @@ dependencies {
 
     androidTestImplementation(testFixtures(project(":lib")))
     androidTestImplementation(libs.bundles.android.test)
-    androidTestImplementation(libs.androidx.compose.ui.test)
-    androidTestImplementation(libs.androidx.compose.ui.test.junit4)
     androidTestImplementation(libs.hilt.android.testing)
     androidTestImplementation(libs.junit4)
     androidTestImplementation(libs.kotest.assertions.core)
@@ -176,8 +166,4 @@ kover {
             }
         }
     }
-}
-
-tasks.named<KotlinApiBuildTask>("apiBuild") {
-    ignoredClasses.add("de.lemke.commonutils.ui.activity.ComposableSingletons\$CommonUtilsLibsActivityKt")
 }

@@ -22,7 +22,7 @@ import com.airbnb.lottie.LottieAnimationView
 /**
  * Lottie drives its own Choreographer-based animator, independent of the Looper queue Robolectric
  * drains between actions - an autoplaying/looping animation is captured at whichever frame happened
- * to be current, which shifts across Kotlin/Compose-compiler bumps. Pin every LottieAnimationView to
+ * to be current, which shifts across Kotlin compiler bumps. Pin every LottieAnimationView to
  * frame 0 before a screenshot capture so it is deterministic.
  */
 fun ViewGroup.pinLottieAnimationsToFirstFrame() {

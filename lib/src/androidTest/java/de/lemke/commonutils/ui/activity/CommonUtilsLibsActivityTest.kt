@@ -18,50 +18,46 @@ package de.lemke.commonutils.ui.activity
 import android.app.Activity
 import android.app.Instrumentation
 import android.content.Intent
-import androidx.compose.ui.test.junit4.createAndroidComposeRule
-import androidx.compose.ui.test.onNodeWithText
-import androidx.compose.ui.test.performClick
 import androidx.lifecycle.Lifecycle
-import androidx.test.espresso.intent.Intents.getIntents
+import androidx.test.espresso.Espresso.onView
+import androidx.test.espresso.action.ViewActions.click
+import androidx.test.espresso.intent.Intents.intended
 import androidx.test.espresso.intent.Intents.intending
 import androidx.test.espresso.intent.matcher.IntentMatchers.hasAction
+import androidx.test.espresso.intent.matcher.IntentMatchers.hasData
 import androidx.test.espresso.intent.rule.IntentsRule
+import androidx.test.espresso.matcher.RootMatchers.isDialog
+import androidx.test.espresso.matcher.ViewMatchers.withText
+import androidx.test.ext.junit.rules.ActivityScenarioRule
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import androidx.test.filters.LargeTest
-import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
+import org.hamcrest.Matchers.allOf
 import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.RuleChain
 import org.junit.runner.RunWith
 
-/** Robolectric has no Compose test infra here - this runs the real `setContent {}` on a real device. */
 @LargeTest
 @RunWith(AndroidJUnit4::class)
 class CommonUtilsLibsActivityTest {
-    private val composeRule = createAndroidComposeRule<CommonUtilsLibsActivity>()
+    private val activityRule = ActivityScenarioRule(CommonUtilsLibsActivity::class.java)
 
     @get:Rule
-    val rules: RuleChain = RuleChain.outerRule(IntentsRule()).around(composeRule)
+    val rules: RuleChain = RuleChain.outerRule(IntentsRule()).around(activityRule)
 
     @Test
     fun activityLaunchesWithoutCrash() {
-        composeRule.activityRule.scenario.state shouldBe Lifecycle.State.RESUMED
+        activityRule.scenario.state shouldBe Lifecycle.State.RESUMED
     }
 
     @Test
     fun sourceLinkOfGitOnlyScmUrlOpensItsWebPage() {
         intending(hasAction(Intent.ACTION_VIEW)).respondWith(Instrumentation.ActivityResult(Activity.RESULT_OK, null))
 
-        composeRule.onNodeWithText("Fixture Sudoku").performClick()
-        composeRule.onNodeWithText("Source").performClick()
+        onView(withText("Fixture Sudoku")).perform(click())
+        onView(withText("Source")).inRoot(isDialog()).perform(click())
 
-        val sourceUrl = "https://github.com/sfuhrm/sudoku"
-        composeRule.waitUntil(conditionDescription = "VIEW intent to $sourceUrl", timeoutMillis = 5_000) {
-            getIntents().any { it.data?.toString() == sourceUrl }
-        }
-        composeRule.waitForIdle()
-        getIntents().filter { it.data?.toString() == sourceUrl } shouldHaveSize 1
-        composeRule.activityRule.scenario.state shouldBe Lifecycle.State.RESUMED
+        intended(allOf(hasAction(Intent.ACTION_VIEW), hasData("https://github.com/sfuhrm/sudoku")))
     }
 }

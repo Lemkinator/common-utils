@@ -8,7 +8,6 @@ public abstract interface class de/lemke/commonutils/backup/BackupResult {
 }
 
 public final class de/lemke/commonutils/backup/BackupResult$ExportFailed : de/lemke/commonutils/backup/BackupResult {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/backup/BackupResult$ExportFailed;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -16,7 +15,6 @@ public final class de/lemke/commonutils/backup/BackupResult$ExportFailed : de/le
 }
 
 public final class de/lemke/commonutils/backup/BackupResult$ExportTooLarge : de/lemke/commonutils/backup/BackupResult {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/backup/BackupResult$ExportTooLarge;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -24,7 +22,6 @@ public final class de/lemke/commonutils/backup/BackupResult$ExportTooLarge : de/
 }
 
 public final class de/lemke/commonutils/backup/BackupResult$Exported : de/lemke/commonutils/backup/BackupResult {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/backup/BackupResult$Exported;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -32,7 +29,6 @@ public final class de/lemke/commonutils/backup/BackupResult$Exported : de/lemke/
 }
 
 public final class de/lemke/commonutils/backup/BackupResult$ReadFailed : de/lemke/commonutils/backup/BackupResult {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/backup/BackupResult$ReadFailed;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -40,7 +36,6 @@ public final class de/lemke/commonutils/backup/BackupResult$ReadFailed : de/lemk
 }
 
 public final class de/lemke/commonutils/backup/BackupResult$Refused : de/lemke/commonutils/backup/BackupResult {
-	public static final field $stable I
 	public fun <init> (Lde/lemke/commonutils/backup/core/BackupRefusal;)V
 	public final fun component1 ()Lde/lemke/commonutils/backup/core/BackupRefusal;
 	public final fun copy (Lde/lemke/commonutils/backup/core/BackupRefusal;)Lde/lemke/commonutils/backup/BackupResult$Refused;
@@ -52,7 +47,6 @@ public final class de/lemke/commonutils/backup/BackupResult$Refused : de/lemke/c
 }
 
 public final class de/lemke/commonutils/backup/BackupResult$RestoreFailed : de/lemke/commonutils/backup/BackupResult {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/backup/BackupResult$RestoreFailed;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -60,7 +54,6 @@ public final class de/lemke/commonutils/backup/BackupResult$RestoreFailed : de/l
 }
 
 public final class de/lemke/commonutils/backup/BackupResult$Restored : de/lemke/commonutils/backup/BackupResult {
-	public static final field $stable I
 	public fun <init> (Lde/lemke/commonutils/backup/core/RestoreReport;)V
 	public final fun component1 ()Lde/lemke/commonutils/backup/core/RestoreReport;
 	public final fun copy (Lde/lemke/commonutils/backup/core/RestoreReport;)Lde/lemke/commonutils/backup/BackupResult$Restored;
@@ -72,13 +65,11 @@ public final class de/lemke/commonutils/backup/BackupResult$Restored : de/lemke/
 }
 
 public final class de/lemke/commonutils/backup/BackupScreenDeps {
-	public static final field $stable I
 	public final fun getSectionLabels ()Ljava/util/Set;
 	public final fun stateHolder (Lkotlinx/coroutines/CoroutineScope;)Lde/lemke/commonutils/backup/BackupStateHolder;
 }
 
 public final class de/lemke/commonutils/backup/BackupSectionLabel {
-	public static final field $stable I
 	public fun <init> (Ljava/lang/String;I)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()I
@@ -95,12 +86,10 @@ public abstract interface class de/lemke/commonutils/backup/BackupState {
 }
 
 public final class de/lemke/commonutils/backup/BackupState$ConfirmReplace : de/lemke/commonutils/backup/BackupState {
-	public static final field $stable I
 	public final fun getPreview ()Lde/lemke/commonutils/backup/core/BackupPreview;
 }
 
 public final class de/lemke/commonutils/backup/BackupState$Idle : de/lemke/commonutils/backup/BackupState {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/backup/BackupState$Idle;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -108,7 +97,6 @@ public final class de/lemke/commonutils/backup/BackupState$Idle : de/lemke/commo
 }
 
 public final class de/lemke/commonutils/backup/BackupState$PickExportTarget : de/lemke/commonutils/backup/BackupState {
-	public static final field $stable I
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/String;Lkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2-hh6c6T8 ()Ljava/lang/String;
@@ -122,7 +110,6 @@ public final class de/lemke/commonutils/backup/BackupState$PickExportTarget : de
 }
 
 public final class de/lemke/commonutils/backup/BackupState$PickImportFile : de/lemke/commonutils/backup/BackupState {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/backup/BackupState$PickImportFile;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -130,12 +117,10 @@ public final class de/lemke/commonutils/backup/BackupState$PickImportFile : de/l
 }
 
 public final class de/lemke/commonutils/backup/BackupState$Preview : de/lemke/commonutils/backup/BackupState {
-	public static final field $stable I
 	public final fun getPreview ()Lde/lemke/commonutils/backup/core/BackupPreview;
 }
 
 public final class de/lemke/commonutils/backup/BackupState$Result : de/lemke/commonutils/backup/BackupState {
-	public static final field $stable I
 	public fun <init> (Lde/lemke/commonutils/backup/BackupResult;)V
 	public final fun component1 ()Lde/lemke/commonutils/backup/BackupResult;
 	public final fun copy (Lde/lemke/commonutils/backup/BackupResult;)Lde/lemke/commonutils/backup/BackupState$Result;
@@ -147,7 +132,6 @@ public final class de/lemke/commonutils/backup/BackupState$Result : de/lemke/com
 }
 
 public final class de/lemke/commonutils/backup/BackupState$Working : de/lemke/commonutils/backup/BackupState {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/backup/BackupState$Working;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -155,7 +139,6 @@ public final class de/lemke/commonutils/backup/BackupState$Working : de/lemke/co
 }
 
 public final class de/lemke/commonutils/backup/BackupStateHolder {
-	public static final field $stable I
 	public fun <init> (Lkotlinx/coroutines/CoroutineScope;Lde/lemke/commonutils/backup/core/BackupEngine;Lde/lemke/commonutils/backup/BackupDocuments;Lkotlinx/coroutines/CoroutineDispatcher;)V
 	public final fun cancel ()V
 	public final fun confirmReplace ()V
@@ -169,7 +152,6 @@ public final class de/lemke/commonutils/backup/BackupStateHolder {
 }
 
 public final class de/lemke/commonutils/backup/DefaultBackupDocuments : de/lemke/commonutils/backup/BackupDocuments {
-	public static final field $stable I
 	public fun <init> (Landroid/content/Context;Lkotlinx/coroutines/CoroutineDispatcher;)V
 	public fun delete (Landroid/net/Uri;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun read (Landroid/net/Uri;Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -214,7 +196,6 @@ public final class de/lemke/commonutils/data/SaveLocation$Companion {
 }
 
 public class de/lemke/commonutils/data/SettingsRepository : de/lemke/commonutils/data/InAppReviewCooldown {
-	public static final field $stable I
 	public fun <init> (Landroid/content/SharedPreferences;)V
 	public final fun getAcceptedTosVersion ()I
 	public final fun getAutoDarkMode ()Z
@@ -244,7 +225,6 @@ public final class de/lemke/commonutils/data/SettingsRepositoryKt {
 }
 
 public final class de/lemke/commonutils/data/SharedPreferenceDelegates {
-	public static final field $stable I
 	public fun <init> (Landroid/content/SharedPreferences;)V
 	public final fun boolean (ZLjava/lang/String;)Lkotlin/properties/ReadWriteProperty;
 	public static synthetic fun boolean$default (Lde/lemke/commonutils/data/SharedPreferenceDelegates;ZLjava/lang/String;ILjava/lang/Object;)Lkotlin/properties/ReadWriteProperty;
@@ -269,7 +249,6 @@ public final class de/lemke/commonutils/data/SharedPreferenceDelegates {
 }
 
 public final class de/lemke/commonutils/data/SharedPreferencesDataStore : androidx/preference/PreferenceDataStore {
-	public static final field $stable I
 	public fun <init> (Landroid/content/SharedPreferences;)V
 	public fun getBoolean (Ljava/lang/String;Z)Z
 	public fun getFloat (Ljava/lang/String;F)F
@@ -302,7 +281,6 @@ public final class de/lemke/commonutils/di/CommonUtilsBackupModule$Companion {
 }
 
 public final class de/lemke/commonutils/di/CommonUtilsCoroutinesModule {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/di/CommonUtilsCoroutinesModule;
 	public final fun provideApplicationScope (Lkotlinx/coroutines/CoroutineDispatcher;)Lkotlinx/coroutines/CoroutineScope;
 	public final fun provideDefaultDispatcher ()Lkotlinx/coroutines/CoroutineDispatcher;
@@ -328,7 +306,6 @@ public abstract interface annotation class de/lemke/commonutils/di/MainDispatche
 }
 
 public final class de/lemke/commonutils/domain/AppStart {
-	public static final field $stable I
 	public fun <init> (ILjava/lang/String;ILjava/lang/String;II)V
 	public final fun getAcceptedTosVersion ()I
 	public final fun getLastVersionCode ()I
@@ -355,13 +332,11 @@ public final class de/lemke/commonutils/domain/AppStartResult : java/lang/Enum {
 }
 
 public final class de/lemke/commonutils/domain/CheckAppStartUseCase {
-	public static final field $stable I
 	public fun <init> (Landroid/content/Context;Lde/lemke/commonutils/data/SettingsRepository;)V
 	public final fun invoke (ILjava/lang/String;)Lde/lemke/commonutils/domain/AppStart;
 }
 
 public final class de/lemke/commonutils/ui/activity/CommonUtilsAboutActivity : androidx/appcompat/app/AppCompatActivity {
-	public static final field $stable I
 	public static final field Companion Lde/lemke/commonutils/ui/activity/CommonUtilsAboutActivity$Companion;
 	public field settings Lde/lemke/commonutils/data/SettingsRepository;
 	public fun <init> ()V
@@ -377,7 +352,6 @@ public final class de/lemke/commonutils/ui/activity/CommonUtilsAboutActivity$Com
 }
 
 public final class de/lemke/commonutils/ui/activity/CommonUtilsAboutMeActivity : androidx/appcompat/app/AppCompatActivity {
-	public static final field $stable I
 	public static final field Companion Lde/lemke/commonutils/ui/activity/CommonUtilsAboutMeActivity$Companion;
 	public fun <init> ()V
 	public fun onConfigurationChanged (Landroid/content/res/Configuration;)V
@@ -389,12 +363,10 @@ public final class de/lemke/commonutils/ui/activity/CommonUtilsAboutMeActivity$C
 }
 
 public final class de/lemke/commonutils/ui/activity/CommonUtilsLibsActivity : androidx/appcompat/app/AppCompatActivity {
-	public static final field $stable I
 	public fun <init> ()V
 }
 
 public final class de/lemke/commonutils/ui/activity/CommonUtilsOOBEActivity : androidx/appcompat/app/AppCompatActivity {
-	public static final field $stable I
 	public static final field Companion Lde/lemke/commonutils/ui/activity/CommonUtilsOOBEActivity$Companion;
 	public fun <init> ()V
 }
@@ -403,7 +375,6 @@ public final class de/lemke/commonutils/ui/activity/CommonUtilsOOBEActivity$Comp
 }
 
 public final class de/lemke/commonutils/ui/activity/CommonUtilsSettingsActivity : androidx/appcompat/app/AppCompatActivity {
-	public static final field $stable I
 	public static final field Companion Lde/lemke/commonutils/ui/activity/CommonUtilsSettingsActivity$Companion;
 	public fun <init> ()V
 }
@@ -416,7 +387,6 @@ public final class de/lemke/commonutils/ui/activity/CommonUtilsSettingsActivity$
 }
 
 public final class de/lemke/commonutils/ui/activity/CommonUtilsSettingsActivity$SettingsFragment : androidx/preference/PreferenceFragmentCompat {
-	public static final field $stable I
 	public field settings Lde/lemke/commonutils/data/SettingsRepository;
 	public fun <init> ()V
 	public final fun getSettings ()Lde/lemke/commonutils/data/SettingsRepository;
@@ -451,7 +421,6 @@ public abstract interface class de/lemke/commonutils/ui/utils/BitmapExport {
 }
 
 public final class de/lemke/commonutils/ui/utils/BitmapExport$Copy : de/lemke/commonutils/ui/utils/BitmapExport$Result {
-	public static final field $stable I
 	public fun <init> (Landroid/content/ClipData;)V
 	public final fun component1 ()Landroid/content/ClipData;
 	public final fun copy (Landroid/content/ClipData;)Lde/lemke/commonutils/ui/utils/BitmapExport$Copy;
@@ -463,7 +432,6 @@ public final class de/lemke/commonutils/ui/utils/BitmapExport$Copy : de/lemke/co
 }
 
 public final class de/lemke/commonutils/ui/utils/BitmapExport$CopyFailed : de/lemke/commonutils/ui/utils/BitmapExport$Result {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/BitmapExport$CopyFailed;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -471,7 +439,6 @@ public final class de/lemke/commonutils/ui/utils/BitmapExport$CopyFailed : de/le
 }
 
 public final class de/lemke/commonutils/ui/utils/BitmapExport$Idle : de/lemke/commonutils/ui/utils/BitmapExport {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/BitmapExport$Idle;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -479,7 +446,6 @@ public final class de/lemke/commonutils/ui/utils/BitmapExport$Idle : de/lemke/co
 }
 
 public final class de/lemke/commonutils/ui/utils/BitmapExport$OpenPicker : de/lemke/commonutils/ui/utils/BitmapExport$Result {
-	public static final field $stable I
 	public fun <init> (Ljava/lang/String;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun copy (Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/BitmapExport$OpenPicker;
@@ -494,7 +460,6 @@ public abstract interface class de/lemke/commonutils/ui/utils/BitmapExport$Resul
 }
 
 public final class de/lemke/commonutils/ui/utils/BitmapExport$Running : de/lemke/commonutils/ui/utils/BitmapExport {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/BitmapExport$Running;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -502,7 +467,6 @@ public final class de/lemke/commonutils/ui/utils/BitmapExport$Running : de/lemke
 }
 
 public final class de/lemke/commonutils/ui/utils/BitmapExport$SaveFinished : de/lemke/commonutils/ui/utils/BitmapExport$Result {
-	public static final field $stable I
 	public fun <init> (Lde/lemke/commonutils/ui/utils/BitmapSaveResult$Finished;)V
 	public final fun component1 ()Lde/lemke/commonutils/ui/utils/BitmapSaveResult$Finished;
 	public final fun copy (Lde/lemke/commonutils/ui/utils/BitmapSaveResult$Finished;)Lde/lemke/commonutils/ui/utils/BitmapExport$SaveFinished;
@@ -514,7 +478,6 @@ public final class de/lemke/commonutils/ui/utils/BitmapExport$SaveFinished : de/
 }
 
 public final class de/lemke/commonutils/ui/utils/BitmapExport$Share : de/lemke/commonutils/ui/utils/BitmapExport$Result {
-	public static final field $stable I
 	public fun <init> (Lde/lemke/commonutils/ui/utils/BitmapShareFile$Written;Lde/lemke/commonutils/ui/utils/ShareTarget;)V
 	public synthetic fun <init> (Lde/lemke/commonutils/ui/utils/BitmapShareFile$Written;Lde/lemke/commonutils/ui/utils/ShareTarget;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Lde/lemke/commonutils/ui/utils/BitmapShareFile$Written;
@@ -529,7 +492,6 @@ public final class de/lemke/commonutils/ui/utils/BitmapExport$Share : de/lemke/c
 }
 
 public final class de/lemke/commonutils/ui/utils/BitmapExport$ShareFailed : de/lemke/commonutils/ui/utils/BitmapExport$Result {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/BitmapExport$ShareFailed;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -541,7 +503,6 @@ public final class de/lemke/commonutils/ui/utils/BitmapExportKt {
 }
 
 public final class de/lemke/commonutils/ui/utils/BitmapExportStateHolder {
-	public static final field $stable I
 	public fun <init> (Lkotlinx/coroutines/CoroutineScope;Lde/lemke/commonutils/ui/utils/BitmapExporter;)V
 	public final fun copy (Landroid/graphics/Bitmap;)V
 	public final fun getState ()Lkotlinx/coroutines/flow/StateFlow;
@@ -564,7 +525,6 @@ public abstract interface class de/lemke/commonutils/ui/utils/BitmapSaveResult {
 }
 
 public final class de/lemke/commonutils/ui/utils/BitmapSaveResult$Canceled : de/lemke/commonutils/ui/utils/BitmapSaveResult$UriResult {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/BitmapSaveResult$Canceled;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -575,7 +535,6 @@ public abstract interface class de/lemke/commonutils/ui/utils/BitmapSaveResult$D
 }
 
 public final class de/lemke/commonutils/ui/utils/BitmapSaveResult$EncodingFailed : de/lemke/commonutils/ui/utils/BitmapSaveResult$Finished {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/BitmapSaveResult$EncodingFailed;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -586,7 +545,6 @@ public abstract interface class de/lemke/commonutils/ui/utils/BitmapSaveResult$F
 }
 
 public final class de/lemke/commonutils/ui/utils/BitmapSaveResult$NeedsPicker : de/lemke/commonutils/ui/utils/BitmapSaveResult$DirectoryResult {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/BitmapSaveResult$NeedsPicker;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -594,7 +552,6 @@ public final class de/lemke/commonutils/ui/utils/BitmapSaveResult$NeedsPicker : 
 }
 
 public final class de/lemke/commonutils/ui/utils/BitmapSaveResult$Saved : de/lemke/commonutils/ui/utils/BitmapSaveResult$Finished {
-	public static final field $stable I
 	public fun <init> (Lde/lemke/commonutils/data/SaveLocation;)V
 	public final fun component1 ()Lde/lemke/commonutils/data/SaveLocation;
 	public final fun copy (Lde/lemke/commonutils/data/SaveLocation;)Lde/lemke/commonutils/ui/utils/BitmapSaveResult$Saved;
@@ -609,7 +566,6 @@ public abstract interface class de/lemke/commonutils/ui/utils/BitmapSaveResult$U
 }
 
 public final class de/lemke/commonutils/ui/utils/BitmapSaveResult$WriteFailed : de/lemke/commonutils/ui/utils/BitmapSaveResult$Finished {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/BitmapSaveResult$WriteFailed;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -620,7 +576,6 @@ public abstract interface class de/lemke/commonutils/ui/utils/BitmapShareFile {
 }
 
 public final class de/lemke/commonutils/ui/utils/BitmapShareFile$Dropped : de/lemke/commonutils/ui/utils/BitmapShareFile {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/BitmapShareFile$Dropped;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -628,7 +583,6 @@ public final class de/lemke/commonutils/ui/utils/BitmapShareFile$Dropped : de/le
 }
 
 public final class de/lemke/commonutils/ui/utils/BitmapShareFile$Failed : de/lemke/commonutils/ui/utils/BitmapShareFile {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/BitmapShareFile$Failed;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -636,7 +590,6 @@ public final class de/lemke/commonutils/ui/utils/BitmapShareFile$Failed : de/lem
 }
 
 public final class de/lemke/commonutils/ui/utils/BitmapShareFile$Written : de/lemke/commonutils/ui/utils/BitmapShareFile {
-	public static final field $stable I
 	public fun <init> (Landroid/net/Uri;)V
 	public final fun component1 ()Landroid/net/Uri;
 	public final fun copy (Landroid/net/Uri;)Lde/lemke/commonutils/ui/utils/BitmapShareFile$Written;
@@ -679,7 +632,6 @@ public final class de/lemke/commonutils/ui/utils/ColorUtilsKt {
 }
 
 public final class de/lemke/commonutils/ui/utils/DefaultBitmapExporter : de/lemke/commonutils/ui/utils/BitmapExporter {
-	public static final field $stable I
 	public fun <init> (Landroid/content/Context;Lkotlinx/coroutines/CoroutineDispatcher;Ljava/lang/String;Ljava/lang/String;)V
 	public fun createClip (Landroid/graphics/Bitmap;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun createShareFile (Landroid/graphics/Bitmap;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -698,7 +650,6 @@ public abstract interface class de/lemke/commonutils/ui/utils/DocumentPick {
 }
 
 public final class de/lemke/commonutils/ui/utils/DocumentPick$Canceled : de/lemke/commonutils/ui/utils/DocumentPick {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/DocumentPick$Canceled;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -706,7 +657,6 @@ public final class de/lemke/commonutils/ui/utils/DocumentPick$Canceled : de/lemk
 }
 
 public final class de/lemke/commonutils/ui/utils/DocumentPick$Created : de/lemke/commonutils/ui/utils/DocumentPick {
-	public static final field $stable I
 	public fun <init> (Landroid/net/Uri;)V
 	public final fun component1 ()Landroid/net/Uri;
 	public final fun copy (Landroid/net/Uri;)Lde/lemke/commonutils/ui/utils/DocumentPick$Created;
@@ -718,7 +668,6 @@ public final class de/lemke/commonutils/ui/utils/DocumentPick$Created : de/lemke
 }
 
 public final class de/lemke/commonutils/ui/utils/DocumentPick$MissingUri : de/lemke/commonutils/ui/utils/DocumentPick {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/DocumentPick$MissingUri;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -778,7 +727,6 @@ public abstract interface class de/lemke/commonutils/ui/utils/LaunchOutcome {
 }
 
 public final class de/lemke/commonutils/ui/utils/LaunchOutcome$Dropped : de/lemke/commonutils/ui/utils/LaunchOutcome {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/LaunchOutcome$Dropped;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -786,7 +734,6 @@ public final class de/lemke/commonutils/ui/utils/LaunchOutcome$Dropped : de/lemk
 }
 
 public final class de/lemke/commonutils/ui/utils/LaunchOutcome$Failed : de/lemke/commonutils/ui/utils/LaunchOutcome {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/LaunchOutcome$Failed;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -794,7 +741,6 @@ public final class de/lemke/commonutils/ui/utils/LaunchOutcome$Failed : de/lemke
 }
 
 public final class de/lemke/commonutils/ui/utils/LaunchOutcome$Started : de/lemke/commonutils/ui/utils/LaunchOutcome {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/LaunchOutcome$Started;
 	public fun equals (Ljava/lang/Object;)Z
 	public fun hashCode ()I
@@ -821,7 +767,6 @@ public final class de/lemke/commonutils/ui/utils/LottieUtilsKt {
 }
 
 public final class de/lemke/commonutils/ui/utils/Onboarding {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/ui/utils/Onboarding;
 	public final fun getSteps ()Ljava/util/List;
 }
@@ -899,10 +844,10 @@ public final class de/lemke/commonutils/ui/utils/ToastUtilsKt {
 public final class de/lemke/commonutils/ui/utils/URLUtilsKt {
 	public static final fun openURL (Landroid/content/Context;Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
 	public static final fun openURL (Landroidx/fragment/app/Fragment;Ljava/lang/String;)Lde/lemke/commonutils/ui/utils/LaunchOutcome;
+	public static final fun toBrowsableUrl (Ljava/lang/String;)Ljava/lang/String;
 }
 
 public final class de/lemke/commonutils/ui/widget/NoEntryView : dev/oneuiproject/oneui/widget/RoundedLinearLayout {
-	public static final field $stable I
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V

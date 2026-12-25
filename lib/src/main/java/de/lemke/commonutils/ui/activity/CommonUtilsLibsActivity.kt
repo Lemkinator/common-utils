@@ -15,98 +15,104 @@
  */
 package de.lemke.commonutils.ui.activity
 
-import android.content.Context
 import android.os.Bundle
-import androidx.activity.compose.setContent
+import android.view.LayoutInflater
+import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatActivity
-import androidx.compose.foundation.isSystemInDarkTheme
-import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
-import androidx.compose.material3.TopAppBarDefaults.topAppBarColors
-import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
-import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.remember
-import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.vector.ImageVector
-import androidx.compose.ui.platform.LocalUriHandler
-import androidx.compose.ui.platform.UriHandler
-import androidx.compose.ui.res.colorResource
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.res.vectorResource
+import androidx.core.view.isVisible
+import androidx.recyclerview.widget.LinearLayoutManager
+import androidx.recyclerview.widget.RecyclerView
 import com.mikepenz.aboutlibraries.Libs
-import com.mikepenz.aboutlibraries.ui.compose.m3.LibrariesContainer
-import com.mikepenz.aboutlibraries.ui.compose.variant.LibraryBadges
+import com.mikepenz.aboutlibraries.entity.Library
+import com.mikepenz.aboutlibraries.entity.License
 import com.mikepenz.aboutlibraries.util.withContext
-import de.lemke.commonutils.R
-import de.lemke.commonutils.ui.utils.openURL
-import de.lemke.commonutils.ui.utils.toBrowsableUrl
-import dev.oneuiproject.oneui.R as iconsR
-import dev.oneuiproject.oneui.design.R as designR
+import de.lemke.commonutils.databinding.ActivityLibsCommonUtilsBinding
+import de.lemke.commonutils.databinding.ItemLibraryCommonUtilsBinding
+import de.lemke.commonutils.ui.utils.onSingleLaunchClick
+import dev.oneuiproject.oneui.recyclerview.ktx.enableCoreSeslFeatures
+import dev.oneuiproject.oneui.utils.ItemDecorRule
+import dev.oneuiproject.oneui.utils.SemItemDecoration
 
-/** Pre-built open-source licenses screen powered by AboutLibraries. */
+/** Pre-built open-source licenses screen over the list the AboutLibraries plugin writes. */
 public class CommonUtilsLibsActivity : AppCompatActivity() {
-    @OptIn(ExperimentalMaterial3Api::class)
+    internal val libraries: List<Library> by lazy {
+        Libs
+            .Builder()
+            .withContext(this)
+            .build()
+            .libraries
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        setContent {
-            MaterialTheme(
-                if (isSystemInDarkTheme()) {
-                    darkColorScheme(
-                        primary = Color(colorResource(id = R.color.primary_color_themed).value),
-                        secondary = Color(colorResource(id = R.color.commonutils_secondary_text_icon_color).value),
-                        background = Color(colorResource(id = designR.color.oui_des_round_and_bgcolor).value),
-                    )
-                } else {
-                    lightColorScheme(
-                        primary = Color(colorResource(id = R.color.primary_color_themed).value),
-                        secondary = Color(colorResource(id = R.color.commonutils_secondary_text_icon_color).value),
-                        background = Color(colorResource(id = designR.color.oui_des_round_and_bgcolor).value),
-                    )
-                },
-            ) {
-                Scaffold(
-                    topBar = {
-                        TopAppBar(
-                            title = { Text(stringResource(R.string.commonutils_open_source_licenses)) },
-                            colors = topAppBarColors(containerColor = Color(colorResource(designR.color.oui_des_round_and_bgcolor).value)),
-                            navigationIcon = {
-                                IconButton(onClick = { onBackPressedDispatcher.onBackPressed() }) {
-                                    Icon(imageVector = ImageVector.vectorResource(iconsR.drawable.ic_oui_back), contentDescription = null)
-                                }
-                            },
-                        )
-                    },
-                ) { padding ->
-                    Column(modifier = Modifier.padding(padding)) {
-                        CompositionLocalProvider(LocalUriHandler provides remember { OpenUrlUriHandler(this@CommonUtilsLibsActivity) }) {
-                            LibrariesContainer(
-                                Libs.Builder().withContext(this@CommonUtilsLibsActivity).build(),
-                                modifier = Modifier.fillMaxSize(),
-                                badges = LibraryBadges(description = true, funding = true),
-                            )
-                        }
-                    }
-                }
-            }
+        val binding = ActivityLibsCommonUtilsBinding.inflate(layoutInflater)
+        setContentView(binding.root)
+        binding.libraries.apply {
+            layoutManager = LinearLayoutManager(context)
+            adapter = LibraryAdapter(this@CommonUtilsLibsActivity.libraries, ::showLibrary)
+            addItemDecoration(SemItemDecoration(context, ItemDecorRule.ALL, ItemDecorRule.NONE))
+            enableCoreSeslFeatures()
         }
+    }
+
+    private fun showLibrary(library: Library) {
+        LibraryDetailFragment.showOnce(supportFragmentManager, library.uniqueId)
     }
 }
 
-/** Opens links through [openURL] after [toBrowsableUrl]. */
-internal class OpenUrlUriHandler(
-    private val context: Context,
-) : UriHandler {
-    override fun openUri(uri: String) {
-        context.openURL(uri.toBrowsableUrl())
+private class LibraryAdapter(
+    private val libraries: List<Library>,
+    private val onLibrary: (Library) -> Unit,
+) : RecyclerView.Adapter<LibraryAdapter.Row>() {
+    override fun getItemCount(): Int = libraries.size
+
+    override fun onCreateViewHolder(
+        parent: ViewGroup,
+        viewType: Int,
+    ): Row = Row(ItemLibraryCommonUtilsBinding.inflate(LayoutInflater.from(parent.context), parent, false))
+
+    override fun onBindViewHolder(
+        holder: Row,
+        position: Int,
+    ) {
+        val library = libraries[position]
+        holder.binding.apply {
+            libraryName.text = library.name
+            libraryAuthor.text = library.author
+            libraryAuthor.isVisible = library.author.isNotBlank()
+            libraryDescription.text = library.description
+            libraryDescription.isVisible = !library.description.isNullOrBlank()
+            librarySummary.text = library.licenceSummary
+            librarySummary.isVisible = library.licenceSummary.isNotBlank()
+            root.onSingleLaunchClick { onLibrary(library) }
+        }
     }
+
+    class Row(
+        val binding: ItemLibraryCommonUtilsBinding,
+    ) : RecyclerView.ViewHolder(binding.root)
 }
+
+/** The developer names of this library, or without developers the name of its organization. */
+internal val Library.author: String
+    get() =
+        if (developers.isEmpty()) {
+            organization?.name.orEmpty()
+        } else {
+            developers.mapNotNull { it.name }.joinToString(", ")
+        }
+
+/** The licences of this library by name, since their set has no order of its own. */
+internal val Library.sortedLicences: List<License>
+    get() = licenses.sortedBy { it.name }
+
+/** The version and the licence names of this library, as its row shows them. */
+internal val Library.licenceSummary: String
+    get() = (listOfNotNull(artifactVersion?.takeIf(String::isNotBlank)) + sortedLicences.map { it.name }).joinToString(" · ")
+
+/** The text of each licence of this library; a licence the list holds no text of shows its name and page. */
+internal val Library.licenceText: String
+    get() =
+        sortedLicences.joinToString("\n\n") { licence ->
+            licence.licenseContent?.takeIf(String::isNotBlank) ?: listOfNotNull(licence.name, licence.url).joinToString("\n")
+        }

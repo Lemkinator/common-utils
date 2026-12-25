@@ -35,7 +35,7 @@ private val GIT_PROTOCOL_URL = Regex("""^(?:git|ssh|git\+ssh|ssh\+git)://(?:[^@/
  * Rewrites a repository URL that only git understands, such as `scm:git:git@github.com:owner/repo.git`, to its
  * `https://` web page. Any other URL is returned without its `scm:git:` prefix.
  */
-internal fun String.toBrowsableUrl(): String {
+public fun String.toBrowsableUrl(): String {
     val url = trim().removePrefix("scm:git:")
     val match = SCP_LIKE_URL.matchEntire(url) ?: GIT_PROTOCOL_URL.matchEntire(url) ?: return url
     val (host, path) = match.destructured

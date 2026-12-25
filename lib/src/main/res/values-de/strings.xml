@@ -38,6 +38,9 @@
     <string name="commonutils_about_me">Über mich</string>
     <string name="commonutils_write_email">E-Mail schreiben</string>
     <string name="commonutils_website">Webseite</string>
+    <string name="commonutils_source">Quellcode</string>
+    <string name="commonutils_sponsor">Unterstützen</string>
+    <string name="commonutils_view_license">Lizenz anzeigen</string>
     <string name="commonutils_support_me_text">Falls du mich in irgendeiner Weise unterstützen möchtest, dann sende mir gerne eine E-Mail</string>
     <string name="commonutils_support_me">Unterstütz mich</string>
     <string name="commonutils_rate_app">App im Play-Store Bewerten</string>

@@ -25,6 +25,9 @@
       "name": "Fixture Dual Licensed",
       "description": "Dual licensed entry for the fixture library list.",
       "website": "https://example.com/fixture-dual",
+      "scm": {
+        "url": "git@github.com:fixture/dual.git"
+      },
       "developers": [
         {
           "name": "Sample Labs"
@@ -147,6 +150,19 @@
         "BSD-3-Clause"
       ],
       "funding": []
+    },
+    {
+      "uniqueId": "org.example.fixture:unlicensed",
+      "artifactVersion": "",
+      "name": "Fixture Unlicensed",
+      "website": "",
+      "licenses": [],
+      "funding": [
+        {
+          "platform": "github",
+          "url": ""
+        }
+      ]
     }
   ],
   "licenses": {

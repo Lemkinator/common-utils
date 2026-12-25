@@ -29,7 +29,6 @@ public final class de/lemke/commonutils/FileProviderTestSupportKt {
 }
 
 public final class de/lemke/commonutils/HiltTestRule : org/junit/rules/TestRule {
-	public static final field $stable I
 	public static final field Companion Lde/lemke/commonutils/HiltTestRule$Companion;
 	public fun <init> (Ljava/lang/Object;)V
 	public fun apply (Lorg/junit/runners/model/Statement;Lorg/junit/runner/Description;)Lorg/junit/runners/model/Statement;
@@ -55,7 +54,6 @@ public final class de/lemke/commonutils/InstrumentedWaitsKt {
 }
 
 public final class de/lemke/commonutils/LaunchLatchConventions {
-	public static final field $stable I
 	public static final field INSTANCE Lde/lemke/commonutils/LaunchLatchConventions;
 	public final fun getDefaultShowReceivers ()Ljava/util/Set;
 	public final fun violations (Ljava/lang/String;Ljava/util/Set;)Ljava/util/List;
@@ -68,7 +66,6 @@ public final class de/lemke/commonutils/LaunchLatchConventionsKt {
 }
 
 public final class de/lemke/commonutils/LaunchLatchViolation {
-	public static final field $stable I
 	public fun <init> (ILjava/lang/String;)V
 	public final fun component1 ()I
 	public final fun component2 ()Ljava/lang/String;
@@ -82,7 +79,6 @@ public final class de/lemke/commonutils/LaunchLatchViolation {
 }
 
 public final class de/lemke/commonutils/MainDispatcherExtension : io/kotest/core/extensions/TestCaseExtension {
-	public static final field $stable I
 	public fun <init> ()V
 	public fun <init> (Lkotlin/jvm/functions/Function0;)V
 	public synthetic fun <init> (Lkotlin/jvm/functions/Function0;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -95,7 +91,6 @@ public final class de/lemke/commonutils/MockingConventionsKt {
 }
 
 public final class de/lemke/commonutils/PausableDispatcher : kotlinx/coroutines/CoroutineDispatcher {
-	public static final field $stable I
 	public fun <init> (Lkotlinx/coroutines/CoroutineDispatcher;Lde/lemke/commonutils/WhileResumed;)V
 	public synthetic fun <init> (Lkotlinx/coroutines/CoroutineDispatcher;Lde/lemke/commonutils/WhileResumed;ILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public fun dispatch (Lkotlin/coroutines/CoroutineContext;Ljava/lang/Runnable;)V
@@ -105,7 +100,6 @@ public final class de/lemke/commonutils/PausableDispatcher : kotlinx/coroutines/
 }
 
 public final class de/lemke/commonutils/RecordingDocumentsProvider : android/content/ContentProvider {
-	public static final field $stable I
 	public static final field AUTHORITY Ljava/lang/String;
 	public static final field Companion Lde/lemke/commonutils/RecordingDocumentsProvider$Companion;
 	public fun <init> ()V
@@ -131,7 +125,6 @@ public final class de/lemke/commonutils/RecordingDocumentsProvider$Companion {
 }
 
 public final class de/lemke/commonutils/RecordingIntentLauncher : de/lemke/commonutils/ui/utils/SingleLaunchResultLauncher {
-	public static final field $stable I
 	public fun <init> ()V
 	public fun <init> (Ljava/lang/RuntimeException;Z)V
 	public synthetic fun <init> (Ljava/lang/RuntimeException;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
@@ -154,7 +147,6 @@ public final class de/lemke/commonutils/RobolectricWaitsKt {
 }
 
 public class de/lemke/commonutils/ShadowFileProvider {
-	public static final field $stable I
 	public static final field Companion Lde/lemke/commonutils/ShadowFileProvider$Companion;
 	public fun <init> ()V
 	protected final fun delete (Landroid/net/Uri;Ljava/lang/String;[Ljava/lang/String;)I
@@ -196,7 +188,6 @@ public final class de/lemke/commonutils/backup/BackupEngineExportsKt {
 }
 
 public abstract class de/lemke/commonutils/backup/BackupSectionContract {
-	public static final field $stable I
 	public fun <init> ()V
 	public final fun aBrokenEntryIsSkippedAndCounted ()V
 	protected abstract fun brokenEntryJson ()Ljava/lang/String;
@@ -216,7 +207,6 @@ public abstract class de/lemke/commonutils/backup/BackupSectionContract {
 }
 
 public final class de/lemke/commonutils/backup/ClashCase {
-	public static final field $stable I
 	public fun <init> (Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;Z)V
 	public synthetic fun <init> (Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;ZILkotlin/jvm/internal/DefaultConstructorMarker;)V
 	public final fun component1 ()Ljava/lang/String;
@@ -237,14 +227,12 @@ public final class de/lemke/commonutils/backup/ClashCase {
 }
 
 public final class de/lemke/commonutils/backup/DirectBackupTransaction : de/lemke/commonutils/backup/core/BackupTransaction {
-	public static final field $stable I
 	public fun <init> ()V
 	public final fun getRuns ()I
 	public fun run (Lkotlin/jvm/functions/Function1;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 }
 
 public final class de/lemke/commonutils/backup/FakeBackupDocuments : de/lemke/commonutils/backup/BackupDocuments {
-	public static final field $stable I
 	public fun <init> ()V
 	public fun delete (Landroid/net/Uri;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public final fun getDeleted ()Ljava/util/List;
@@ -258,7 +246,6 @@ public final class de/lemke/commonutils/backup/FakeBackupDocuments : de/lemke/co
 }
 
 public final class de/lemke/commonutils/backup/SectionFixture {
-	public static final field $stable I
 	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
 	public final fun component1 ()Ljava/lang/String;
 	public final fun component2 ()Ljava/util/List;
@@ -277,7 +264,6 @@ public final class de/lemke/commonutils/backup/TestBackupScreenDepsKt {
 }
 
 public final class de/lemke/commonutils/data/FakeSharedPreferences : android/content/SharedPreferences {
-	public static final field $stable I
 	public fun <init> ()V
 	public fun contains (Ljava/lang/String;)Z
 	public fun edit ()Landroid/content/SharedPreferences$Editor;
@@ -293,7 +279,6 @@ public final class de/lemke/commonutils/data/FakeSharedPreferences : android/con
 }
 
 public final class de/lemke/commonutils/data/PreferenceXmlParityFragment : androidx/preference/PreferenceFragmentCompat {
-	public static final field $stable I
 	public fun <init> ()V
 	public final fun getDataStore ()Landroidx/preference/PreferenceDataStore;
 	public final fun getXmlRes ()I
@@ -311,7 +296,6 @@ public final class de/lemke/commonutils/data/SettingsKeysKt {
 }
 
 public final class de/lemke/commonutils/ui/utils/FakeBitmapExporter : de/lemke/commonutils/ui/utils/BitmapExporter {
-	public static final field $stable I
 	public fun <init> ()V
 	public fun createClip (Landroid/graphics/Bitmap;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
 	public fun createShareFile (Landroid/graphics/Bitmap;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
@@ -338,7 +322,6 @@ public abstract interface class de/lemke/commonutils/ui/utils/FakeBitmapExporter
 }
 
 public final class de/lemke/commonutils/ui/utils/FakeBitmapExporter$Call$CreateClip : de/lemke/commonutils/ui/utils/FakeBitmapExporter$Call {
-	public static final field $stable I
 	public fun <init> (Landroid/graphics/Bitmap;)V
 	public final fun component1 ()Landroid/graphics/Bitmap;
 	public final fun copy (Landroid/graphics/Bitmap;)Lde/lemke/commonutils/ui/utils/FakeBitmapExporter$Call$CreateClip;
@@ -350,7 +333,6 @@ public final class de/lemke/commonutils/ui/utils/FakeBitmapExporter$Call$CreateC
 }
 
 public final class de/lemke/commonutils/ui/utils/FakeBitmapExporter$Call$CreateShareFile : de/lemke/commonutils/ui/utils/FakeBitmapExporter$Call {
-	public static final field $stable I
 	public fun <init> (Landroid/graphics/Bitmap;)V
 	public final fun component1 ()Landroid/graphics/Bitmap;
 	public final fun copy (Landroid/graphics/Bitmap;)Lde/lemke/commonutils/ui/utils/FakeBitmapExporter$Call$CreateShareFile;
@@ -362,7 +344,6 @@ public final class de/lemke/commonutils/ui/utils/FakeBitmapExporter$Call$CreateS
 }
 
 public final class de/lemke/commonutils/ui/utils/FakeBitmapExporter$Call$DeleteCreatedDocument : de/lemke/commonutils/ui/utils/FakeBitmapExporter$Call {
-	public static final field $stable I
 	public fun <init> (Landroid/net/Uri;)V
 	public final fun component1 ()Landroid/net/Uri;
 	public final fun copy (Landroid/net/Uri;)Lde/lemke/commonutils/ui/utils/FakeBitmapExporter$Call$DeleteCreatedDocument;
@@ -374,7 +355,6 @@ public final class de/lemke/commonutils/ui/utils/FakeBitmapExporter$Call$DeleteC
 }
 
 public final class de/lemke/commonutils/ui/utils/FakeBitmapExporter$Call$SaveToCreatedDocument : de/lemke/commonutils/ui/utils/FakeBitmapExporter$Call {
-	public static final field $stable I
 	public fun <init> (Landroid/net/Uri;Landroid/graphics/Bitmap;)V
 	public final fun component1 ()Landroid/net/Uri;
 	public final fun component2 ()Landroid/graphics/Bitmap;
@@ -388,7 +368,6 @@ public final class de/lemke/commonutils/ui/utils/FakeBitmapExporter$Call$SaveToC
 }
 
 public final class de/lemke/commonutils/ui/utils/FakeBitmapExporter$Call$SaveToDirectory : de/lemke/commonutils/ui/utils/FakeBitmapExporter$Call {
-	public static final field $stable I
 	public fun <init> (Lde/lemke/commonutils/data/SaveLocation;Landroid/graphics/Bitmap;Ljava/lang/String;)V
 	public final fun component1 ()Lde/lemke/commonutils/data/SaveLocation;
 	public final fun component2 ()Landroid/graphics/Bitmap;
