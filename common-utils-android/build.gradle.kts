@@ -22,7 +22,7 @@ plugins {
     id("commonutils.coverage")
 }
 
-description = "Android-only page start, launch latch, in-app review and in-page transform helpers for my Android projects."
+description = "Page start, launch latch, in-app review, sharing, export, dialog and URL helpers for my Android projects."
 android {
     namespace = "de.lemke.commonutils.android"
     testOptions {

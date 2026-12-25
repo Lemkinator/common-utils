@@ -31,7 +31,7 @@ plugins {
     id("kotlin-parcelize")
 }
 
-description = "A collection of common utility functions and classes for my Android projects."
+description = "About, settings, onboarding, licence and backup screens, the settings store and Hilt modules for my Android projects."
 android {
     namespace = "de.lemke.commonutils"
     defaultConfig {
