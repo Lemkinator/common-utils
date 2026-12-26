@@ -23,6 +23,9 @@ class CodingConventionsTest : ShouldSpec() {
         should("class bodies follow the declaration order") {
             Konsist.scopeFromProduction().assertClassBodyOrder()
         }
+        should("storage calls stay in the known files") {
+            Konsist.scopeFromProduction().assertStorageCalls(mapOf("SharingUtils.kt" to setOf("cacheDir")))
+        }
         should("tests mock no type this project declares") {
             Konsist.scopeFromTest().assertNoMockedOwnTypes()
         }

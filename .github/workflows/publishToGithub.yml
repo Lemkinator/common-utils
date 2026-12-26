@@ -35,6 +35,7 @@ jobs:
         with:
           distribution: temurin
           java-version: '25.0.4+101.0.LTS'
+          verify-signature: true
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6

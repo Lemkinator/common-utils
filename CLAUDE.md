@@ -125,6 +125,11 @@ boundaries. The KDoc lists the forms it detects and the inferred-type cases it m
   Needs Konsist; built and tested against the version in `gradle/libs.versions.toml` only.
 - `assertBackupConventions()` — Konsist rule that each app with a backup calls on `Konsist.scopeFromProduction()`: no class
   is both `@Entity` and `@Serializable`. Needs Konsist.
+- `assertStorageCalls(known)` — Konsist rule that each app's `CodingConventionsTest` calls on `Konsist.scopeFromProduction()`, with
+  the storage calls per file name: an unlisted call fails, and so does a listed call that is gone. Files with the same name share
+  an entry. Needs Konsist.
+- `Context.backupRules()` — each `include` and `exclude` of the backup rule files that the merged manifest names; it fails if the
+  manifest turns the backup off or names no file, or a file stands in the place of the other. Needs Robolectric.
 - `BackupSectionContract<E>` and `DirectBackupTransaction` — the tests every backup section runs through `BackupEngine`
   (JUnit 4; see "Backup"), and a transaction that runs in place. `FakeBackupDocuments` fakes `BackupDocuments`; `BackupEngine.exportFiles()` returns the files of
   an export and fails on `BackupExport.TooLarge`.
@@ -384,8 +389,8 @@ Hilt modules need no ProGuard/R8 keep rules.
 ## Releases
 
 A push to main that changes the `common-utils` version in `gradle/libs.versions.toml` publishes. A release that
-an app needs takes no question first (owner 2026-12-23). A release bumps the patch number, or the minor number when
-compiled callers break (changed or removed public signatures).
+an app needs goes out once all checks are green; the maintainer decides on every other release. A release bumps the
+patch number, or the minor number when compiled callers break (changed or removed public signatures).
 
 ## First-Run Flow
 

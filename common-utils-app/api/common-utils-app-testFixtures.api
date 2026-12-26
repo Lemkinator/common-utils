@@ -6,6 +6,10 @@ public final class de/lemke/commonutils/BackupConventionsKt {
 	public static final fun assertBackupConventions (Lcom/lemonappdev/konsist/api/container/KoScope;)V
 }
 
+public final class de/lemke/commonutils/BackupRulesKt {
+	public static final fun backupRules (Landroid/content/Context;)Ljava/util/List;
+}
+
 public final class de/lemke/commonutils/ClassBodyOrderKt {
 	public static final fun assertClassBodyOrder (Lcom/lemonappdev/konsist/api/container/KoScope;)V
 }
@@ -61,6 +65,10 @@ public final class de/lemke/commonutils/LaunchLatchViolation {
 public final class de/lemke/commonutils/MockingConventionsKt {
 	public static final fun assertNoMockedOwnTypes (Lcom/lemonappdev/konsist/api/container/KoScope;Lcom/lemonappdev/konsist/api/container/KoScope;)V
 	public static synthetic fun assertNoMockedOwnTypes$default (Lcom/lemonappdev/konsist/api/container/KoScope;Lcom/lemonappdev/konsist/api/container/KoScope;ILjava/lang/Object;)V
+}
+
+public final class de/lemke/commonutils/StorageConventionsKt {
+	public static final fun assertStorageCalls (Lcom/lemonappdev/konsist/api/container/KoScope;Ljava/util/Map;)V
 }
 
 public final class de/lemke/commonutils/TestOnboardingKt {
