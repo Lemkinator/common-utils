@@ -66,6 +66,18 @@ gradlePlugin {
             id = "io.github.lemkinator.code-quality"
             implementationClass = "de.lemke.commonutils.gradle.CodeQualityPlugin"
         }
+        register("androidApp") {
+            id = "io.github.lemkinator.android-app"
+            implementationClass = "de.lemke.commonutils.gradle.AndroidAppPlugin"
+        }
+        register("androidBenchmarks") {
+            id = "io.github.lemkinator.android-benchmarks"
+            implementationClass = "de.lemke.commonutils.gradle.AndroidBenchmarksPlugin"
+        }
+        register("androidRoot") {
+            id = "io.github.lemkinator.android-root"
+            implementationClass = "de.lemke.commonutils.gradle.AndroidRootPlugin"
+        }
     }
 }
 
