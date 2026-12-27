@@ -58,6 +58,40 @@ dependencies {
         libs.plugins.dependency.analysis
             .asDependency(),
     )
+
+    testImplementation(gradleTestKit())
+    testImplementation(libs.kotest.runner.junit5)
+    testImplementation(libs.kotest.assertions.core)
+    testRuntimeOnly(libs.junit.platform.launcher)
+}
+
+// TestKit cannot inject compileOnly plugins, so the fixture takes them from a repository like a consumer does.
+val testRepository = layout.buildDirectory.dir("test-repository")
+val repositoryRoot = layout.projectDirectory.dir("../..")
+
+tasks.test {
+    useJUnitPlatform()
+    dependsOn("publishAllPublicationsToTestRepository")
+    inputs.files(
+        repositoryRoot.file("gradle/libs.versions.toml"),
+        repositoryRoot.file(".editorconfig"),
+        repositoryRoot.file(".gitattributes"),
+    )
+    inputs.dir(repositoryRoot.dir("config"))
+    systemProperty("repository.root", repositoryRoot.asFile.absolutePath)
+    systemProperty(
+        "plugin.repository",
+        testRepository
+            .get()
+            .asFile.absolutePath,
+    )
+    systemProperty(
+        "testkit.directory",
+        layout.buildDirectory
+            .dir("test-kit")
+            .get()
+            .asFile.absolutePath,
+    )
 }
 
 gradlePlugin {
@@ -117,6 +151,10 @@ publishing {
         }
     }
     repositories {
+        maven {
+            name = "Test"
+            url = uri(testRepository)
+        }
         maven {
             name = "GitHubPackages"
             url = uri("https://maven.pkg.github.com/lemkinator/common-utils")
