@@ -23,6 +23,7 @@ import io.kotest.matchers.types.shouldBeInstanceOf
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
 import java.io.FilterInputStream
+import java.io.IOException
 import java.io.InputStream
 import java.util.Random
 import java.util.zip.ZipEntry
@@ -111,6 +112,20 @@ class BackupZipJvmTest : ShouldSpec(
         should("return Invalid for a truncated zip") {
             val whole = zipOf("manifest.json" to ByteArray(5000) { (it * 31).toByte() })
             readFiles(whole.copyOf(whole.size / 2)) shouldBe UnzippedBackup.Invalid
+        }
+        should("throw the failure of an input that fails in mid-stream") {
+            val random = Random(1)
+            val whole = zipOf("manifest.json" to ByteArray(5000).also(random::nextBytes))
+            val failing =
+                object : FilterInputStream(ByteArrayInputStream(whole.copyOf(whole.size / 2))) {
+                    override fun read(
+                        b: ByteArray,
+                        off: Int,
+                        len: Int,
+                    ): Int = super.read(b, off, len).takeIf { it >= 0 } ?: throw IOException("gone")
+                }
+
+            shouldThrow<IOException> { unzipBackup(failing) }.message shouldBe "gone"
         }
         should("return Invalid for an entry named ../evil.json") {
             readFiles(zipOf("manifest.json" to byteArrayOf(1), "../evil.json" to byteArrayOf(1))) shouldBe UnzippedBackup.Invalid

@@ -17,7 +17,7 @@ package de.lemke.commonutils.backup.core
 
 /** Why a file imports nowhere. A refusal happens before any write. */
 public sealed interface BackupRefusal {
-    /** No manifest, bad JSON, a wrong kind, or a bad section file. */
+    /** No zip, no manifest, bad JSON, a wrong kind, or a bad section file. */
     public data object NotABackup : BackupRefusal
 
     public data class OtherApp(val app: String) : BackupRefusal

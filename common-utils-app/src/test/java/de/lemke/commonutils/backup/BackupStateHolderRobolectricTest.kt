@@ -389,16 +389,11 @@ class BackupStateHolderRobolectricTest {
         }
 
     @Test
-    fun `an unreadable, non-zip or oversized file ends in ReadFailed`(): Unit =
+    fun `an unreadable or oversized file ends in ReadFailed`(): Unit =
         runTest(UnconfinedTestDispatcher()) {
             val holder = holderOf(engineOf(MemorySection()), documents)
             val readFailed = BackupState.Result(BackupResult.ReadFailed)
 
-            holder.onImportFilePicked(source)
-            holder.state.value shouldBe readFailed
-
-            holder.onHandled(readFailed)
-            documents.files[source] = "not a zip".encodeToByteArray()
             holder.onImportFilePicked(source)
             holder.state.value shouldBe readFailed
 
@@ -411,6 +406,17 @@ class BackupStateHolderRobolectricTest {
             documents.files[source] = backupZip(item("a")) + ByteArray(33 * 1024 * 1024)
             holder.onImportFilePicked(source)
             holder.state.value shouldBe readFailed
+        }
+
+    @Test
+    fun `a file that is no zip is refused as no backup`(): Unit =
+        runTest(UnconfinedTestDispatcher()) {
+            val holder = holderOf(engineOf(MemorySection()), documents)
+            documents.files[source] = "not a zip".encodeToByteArray()
+
+            holder.onImportFilePicked(source)
+
+            holder.state.value shouldBe BackupState.Result(BackupResult.Refused(BackupRefusal.NotABackup))
         }
 
     @Test
