@@ -61,3 +61,4 @@ jobs:
         run: >-
           chmod +x ./gradlew && ./gradlew publishAllPublicationsToGitHubPackagesRepository
           :build-logic:app-plugins:publishAllPublicationsToGitHubPackagesRepository
+          --continue

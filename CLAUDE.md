@@ -421,6 +421,9 @@ patch number, or the minor number when compiled callers break (changed or remove
 A release publishes the library and the build plugin together. The plugin is built with this repository's Gradle
 wrapper, and an app on an older Gradle can reject it. So update the wrapper of the apps first, then release the plugin.
 
+If a publish fails halfway, rerun the workflow: it uploads the missing publications and fails on the published ones. A
+publication with only part of its files stays incomplete; publish the next patch then.
+
 ## First-Run Flow
 
 OneUI is activity-oriented; this lib is **multi-activity** (no single-activity /
