@@ -72,6 +72,11 @@ val repositoryRoot = layout.projectDirectory.dir("../..")
 tasks.test {
     useJUnitPlatform()
     dependsOn("publishAllPublicationsToTestRepository")
+    // Each publish rewrites maven-metadata.xml with a new timestamp.
+    inputs
+        .files(fileTree(testRepository) { exclude("**/maven-metadata.xml*") })
+        .withPropertyName("pluginRepository")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.files(
         repositoryRoot.file("gradle/libs.versions.toml"),
         repositoryRoot.file(".editorconfig"),
