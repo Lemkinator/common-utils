@@ -122,7 +122,10 @@ class SingleLaunchUtilsRobolectricTest : LaunchLatchRobolectricTest() {
         activity.launchScreen()
         shadowOf(activity).nextStartedActivity
 
-        activity.singleLaunchActivities(arrayOf(Intent(activity, Activity::class.java))).shouldBeFalse()
+        val below = Intent(activity, Activity::class.java).setAction("below")
+        val top = Intent(activity, Activity::class.java).setAction("top")
+
+        activity.singleLaunchActivities(arrayOf(below, top)).shouldBeFalse()
 
         shadowOf(activity).nextStartedActivity shouldBe null
     }

@@ -21,6 +21,7 @@ import android.content.Intent
 import android.content.pm.PackageManager.PERMISSION_DENIED
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.net.Uri
+import android.os.Process
 import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
 import io.kotest.matchers.nulls.shouldBeNull
@@ -44,6 +45,8 @@ class TappedFileRobolectricTest {
                 modeFlags: Int,
             ): Int {
                 uri shouldBe file
+                pid shouldBe Process.myPid()
+                uid shouldBe Process.myUid()
                 modeFlags shouldBe Intent.FLAG_GRANT_READ_URI_PERMISSION
                 return access
             }

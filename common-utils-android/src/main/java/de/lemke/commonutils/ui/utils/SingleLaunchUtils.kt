@@ -375,7 +375,8 @@ public fun Context.singleLaunchActivity(
 ): Boolean = launchGated { startActivity(intent, options) }
 
 /**
- * Starts [intents] as one gated launch; the last one ends on top.
+ * Starts [intents] as one gated launch; the last one ends on top. The start takes no activity options, so unlike
+ * `popOverOrStartActivity` it opens no One UI pop-over.
  * @return true if they were started, false if the latch dropped them; see [singleLaunchActivity].
  */
 @MainThread

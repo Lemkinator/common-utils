@@ -294,6 +294,7 @@ class OnboardingUtilsRobolectricTest {
         val started = shadowOf(a).nextStartedActivity
         started.component?.className shouldBe CommonUtilsOOBEActivity::class.java.name
         started.tappedFile shouldBe tappedUri
+        started.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION shouldBe Intent.FLAG_GRANT_READ_URI_PERMISSION
     }
 
     @Test
@@ -305,6 +306,7 @@ class OnboardingUtilsRobolectricTest {
         val started = shadowOf(a).nextStartedActivity
         started.component?.className shouldBe FragmentActivity::class.java.name
         started.tappedFile shouldBe tappedUri
+        started.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION shouldBe Intent.FLAG_GRANT_READ_URI_PERMISSION
     }
 
     @Test
@@ -316,6 +318,7 @@ class OnboardingUtilsRobolectricTest {
         val started = shadowOf(a).nextStartedActivity
         started.component?.className shouldBe Activity::class.java.name
         started.tappedFile shouldBe tappedUri
+        started.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION shouldBe Intent.FLAG_GRANT_READ_URI_PERMISSION
     }
 
     @Test

@@ -35,8 +35,8 @@ public val Intent.tappedFile: Uri?
         }
 
 /**
- * Hands [file] to the activity this intent starts, which reads it as [tappedFile], with this app's right to read it.
- * A null [file] changes nothing.
+ * Hands [file] to the activity this intent starts, which reads it as [tappedFile], with this app's right to read it, if it
+ * holds one. A null [file] changes nothing.
  */
 public fun Intent.putTappedFile(
     context: Context,
