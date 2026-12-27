@@ -28,6 +28,7 @@ import androidx.lifecycle.Lifecycle.State.STARTED
 import androidx.preference.Preference
 import de.lemke.commonutils.ui.utils.onSingleLaunchClick
 import de.lemke.commonutils.ui.utils.singleLaunch
+import de.lemke.commonutils.ui.utils.singleLaunchActivities
 import de.lemke.commonutils.ui.utils.singleLaunchActivity
 import de.lemke.commonutils.ui.utils.singleLaunchMenuItem
 import de.lemke.commonutils.ui.utils.singleLaunchSuspending
@@ -98,6 +99,32 @@ class SingleLaunchUtilsRobolectricTest : LaunchLatchRobolectricTest() {
 
         activity.singleLaunch {}.shouldBeFalse()
         wrapper.singleLaunch {}.shouldBeFalse()
+    }
+
+    // ── several activities ─────────────────────────────────────────────────────
+
+    @Test
+    fun `starting two activities is one launch that closes the latch`() {
+        val activity = resumed().get()
+        val below = Intent(activity, Activity::class.java).setAction("below")
+        val top = Intent(activity, Activity::class.java).setAction("top")
+
+        activity.singleLaunchActivities(arrayOf(below, top)).shouldBeTrue()
+
+        activity.singleLaunch {}.shouldBeFalse()
+        shadowOf(activity).nextStartedActivity shouldBe top
+        shadowOf(activity).nextStartedActivity shouldBe below
+    }
+
+    @Test
+    fun `starting two activities during a pending launch starts neither`() {
+        val activity = resumed().get()
+        activity.launchScreen()
+        shadowOf(activity).nextStartedActivity
+
+        activity.singleLaunchActivities(arrayOf(Intent(activity, Activity::class.java))).shouldBeFalse()
+
+        shadowOf(activity).nextStartedActivity shouldBe null
     }
 
     // ── end to end ─────────────────────────────────────────────────────────────

@@ -471,6 +471,7 @@ public final class de/lemke/commonutils/ui/utils/SingleLaunchUtilsKt {
 	public static final fun registerForSingleLaunchResult (Landroidx/fragment/app/Fragment;Landroidx/activity/result/contract/ActivityResultContract;Landroidx/activity/result/ActivityResultCallback;)Lde/lemke/commonutils/ui/utils/SingleLaunchResultLauncher;
 	public static final fun singleLaunch (Landroid/content/Context;Lkotlin/jvm/functions/Function0;)Z
 	public static final fun singleLaunch (Landroidx/fragment/app/Fragment;Lkotlin/jvm/functions/Function0;)Z
+	public static final fun singleLaunchActivities (Landroid/content/Context;[Landroid/content/Intent;)Z
 	public static final fun singleLaunchActivity (Landroid/content/Context;Landroid/content/Intent;Landroid/os/Bundle;)Z
 	public static synthetic fun singleLaunchActivity$default (Landroid/content/Context;Landroid/content/Intent;Landroid/os/Bundle;ILjava/lang/Object;)Z
 	public static final fun singleLaunchMenuItem (Landroid/content/Context;Lkotlin/jvm/functions/Function0;)Z
