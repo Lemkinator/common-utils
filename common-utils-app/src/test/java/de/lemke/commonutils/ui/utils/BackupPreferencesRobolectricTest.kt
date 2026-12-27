@@ -29,6 +29,7 @@ import androidx.lifecycle.ViewModelProvider
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
 import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
 import dagger.hilt.android.testing.BindValue
 import dagger.hilt.android.testing.HiltAndroidRule
 import dagger.hilt.android.testing.HiltAndroidTest
@@ -144,6 +145,17 @@ class BackupPreferencesRobolectricTest {
         CommonUtilsSettingsActivity.relativeLinksCard = false
         CommonUtilsSettingsActivity.preferences = listOf(R.xml.preferences_backup)
         ActivityScenario.launch(CommonUtilsSettingsActivity::class.java).use { it.onActivity(block) }
+    }
+
+    private fun launchWithTappedFile(block: (ActivityScenario<CommonUtilsSettingsActivity>) -> Unit) {
+        CommonUtilsSettingsActivity.relativeLinksCard = false
+        CommonUtilsSettingsActivity.preferences = listOf(R.xml.preferences_backup)
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        val intent = Intent(context, CommonUtilsSettingsActivity::class.java).setAction(Intent.ACTION_VIEW).setData(importUri)
+        ActivityScenario.launch<CommonUtilsSettingsActivity>(intent).use {
+            idle()
+            block(it)
+        }
     }
 
     private fun fragmentOf(activity: CommonUtilsSettingsActivity) =
@@ -298,6 +310,39 @@ class BackupPreferencesRobolectricTest {
             latestDialog().click(AlertDialog.BUTTON_NEGATIVE)
 
             store shouldBe emptyList()
+        }
+    }
+
+    @Test
+    fun `a tapped file opens its preview and writes nothing`() {
+        fakeDocuments.files[importUri] = zip(backupFilesOf(SectionHeader("items", 1, 2) to entriesJson(item("a"), item("b"))))
+
+        launchWithTappedFile {
+            latestDialog().message() shouldContain "Saved links: 2 entries"
+            store shouldBe emptyList()
+        }
+    }
+
+    @Test
+    fun `a recreated screen does not read the tapped file again`() {
+        fakeDocuments.files[importUri] = zip(backupFilesOf(SectionHeader("items", 1, 1) to entriesJson(item("a"))))
+
+        launchWithTappedFile { scenario ->
+            scenario.onActivity { latestDialog().click(AlertDialog.BUTTON_NEGATIVE) }
+
+            scenario.recreate()
+            idle()
+
+            latestDialog().isShowing shouldBe false
+        }
+    }
+
+    @Test
+    fun `a tapped file that is no export says so`() {
+        fakeDocuments.files[importUri] = "JPEG".encodeToByteArray()
+
+        launchWithTappedFile {
+            latestDialog().message() shouldBe "This file is not a valid export."
         }
     }
 

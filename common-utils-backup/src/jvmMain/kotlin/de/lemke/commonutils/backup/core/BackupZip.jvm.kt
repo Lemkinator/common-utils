@@ -17,9 +17,10 @@ package de.lemke.commonutils.backup.core
 
 import java.io.ByteArrayInputStream
 import java.io.ByteArrayOutputStream
-import java.io.IOException
+import java.io.EOFException
 import java.io.InputStream
 import java.util.zip.ZipEntry
+import java.util.zip.ZipException
 import java.util.zip.ZipInputStream
 import java.util.zip.ZipOutputStream
 import kotlinx.coroutines.currentCoroutineContext
@@ -66,6 +67,8 @@ public suspend fun unzipBackup(archive: ByteArray): UnzippedBackup =
 /**
  * The entries of [input], bounded by the size caps of the format. It streams without holding the zip file and closes
  * [input]. [ensureActive] runs before each entry; a throw from it ends the read.
+ *
+ * @throws java.io.IOException if [input] fails.
  */
 public fun unzipBackup(
     input: InputStream,
@@ -104,7 +107,9 @@ internal fun unzipBounded(
         }
     } catch (_: LimitExceededException) {
         UnzippedBackup.TooLarge
-    } catch (_: IOException) {
+    } catch (_: ZipException) {
+        UnzippedBackup.Invalid
+    } catch (_: EOFException) {
         UnzippedBackup.Invalid
     } catch (_: IllegalArgumentException) {
         UnzippedBackup.Invalid

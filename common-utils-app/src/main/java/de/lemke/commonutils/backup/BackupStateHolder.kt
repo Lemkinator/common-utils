@@ -19,6 +19,7 @@ import android.net.Uri
 import de.lemke.commonutils.backup.core.BackupEngine
 import de.lemke.commonutils.backup.core.BackupExport
 import de.lemke.commonutils.backup.core.BackupReadResult
+import de.lemke.commonutils.backup.core.BackupRefusal
 import de.lemke.commonutils.backup.core.ImportMode
 import de.lemke.commonutils.backup.core.UnzippedBackup
 import de.lemke.commonutils.backup.core.unzipBackup
@@ -188,7 +189,8 @@ public class BackupStateHolder(
         val context = currentCoroutineContext()
         val zip = documents.read(uri) { unzipBackup(it, context::ensureActive) }
         return when (zip) {
-            null, UnzippedBackup.Invalid, UnzippedBackup.TooLarge -> readFailed
+            null, UnzippedBackup.TooLarge -> readFailed
+            UnzippedBackup.Invalid -> BackupState.Result(BackupResult.Refused(BackupRefusal.NotABackup))
             is UnzippedBackup.Files -> engine.read(zip.files).toState()
         }
     }

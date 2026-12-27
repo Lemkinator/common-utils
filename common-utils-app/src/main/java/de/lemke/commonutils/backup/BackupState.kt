@@ -69,7 +69,7 @@ public sealed interface BackupResult {
     /** The file imports nowhere, for the reason in [reason]. Nothing was written. */
     public data class Refused(val reason: BackupRefusal) : BackupResult
 
-    /** The file is unreadable, no zip, or larger than the size cap. */
+    /** The file is unreadable or larger than the size cap. */
     public data object ReadFailed : BackupResult
 
     /** The restore threw; the transaction rolled back, so no section stays wiped. */

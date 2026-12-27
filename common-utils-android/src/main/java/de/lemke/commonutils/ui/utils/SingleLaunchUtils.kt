@@ -375,6 +375,14 @@ public fun Context.singleLaunchActivity(
 ): Boolean = launchGated { startActivity(intent, options) }
 
 /**
+ * Starts [intents] as one gated launch; the last one ends on top. The start takes no activity options, so unlike
+ * `popOverOrStartActivity` it opens no One UI pop-over.
+ * @return true if they were started, false if the latch dropped them; see [singleLaunchActivity].
+ */
+@MainThread
+public fun Context.singleLaunchActivities(intents: Array<Intent>): Boolean = launchGated { startActivities(intents) }
+
+/**
  * Registers [contract] like `registerForActivityResult`, with a launcher whose launches are gated launches.
  *
  * Its own result ends its pending launch, also a result delivered without a pause (a granted permission), and
