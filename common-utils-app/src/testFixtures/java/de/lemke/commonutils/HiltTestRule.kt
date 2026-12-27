@@ -79,7 +79,10 @@ public class HiltTestRule(
                             closeFailure?.let(testFailure::addSuppressed)
                             throw testFailure
                         }
-                        closeFailure != null -> throw closeFailure
+
+                        closeFailure != null -> {
+                            throw closeFailure
+                        }
                     }
                 }
             }

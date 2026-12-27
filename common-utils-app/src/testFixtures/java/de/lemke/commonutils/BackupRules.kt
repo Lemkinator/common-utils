@@ -54,10 +54,17 @@ private fun Context.rulesIn(
                 if (parser.eventType != XmlPullParser.START_TAG) continue
                 val tag = parser.name
                 when {
-                    parser.depth == 1 -> check(tag == root) { "The root tag is <$tag>, not <$root>" }
-                    tag == "include" || tag == "exclude" ->
+                    parser.depth == 1 -> {
+                        check(tag == root) { "The root tag is <$tag>, not <$root>" }
+                    }
+
+                    tag == "include" || tag == "exclude" -> {
                         add("$section: $tag ${parser.getAttributeValue(null, "domain")} ${parser.getAttributeValue(null, "path")}")
-                    else -> section = tag
+                    }
+
+                    else -> {
+                        section = tag
+                    }
                 }
             }
         }

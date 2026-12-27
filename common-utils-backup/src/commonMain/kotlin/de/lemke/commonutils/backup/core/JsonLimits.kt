@@ -81,16 +81,23 @@ internal class JsonScanner {
 
     private fun readStructureChar(char: Char) {
         when (char) {
-            '"' -> inString = true
+            '"' -> {
+                inString = true
+            }
+
             '[', '{' -> {
                 depth++
                 if (depth > ENTRIES_DEPTH) values++ else entryBytes = 0
             }
+
             ']', '}' -> {
                 depth--
                 if (depth < ENTRIES_DEPTH) entryBytes = 0
             }
-            ',' -> if (depth > ENTRIES_DEPTH) values++ else startNextEntry()
+
+            ',' -> {
+                if (depth > ENTRIES_DEPTH) values++ else startNextEntry()
+            }
         }
     }
 

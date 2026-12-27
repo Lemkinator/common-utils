@@ -90,8 +90,14 @@ public class BackupStateHolder(
     /** Writes the export into the document of [pick], the result of the picker that [BackupState.PickExportTarget] opened. */
     public fun onExportTargetPicked(pick: DocumentPick) {
         when (pick) {
-            DocumentPick.Canceled -> mutableState.update { if (it is BackupState.PickExportTarget) BackupState.Idle else it }
-            DocumentPick.MissingUri -> publishUnlessWorking(exportFailed)
+            DocumentPick.Canceled -> {
+                mutableState.update { if (it is BackupState.PickExportTarget) BackupState.Idle else it }
+            }
+
+            DocumentPick.MissingUri -> {
+                publishUnlessWorking(exportFailed)
+            }
+
             is DocumentPick.Created -> {
                 val target = ExportTarget(pick.uri)
                 val started = launchWork(exportFailed, discardOnCancel = target) { exportTo(target) }

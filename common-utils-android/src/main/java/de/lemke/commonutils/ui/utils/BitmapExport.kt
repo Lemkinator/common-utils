@@ -135,8 +135,14 @@ public class BitmapExportStateHolder(
         bitmap: Bitmap?,
     ) {
         when (pick) {
-            DocumentPick.Canceled -> Unit
-            DocumentPick.MissingUri -> publishUnlessRunning(saveFailed)
+            DocumentPick.Canceled -> {
+                Unit
+            }
+
+            DocumentPick.MissingUri -> {
+                publishUnlessRunning(saveFailed)
+            }
+
             is DocumentPick.Created -> {
                 val started = launchExport(saveFailed) { exporter.saveToCreatedDocument(pick.uri, bitmap).toExport() }
                 if (!started) {
