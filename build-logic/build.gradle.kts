@@ -23,6 +23,7 @@ plugins {
 fun Provider<PluginDependency>.asDependency(): Provider<String> = map { "${it.pluginId}:${it.pluginId}.gradle.plugin:${it.version}" }
 
 dependencies {
+    implementation(project(":app-plugins"))
     implementation(
         libs.plugins.android.library
             .asDependency(),

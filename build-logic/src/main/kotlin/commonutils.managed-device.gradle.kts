@@ -14,19 +14,12 @@
  * limitations under the License.
  */
 import com.android.build.api.dsl.LibraryExtension
+import de.lemke.commonutils.gradle.registerPixel9Api35
 
 plugins {
     id("commonutils.android-library")
 }
 
 extensions.configure<LibraryExtension> {
-    @Suppress("UnstableApiUsage")
-    testOptions.managedDevices.localDevices {
-        register("pixel9Api35") {
-            device = "Pixel 9"
-            apiLevel = 35
-            systemImageSource = "aosp"
-            testedAbi = "x86_64"
-        }
-    }
+    registerPixel9Api35()
 }

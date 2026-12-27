@@ -14,15 +14,16 @@
  * limitations under the License.
  */
 import com.android.build.api.dsl.LibraryExtension
-import com.android.build.api.variant.AndroidTest
-import com.android.build.api.variant.Component
-import com.android.build.api.variant.LibraryAndroidComponentsExtension
-import dev.detekt.gradle.Detekt
+import de.lemke.commonutils.buildlogic.INTERNAL_API_MARKER
+import de.lemke.commonutils.gradle.analyzeEachSourceSetOnce
+import de.lemke.commonutils.gradle.catalog
+import de.lemke.commonutils.gradle.commonRules
+import de.lemke.commonutils.gradle.excludeLicenseFiles
+import de.lemke.commonutils.gradle.useCatalogCompileSdk
+import de.lemke.commonutils.gradle.useCatalogJavaLevel
+import de.lemke.commonutils.gradle.useJvmDefaultMethods
+import de.lemke.commonutils.gradle.useSeslForks
 import dev.detekt.gradle.extensions.DetektExtension
-import java.io.File
-import org.gradle.api.file.Directory
-import org.gradle.api.provider.Provider
-import org.jetbrains.kotlin.gradle.dsl.JvmDefaultMode
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
 
 plugins {
@@ -31,21 +32,12 @@ plugins {
 }
 
 extensions.configure<LibraryExtension> {
-    compileOptions {
-        sourceCompatibility = JavaVersion.toVersion(catalog.version("jvmTarget"))
-        targetCompatibility = JavaVersion.toVersion(catalog.version("jvmTarget"))
-    }
-
-    compileSdk {
-        version =
-            release(catalog.version("compileSdk").toInt()) {
-                minorApiLevel = catalog.version("compileSdkMinor").toInt()
-            }
-    }
+    useCatalogJavaLevel(catalog)
+    useCatalogCompileSdk(catalog)
     defaultConfig.minSdk = 26
 
     lint {
-        commonUtilsRules()
+        commonRules()
         checkDependencies = true
         // Explicit: pins intent against future AGP default changes.
         checkReleaseBuilds = true
@@ -53,59 +45,16 @@ extensions.configure<LibraryExtension> {
 
     testOptions.animationsDisabled = true
 
-    packaging.resources.excludes +=
-        setOf("META-INF/AL2.0", "META-INF/LGPL2.1", "META-INF/LICENSE*", "META-INF/licenses/**")
+    excludeLicenseFiles()
 }
 
 extensions.configure<KotlinAndroidProjectExtension> {
     explicitApi()
     compilerOptions.optIn.add(INTERNAL_API_MARKER)
-    compilerOptions.jvmDefault.set(JvmDefaultMode.NO_COMPATIBILITY)
 }
 
-// oneui-design replaces these AOSP AndroidX modules with Samsung's SESL forks, which
-// keep the original package names — exclude the AOSP originals everywhere to prevent
-// shadowing.
-configurations.configureEach {
-    exclude(group = "androidx.core", module = "core")
-    exclude(group = "androidx.core", module = "core-ktx")
-    exclude(group = "androidx.customview", module = "customview")
-    exclude(group = "androidx.coordinatorlayout", module = "coordinatorlayout")
-    exclude(group = "androidx.drawerlayout", module = "drawerlayout")
-    exclude(group = "androidx.viewpager2", module = "viewpager2")
-    exclude(group = "androidx.viewpager", module = "viewpager")
-    exclude(group = "androidx.appcompat", module = "appcompat")
-    exclude(group = "androidx.fragment", module = "fragment")
-    exclude(group = "androidx.fragment", module = "fragment-ktx")
-    exclude(group = "androidx.preference", module = "preference")
-    exclude(group = "androidx.recyclerview", module = "recyclerview")
-    exclude(group = "androidx.slidingpanelayout", module = "slidingpanelayout")
-    exclude(group = "androidx.swiperefreshlayout", module = "swiperefreshlayout")
-    exclude(group = "com.google.android.material", module = "material")
-}
-
-// exclude() alone is unreliable for androidx.core/core-ktx: several real,
-// non-SESL-forked libraries (activity, compose.ui, emoji2, autofill, window,
-// graphics, savedstate) each pull a different real core version, and once
-// enough conflicting real versions are in one graph, Gradle stops honoring the
-// exclude rule for this pair. Declaring the SESL fork as an alternate provider
-// of the real capability, then selecting it, closes that gap.
-dependencies {
-    components {
-        withModule("sesl.androidx.core:core") {
-            allVariants { withCapabilities { addCapability("androidx.core", "core", id.version) } }
-        }
-        withModule("sesl.androidx.core:core-ktx") {
-            allVariants { withCapabilities { addCapability("androidx.core", "core-ktx", id.version) } }
-        }
-    }
-}
-configurations.configureEach {
-    resolutionStrategy.capabilitiesResolution {
-        withCapability("androidx.core:core") { select(candidates.first { it.id.toString().startsWith("sesl.") }) }
-        withCapability("androidx.core:core-ktx") { select(candidates.first { it.id.toString().startsWith("sesl.") }) }
-    }
-}
+useJvmDefaultMethods()
+useSeslForks()
 
 extensions.configure<DetektExtension> {
     source.setFrom(
@@ -115,31 +64,4 @@ extensions.configure<DetektExtension> {
     )
 }
 
-extensions.configure<LibraryAndroidComponentsExtension> {
-    val referenceBuildType = "debug"
-    val referenceSourceDirs = objects.listProperty<File>()
-    val sharedTestDir = layout.projectDirectory.dir("src/testShared").asFile
-    onVariants { variant ->
-        val components = listOf(variant) + variant.nestedComponents
-        if (variant.buildType == referenceBuildType) components.forEach { referenceSourceDirs.addAll(it.sourceDirs()) }
-        components.forEach { component ->
-            tasks
-                .withType<Detekt>()
-                .named { it == "detekt${component.name.replaceFirstChar(Char::uppercase)}" }
-                .configureEach {
-                    if (variant.buildType != referenceBuildType) {
-                        exclude { element -> referenceSourceDirs.get().any { element.file.startsWith(it) } }
-                    }
-                    // src/testShared is in the unit-test and the androidTest source sets; the unit-test task analyzes it.
-                    if (component is AndroidTest) {
-                        exclude { element -> element.file.startsWith(sharedTestDir) }
-                    }
-                }
-        }
-    }
-}
-
-fun Component.sourceDirs(): Provider<Set<File>> =
-    listOfNotNull(sources.java, sources.kotlin)
-        .map { it.static.map { dirs -> dirs.map(Directory::getAsFile).toSet() } }
-        .reduce { acc, dirs -> acc.zip(dirs) { a, b -> a + b } }
+analyzeEachSourceSetOnce()

@@ -13,6 +13,9 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+import de.lemke.commonutils.buildlogic.INTERNAL_API_MARKER
+import de.lemke.commonutils.gradle.catalog
+import de.lemke.commonutils.gradle.library
 import kotlinx.validation.KotlinApiBuildTask
 import kotlinx.validation.KotlinApiCompareTask
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension

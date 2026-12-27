@@ -16,6 +16,9 @@
 
 @file:OptIn(ExperimentalWasmDsl::class)
 
+import de.lemke.commonutils.gradle.catalog
+import de.lemke.commonutils.gradle.commonRules
+import de.lemke.commonutils.gradle.version
 import dev.detekt.gradle.extensions.DetektExtension
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
@@ -62,7 +65,7 @@ plugins.withType<BinaryenPlugin> {
 }
 
 lint {
-    commonUtilsRules()
+    commonRules()
 }
 
 extensions.configure<DetektExtension> {
