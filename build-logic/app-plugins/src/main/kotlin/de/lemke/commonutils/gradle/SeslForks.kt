@@ -19,7 +19,8 @@ import org.gradle.api.Project
 
 /**
  * Takes Samsung's SESL forks, which `oneui-design` brings in under the original package names, in place of the AOSP
- * AndroidX modules in every configuration of this project.
+ * AndroidX modules in every configuration of this project. That includes androidTest, which launches SESL activities.
+ * `com.android.test` modules do not call it: UiAutomator and benchmark need the genuine AOSP AndroidX.
  */
 fun Project.useSeslForks() {
     configurations.configureEach {
