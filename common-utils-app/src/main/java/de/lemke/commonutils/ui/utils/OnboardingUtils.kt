@@ -141,17 +141,18 @@ public fun AppCompatActivity.onboardIfNeeded(
             if (freshAppStart.shouldShowOOBE && !(allowSkip && intent.getBooleanExtra(EXTRA_SKIP_ONBOARDING, false))) {
                 val launched =
                     singleLaunchActivity(
-                        Intent(this, CommonUtilsOOBEActivity::class.java).putOnboardingContext(
-                            OnboardingContext(
-                                mainActivityName = this::class.java.name,
-                                steps = Onboarding.steps.map { it.name },
-                                versionCode = versionCode,
-                                versionName = versionName,
-                                lastVersionCode = freshAppStart.lastVersionCode,
-                                lastVersionName = freshAppStart.lastVersionName,
-                                tosChanged = freshAppStart.result == AppStartResult.FIRST_TIME_VERSION && !freshAppStart.tosAccepted,
-                            ),
-                        ),
+                        Intent(this, CommonUtilsOOBEActivity::class.java)
+                            .putOnboardingContext(
+                                OnboardingContext(
+                                    mainActivityName = this::class.java.name,
+                                    steps = Onboarding.steps.map { it.name },
+                                    versionCode = versionCode,
+                                    versionName = versionName,
+                                    lastVersionCode = freshAppStart.lastVersionCode,
+                                    lastVersionName = freshAppStart.lastVersionName,
+                                    tosChanged = freshAppStart.result == AppStartResult.FIRST_TIME_VERSION && !freshAppStart.tosAccepted,
+                                ),
+                            ).putTappedFile(this, intent.tappedFile),
                     )
                 if (launched) finish()
                 return null
@@ -202,5 +203,6 @@ private fun Activity.startNextOnboardingStep(ctx: OnboardingContext): LaunchOutc
         return LaunchOutcome.Started
     }
     val next = nextInChain(chain, current) ?: ctx.mainActivityName
-    return launchForOutcome { startActivity(Intent().setClassName(this, next).putOnboardingContext(ctx)) }
+    val nextStep = Intent().setClassName(this, next).putOnboardingContext(ctx).putTappedFile(this, intent.tappedFile)
+    return launchForOutcome { startActivity(nextStep) }
 }

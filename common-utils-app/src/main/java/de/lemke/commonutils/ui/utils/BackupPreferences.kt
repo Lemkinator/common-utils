@@ -46,6 +46,9 @@ private const val RESULT_DIALOG_TAG = "commonutils_backup_result"
  *
  * Call it in `onCreate`, after the preferences are inflated: it registers the picker launchers. A dialog stays tied to
  * the state of the holder, so a rotation shows it again once and keeps the parsed file.
+ *
+ * A screen that opens tapped files calls [BackupStateHolder.onImportFilePicked] with `Intent.tappedFile` on its first
+ * creation.
  */
 public fun PreferenceFragmentCompat.bindBackupPreferences(
     sectionLabels: Set<BackupSectionLabel>,

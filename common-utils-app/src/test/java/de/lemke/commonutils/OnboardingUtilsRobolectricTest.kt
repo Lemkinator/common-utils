@@ -18,7 +18,9 @@ package de.lemke.commonutils
 import android.app.Activity
 import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.net.toUri
 import androidx.core.os.ParcelCompat
+import androidx.fragment.app.FragmentActivity
 import de.lemke.commonutils.data.SettingsRepository
 import de.lemke.commonutils.domain.AppStartResult
 import de.lemke.commonutils.ui.activity.CommonUtilsOOBEActivity
@@ -30,6 +32,7 @@ import de.lemke.commonutils.ui.utils.onboardIfNeeded
 import de.lemke.commonutils.ui.utils.setupOnboarding
 import de.lemke.commonutils.ui.utils.singleLaunch
 import de.lemke.commonutils.ui.utils.singleLaunchActivity
+import de.lemke.commonutils.ui.utils.tappedFile
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
@@ -273,6 +276,57 @@ class OnboardingUtilsRobolectricTest {
         val result = controller.get().onboardIfNeeded(2, "2.0", settings)
         result shouldBe null
         shadowOf(controller.get()).nextStartedActivity shouldNotBe null
+    }
+
+    private val tappedUri = "content://files/document/42".toUri()
+
+    private fun stepWithTappedFile(vararg steps: Class<out Activity>): AppCompatActivity {
+        val ctx = onboardingContext(steps = steps.map { it.name })
+        return appCompatActivity(Intent(Intent.ACTION_VIEW, tappedUri).putExtra("commonUtilsOnboardingContext", ctx))
+    }
+
+    @Test
+    fun `onboardIfNeeded hands a tapped file to OOBE`() {
+        val a = appCompatActivity(Intent(Intent.ACTION_VIEW, tappedUri))
+
+        a.onboardIfNeeded(1, "1.0", settings)
+
+        val started = shadowOf(a).nextStartedActivity
+        started.component?.className shouldBe CommonUtilsOOBEActivity::class.java.name
+        started.tappedFile shouldBe tappedUri
+    }
+
+    @Test
+    fun `advanceOnboarding hands a tapped file to the next step`() {
+        val a = stepWithTappedFile(AppCompatActivity::class.java, FragmentActivity::class.java)
+
+        a.advanceOnboarding()
+
+        val started = shadowOf(a).nextStartedActivity
+        started.component?.className shouldBe FragmentActivity::class.java.name
+        started.tappedFile shouldBe tappedUri
+    }
+
+    @Test
+    fun `advanceOnboarding past the last step hands a tapped file to the main activity`() {
+        val a = stepWithTappedFile(AppCompatActivity::class.java)
+
+        a.advanceOnboarding()
+
+        val started = shadowOf(a).nextStartedActivity
+        started.component?.className shouldBe Activity::class.java.name
+        started.tappedFile shouldBe tappedUri
+    }
+
+    @Test
+    fun `onboardIfNeeded without a tapped file starts OOBE without data`() {
+        val a = appCompatActivity()
+
+        a.onboardIfNeeded(1, "1.0", settings)
+
+        val started = shadowOf(a).nextStartedActivity
+        started.data.shouldBeNull()
+        started.action.shouldBeNull()
     }
 
     @Test

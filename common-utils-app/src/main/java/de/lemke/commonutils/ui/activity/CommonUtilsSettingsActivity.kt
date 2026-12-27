@@ -32,6 +32,7 @@ import de.lemke.commonutils.databinding.ActivitySettingsCommonUtilsBinding
 import de.lemke.commonutils.ui.utils.addShareAppAndRateRelativeLinksCard
 import de.lemke.commonutils.ui.utils.bindBackupPreferences
 import de.lemke.commonutils.ui.utils.initCommonUtilsPreferences
+import de.lemke.commonutils.ui.utils.tappedFile
 import java.util.Optional
 import javax.inject.Inject
 
@@ -90,6 +91,7 @@ public class CommonUtilsSettingsActivity : AppCompatActivity() {
                 val factory = viewModelFactory { initializer { BackupViewModel(screen) } }
                 val viewModel = ViewModelProvider(this, factory)[BackupViewModel::class.java]
                 bindBackupPreferences(screen.sectionLabels) { viewModel.backup }
+                if (bundle == null) requireActivity().intent.tappedFile?.let(viewModel.backup::onImportFilePicked)
             }
         }
 
