@@ -15,4 +15,8 @@
  */
 package de.lemke.fixture.benchmarks
 
+import androidx.test.runner.AndroidJUnitRunner
+
 const val TARGET_PACKAGE = "de.lemke.fixture"
+
+val runnerClass = AndroidJUnitRunner::class

@@ -27,8 +27,9 @@ import org.gradle.testkit.runner.TaskOutcome
 
 /**
  * Runs the four published plugins on the fixture app in `src/test/resources/fixture`, with the version catalog and the
- * check configuration of this repository. A check that a plugin drops or weakens shows as a task that is missing or
- * that passes a planted fault.
+ * check configuration of this repository. Planted faults cover lint, typed detekt (app and plain module), Spotless
+ * (Kotlin, XML, build scripts), the Kover floor and dependency analysis. The `:benchmarks` checks are only listed by a
+ * dry run.
  */
 class BuildPluginsTest :
     ShouldSpec({
@@ -77,33 +78,55 @@ class BuildPluginsTest :
                     listOf("$it:detektMain", "$it:detektTest", "$it:spotlessKotlinCheck")
                 }
             tasks shouldContainAll
-                listOf(":benchmarks:detektBenchmarkRelease", ":app:lintDebug", ":app:koverVerifyDebug", ":app:spotlessXmlCheck")
+                listOf(
+                    ":benchmarks:detektBenchmarkRelease",
+                    ":app:lintDebug",
+                    ":app:koverVerifyDebug",
+                    ":app:spotlessXmlCheck",
+                    ":spotlessKotlinGradleCheck",
+                )
             tasks.filter { it.endsWith(":spotlessXmlCheck") } shouldBe listOf(":app:spotlessXmlCheck")
             tasks.filter { it == ":app:detektBenchmarkRelease" || it == ":app:detektNonMinifiedRelease" } shouldBe emptyList()
         }
 
         should("pass the unchanged fixture") {
-            runner(fixture(), *APP_CHECKS).build()
+            runner(fixture(), *CHECKS).build()
         }
 
-        should("fail every check of the app on a planted fault") {
+        should("fail every check on a planted fault") {
             val directory = fixture()
             val sources = directory.resolve("app/src/main/kotlin/de/lemke/fixture")
             val header = sources.resolve("Parity.kt").readText().substringBefore("package ")
             // Only type resolution knows that `text` is nullable.
-            sources.resolve("Initial.kt").writeText(
-                header + "package de.lemke.fixture\n\nfun initialOf(text: String?): Char = if (text == \"\") ' ' else text!!.first()\n",
-            )
+            val initialOf = "fun initialOf(text: String?): Char = if (text == \"\") ' ' else text!!.first()\n"
+            sources.resolve("Initial.kt").writeText(header + "package de.lemke.fixture\n\n" + initialOf)
+            val engine = directory.resolve("engine/src/main/kotlin/de/lemke/fixture/engine")
+            engine.resolve("Initial.kt").writeText(header + "package de.lemke.fixture.engine\n\n" + initialOf)
+            directory.resolve("app/src/main/res/values/unlicensed.xml").writeText("<resources />\n")
+            directory.resolve("engine/build.gradle.kts").appendText("\nval   unformatted = 1\n")
+            val appScript = directory.resolve("app/build.gradle.kts")
+            appScript.appendText("\ndependencies {\n    implementation(libs.turbine)\n}\n")
             sources.resolve("Unformatted.kt").writeText(header + "package de.lemke.fixture\n\nclass   Unformatted\n")
             val strings = directory.resolve("app/src/main/res/values/strings.xml")
             strings.writeText(strings.readText().replace("</resources>", "    <string name=\"unused\">Unused</string>\n</resources>"))
 
-            val result = runner(directory, *APP_CHECKS, "--continue").buildAndFail()
+            val result = runner(directory, *CHECKS, "--continue").buildAndFail()
 
-            listOf(":app:lintDebug", ":app:detektDebug", ":app:spotlessKotlinCheck", ":app:koverVerifyDebug")
-                .associateWith { result.task(it)?.outcome } shouldBe
-                listOf(":app:lintDebug", ":app:detektDebug", ":app:spotlessKotlinCheck", ":app:koverVerifyDebug")
-                    .associateWith { TaskOutcome.FAILED }
+            val failing =
+                listOf(
+                    ":app:lintDebug",
+                    ":app:detektDebug",
+                    ":app:spotlessKotlinCheck",
+                    ":app:spotlessXmlCheck",
+                    ":app:koverVerifyDebug",
+                    ":engine:detektMain",
+                    ":spotlessKotlinGradleCheck",
+                    ":buildHealth",
+                )
+            failing.associateWith { result.task(it)?.outcome } shouldBe failing.associateWith { TaskOutcome.FAILED }
+            result.output shouldContain "unlicensed.xml"
+            val health = directory.resolve("build/reports/dependency-analysis/build-health-report.txt")
+            health.readText() shouldContain "implementation(libs.turbine)"
             directory.resolve("app/build/reports/lint-results-debug.html").readText() shouldContain "UnusedResources"
             result.output shouldContain "UnsafeCallOnNullableType"
             Regex("(\\w+) covered percentage is \\S+, but expected minimum is 100")
@@ -122,7 +145,16 @@ class BuildPluginsTest :
         }
     }) {
     private companion object {
-        val APP_CHECKS =
-            arrayOf(":app:lintDebug", ":app:detektMain", ":app:detektTest", ":app:spotlessCheck", ":app:koverVerifyDebug")
+        val CHECKS =
+            arrayOf(
+                ":app:lintDebug",
+                ":app:detektMain",
+                ":app:detektTest",
+                ":app:spotlessCheck",
+                ":app:koverVerifyDebug",
+                ":engine:detektMain",
+                ":spotlessKotlinGradleCheck",
+                ":buildHealth",
+            )
     }
 }
