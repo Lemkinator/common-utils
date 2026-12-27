@@ -8,6 +8,7 @@ with code in this repository.
 Android utility libraries published to GitHub Packages as `io.github.lemkinator:common-utils-app`,
 `common-utils-android` and `common-utils-backup`. Four modules: `:common-utils-app`, `:common-utils-android`,
 `:common-utils-backup` and the unpublished `:test-support`.
+The build also publishes `common-utils-gradle-plugin`, the shared build configuration of the Android apps.
 See `gradle/libs.versions.toml` for SDK and language versions.
 
 ## Modules
@@ -48,7 +49,25 @@ See `gradle/libs.versions.toml` for SDK and language versions.
   module sets `description`), `commonutils.api-validation` (the `apiBuild`, `apiCheck` and `apiDump` tasks of an Android
   module), `commonutils.coverage` (the 100 % Kover floor, of the debug variant or of the jvm target),
   `commonutils.managed-device` (the one Gradle Managed Device, `pixel9Api35`; only `:common-utils-app` applies it, because only it holds device tests)
-  and `commonutils.root`. The `unitTests.all` block stays in each module's build file.
+  and `commonutils.root`. The build uses `app-plugins` itself, so the SESL exclusions, detekt, Spotless Kotlin, the
+  managed device and the unit-test setup (`Test.configureUnitTests()`) have one source for the library and the apps.
+- `build-logic/app-plugins/` publishes `io.github.lemkinator:common-utils-gradle-plugin`, with the version of the
+  library. It holds four plugins (package `de.lemke.commonutils.gradle`). An app lists all it uses in its root `plugins`
+  block:
+  - `io.github.lemkinator.android-app` (`:app`): AGP, Hilt, KSP, AboutLibraries, android-junit, baseline profile,
+    Kover, Roborazzi and code quality, with SDK levels, signing, build types, lint, tests, SESL exclusions and Spotless
+    XML. `androidApp { coverageFloor = 99 }` sets a Kover floor other than 100. The app script runs after the plugin, so
+    it can override each value.
+  - `io.github.lemkinator.android-benchmarks` (`:benchmarks`): SDK levels, target `:app`, profile device and code
+    quality.
+  - `io.github.lemkinator.code-quality` (a plain module; the two above apply it): Spotless Kotlin, detekt over `src` with
+    type resolution in `check`, dependency analysis.
+  - `io.github.lemkinator.android-root` (root project): Spotless for `*.gradle.kts`, the dependency analysis severities.
+  Every tool is `compileOnly`: the consumer's version catalog and root `plugins` block pick the tool versions. The
+  plugins read six versions from the catalog `libs` by name: `compileSdk`, `compileSdkMinor`, `targetSdk`, `jvmTarget`,
+  `ktlint` and `detekt`. They also need `config/detekt/detekt.yml` and the headers in `config/spotless/`. A dropped
+  check stays green in a consumer, so `./gradlew :build-logic:app-plugins:test` runs the published plugins on a fixture
+  app with planted faults.
 - Each published module has its own ABI dump (`common-utils-app/api`, `common-utils-android/api`, `common-utils-backup/api`) and Kover floor.
   `:common-utils-app` declares an internal `NoCoverage` annotation.
   `:common-utils-backup` checks its ABI with the validation of the Kotlin Gradle plugin, for jvm and klib.
@@ -69,6 +88,7 @@ See `gradle/libs.versions.toml` for SDK and language versions.
 ./gradlew buildHealth    # Dependency analysis report and gate
 ./gradlew detektMain detektTest  # Detekt with type resolution; check and CI run these
 ./gradlew :common-utils-app:pixel9Api35DebugAndroidTest  # Device tests on the managed device
+./gradlew :build-logic:app-plugins:test  # The build plugins on a fixture app
 ```
 
 Tests live under `common-utils-app/src/test/java/de/lemke/commonutils/`, `common-utils-android/src/test/java/de/lemke/commonutils/` and
@@ -388,6 +408,7 @@ Hilt modules need no ProGuard/R8 keep rules.
 - Maven artifacts: `io.github.lemkinator:common-utils-app`, `io.github.lemkinator:common-utils-android` and
   `io.github.lemkinator:common-utils-backup` (with `-jvm` and `-wasm-js`) at the version defined in
   `libs.versions.toml`
+- Build plugin: `io.github.lemkinator:common-utils-gradle-plugin` and one marker per plugin id, at the same version
 - Package namespace: `de.lemke.commonutils`; the R class of `:common-utils-android` is `de.lemke.commonutils.android.R`
 
 ## Releases
@@ -395,6 +416,9 @@ Hilt modules need no ProGuard/R8 keep rules.
 A push to main that changes the `common-utils` version in `gradle/libs.versions.toml` publishes. A release that
 an app needs goes out once all checks are green; the maintainer decides on every other release. A release bumps the
 patch number, or the minor number when compiled callers break (changed or removed public signatures).
+
+A release publishes the library and the build plugin together. The plugin is built with this repository's Gradle
+wrapper, and an app on an older Gradle can reject it. So update the wrapper of the apps first, then release the plugin.
 
 ## First-Run Flow
 
