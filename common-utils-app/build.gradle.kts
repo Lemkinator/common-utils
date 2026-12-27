@@ -17,7 +17,7 @@
 @file:OptIn(ExperimentalRoborazziApi::class)
 
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
-import org.gradle.api.tasks.testing.logging.TestExceptionFormat
+import de.lemke.commonutils.gradle.configureUnitTests
 
 plugins {
     id("commonutils.publishing")
@@ -45,23 +45,7 @@ android {
             isIncludeAndroidResources = true
 
             all { test ->
-                test.useJUnitPlatform()
-                test.maxHeapSize = "4096m"
-                test.jvmArgs(
-                    "-XX:+EnableDynamicAgentLoading",
-                    "--add-opens=java.base/java.lang=ALL-UNNAMED",
-                    "--add-opens=java.base/java.util=ALL-UNNAMED",
-                    "--add-opens=java.base/java.io=ALL-UNNAMED",
-                    "--add-opens=java.base/java.net=ALL-UNNAMED",
-                    "--add-opens=java.base/java.security=ALL-UNNAMED",
-                    "--add-opens=java.base/java.text=ALL-UNNAMED",
-                    "--add-opens=java.base/jdk.internal.access=ALL-UNNAMED",
-                    "--add-opens=java.desktop/java.awt.font=ALL-UNNAMED",
-                )
-                test.testLogging.exceptionFormat = TestExceptionFormat.FULL
-                test.systemProperty("robolectric.graphicsMode", "NATIVE")
-                test.systemProperty("roborazzi.test.record", project.findProperty("roborazzi.record") ?: "false")
-                test.systemProperty("roborazzi.test.verify", project.findProperty("roborazzi.verify") ?: "true")
+                test.configureUnitTests()
             }
         }
     }

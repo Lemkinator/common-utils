@@ -112,14 +112,23 @@ private fun walk(
                 containers += pref
                 walk(pref, valueBearing, containers)
             }
+
             // A bare androidx.preference.Preference (no subclass) is a plain click target - it never
             // calls persistXxx/getPersistedXxx, regardless of its `persistent`/`key` attributes.
-            pref.javaClass == Preference::class.java -> containers += pref
+            pref.javaClass == Preference::class.java -> {
+                containers += pref
+            }
+
             // Explicit opt-out for a decorated-but-non-storing Preference subclass (e.g. a custom
             // widget with its own onClick/widgetLayoutResource but no value concept) - set
             // android:persistent="false" on it to mark it structural rather than value-bearing.
-            !pref.isPersistent -> containers += pref
-            else -> valueBearing += pref
+            !pref.isPersistent -> {
+                containers += pref
+            }
+
+            else -> {
+                valueBearing += pref
+            }
         }
     }
 }

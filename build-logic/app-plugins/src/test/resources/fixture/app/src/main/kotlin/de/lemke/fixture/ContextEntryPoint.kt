@@ -13,11 +13,17 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import com.android.build.api.dsl.Lint
+package de.lemke.fixture
 
-/** The lint rules of every module; a module adds only what its plugin needs. */
-internal fun Lint.commonUtilsRules() {
-    informational += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion")
-    warningsAsErrors = true
-    abortOnError = true
+import android.content.Context
+import dagger.hilt.EntryPoint
+import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
+import dagger.hilt.components.SingletonComponent
+
+@EntryPoint
+@InstallIn(SingletonComponent::class)
+interface ContextEntryPoint {
+    @ApplicationContext
+    fun context(): Context
 }

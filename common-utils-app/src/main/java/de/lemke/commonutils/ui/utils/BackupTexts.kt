@@ -108,17 +108,20 @@ private fun Context.restoredMessage(report: RestoreReport): String {
     val skipped = sections.sumOf { it.skipped }
     val parts =
         when (report.mode) {
-            ImportMode.MERGE ->
+            ImportMode.MERGE -> {
                 listOf(
                     count(R.plurals.commonutils_backup_added, sections.sumOf { it.added }),
                     count(R.plurals.commonutils_backup_updated, sections.sumOf { it.updated }),
                     count(R.plurals.commonutils_backup_kept, sections.sumOf { it.kept }),
                 )
-            ImportMode.REPLACE ->
+            }
+
+            ImportMode.REPLACE -> {
                 listOf(
                     count(R.plurals.commonutils_backup_restored_entries, sections.sumOf { it.added }),
                     count(R.plurals.commonutils_backup_removed_entries, sections.sumOf { it.removed }),
                 )
+            }
         } + count(R.plurals.commonutils_backup_entries_skipped, skipped)
     return getString(R.string.commonutils_backup_restored, parts.joinToString(", "))
 }

@@ -13,51 +13,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import com.diffplug.gradle.spotless.SpotlessExtension
-import dev.detekt.gradle.Detekt
-import dev.detekt.gradle.extensions.DetektExtension
+import de.lemke.commonutils.gradle.CodeQualityPlugin
+import de.lemke.commonutils.gradle.catalog
+import de.lemke.commonutils.gradle.spotlessXml
+import de.lemke.commonutils.gradle.version
 
-plugins {
-    id("dev.detekt")
-    id("com.diffplug.spotless")
-    id("com.autonomousapps.dependency-analysis")
-}
+apply<CodeQualityPlugin>()
 
 group = "io.github.lemkinator"
 version = catalog.version("common-utils")
 
-extensions.configure<SpotlessExtension> {
-    kotlin {
-        target("src/**/*.kt")
-        licenseHeaderFile(isolated.rootProject.projectDirectory.file("config/spotless/apache-2.0.kt"))
-        ktlint(catalog.version("ktlint"))
-        trimTrailingWhitespace()
-        endWithNewline()
-    }
-    format("xml") {
-        target("src/**/*.xml")
-        licenseHeaderFile(isolated.rootProject.projectDirectory.file("config/spotless/apache-2.0.xml"), "(<[^!?])")
-        trimTrailingWhitespace()
-        endWithNewline()
-    }
-}
-
-extensions.configure<DetektExtension> {
-    toolVersion = catalog.version("detekt")
-    config.setFrom(isolated.rootProject.projectDirectory.file("config/detekt/detekt.yml"))
-    buildUponDefaultConfig = true
-    parallel = true
-    autoCorrect = false
-}
-tasks.withType<Detekt>().configureEach {
-    jvmTarget = catalog.version("jvmTarget")
-    reports {
-        html.required.set(true)
-        sarif.required.set(true)
-    }
-}
-
-tasks.named("check") {
-    setDependsOn(dependsOn.filterNot { it is TaskProvider<*> && it.name == "detekt" })
-    dependsOn("detektMain", "detektTest")
-}
+spotlessXml()

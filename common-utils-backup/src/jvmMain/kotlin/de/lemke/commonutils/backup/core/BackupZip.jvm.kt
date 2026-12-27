@@ -97,8 +97,14 @@ internal fun unzipBounded(
                         collector.accept(zip, it.name)
                     }
             when {
-                refusal != null -> refusal
-                collector.files.isEmpty() -> UnzippedBackup.Invalid
+                refusal != null -> {
+                    refusal
+                }
+
+                collector.files.isEmpty() -> {
+                    UnzippedBackup.Invalid
+                }
+
                 else -> {
                     limited.dropAtMost(Long.MAX_VALUE)
                     UnzippedBackup.Files(collector.files)
@@ -130,8 +136,14 @@ private class EntryCollector(
         val acceptable = isAcceptedName(name) && seen.add(name)
         val size = if (acceptable) take(zip, name) else null
         return when {
-            !acceptable -> UnzippedBackup.Invalid
-            size == null -> UnzippedBackup.TooLarge
+            !acceptable -> {
+                UnzippedBackup.Invalid
+            }
+
+            size == null -> {
+                UnzippedBackup.TooLarge
+            }
+
             else -> {
                 remaining -= size
                 null

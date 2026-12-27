@@ -103,12 +103,16 @@ private fun manifestRefusal(
 ): BackupRefusal? =
     when {
         manifest.kind != BACKUP_KIND -> BackupRefusal.NotABackup
+
         manifest.app != app.id -> BackupRefusal.OtherApp(manifest.app)
+
         manifest.format > BACKUP_FORMAT -> BackupRefusal.NewerFormat(manifest.format)
+
         manifest.sections
             .map { it.id }
             .toSet()
             .size != manifest.sections.size -> BackupRefusal.NotABackup
+
         else -> null
     }
 

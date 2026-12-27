@@ -13,17 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import org.gradle.api.Project
-import org.gradle.api.artifacts.VersionCatalog
-import org.gradle.api.artifacts.VersionCatalogsExtension
-import org.gradle.kotlin.dsl.getByType
-
-internal val Project.catalog: VersionCatalog
-    get() = extensions.getByType<VersionCatalogsExtension>().named("libs")
-
-internal fun VersionCatalog.version(alias: String): String = findVersion(alias).get().requiredVersion
-
-internal fun VersionCatalog.library(alias: String) = findLibrary(alias).get()
+package de.lemke.commonutils.buildlogic
 
 /** The opt-in marker of the API that the common-utils modules share but do not publish; see `InternalCommonUtilsApi`. */
 internal const val INTERNAL_API_MARKER = "de.lemke.commonutils.android.InternalCommonUtilsApi"

@@ -220,13 +220,29 @@ public open class ShadowFileProvider {
 
         private fun Context.rootOf(tag: RootTag): File? =
             when (tag) {
-                RootTag.Root -> File("/")
-                RootTag.Files -> filesDir
-                RootTag.Cache -> cacheDir
-                RootTag.ExternalFiles -> getExternalFilesDirs(null).firstOrNull()
-                RootTag.ExternalCache -> externalCacheDirs.firstOrNull()
-                RootTag.ExternalStorage, RootTag.ExternalMedia ->
+                RootTag.Root -> {
+                    File("/")
+                }
+
+                RootTag.Files -> {
+                    filesDir
+                }
+
+                RootTag.Cache -> {
+                    cacheDir
+                }
+
+                RootTag.ExternalFiles -> {
+                    getExternalFilesDirs(null).firstOrNull()
+                }
+
+                RootTag.ExternalCache -> {
+                    externalCacheDirs.firstOrNull()
+                }
+
+                RootTag.ExternalStorage, RootTag.ExternalMedia -> {
                     throw UnsupportedOperationException("${tag.xmlName} is not supported by ShadowFileProvider")
+                }
             }
     }
 }

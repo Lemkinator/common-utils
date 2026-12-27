@@ -70,16 +70,31 @@ public fun PreferenceFragmentCompat.bindBackupPreferences(
         repeatOnLifecycle(Lifecycle.State.RESUMED) {
             holder().state.collect { state ->
                 when (state) {
-                    BackupState.Idle, BackupState.Working -> Unit
-                    is BackupState.PickExportTarget ->
+                    BackupState.Idle, BackupState.Working -> {
+                        Unit
+                    }
+
+                    is BackupState.PickExportTarget -> {
                         if (launchCreateDocument(state.fileName, MIME_OCTET_STREAM, state.extension.value, exportPicker).isSettled) {
                             holder().onHandled(state)
                         }
-                    BackupState.PickImportFile ->
+                    }
+
+                    BackupState.PickImportFile -> {
                         if (launchOpenDocument(MIME_ZIP, importPicker, listOf(MIME_OCTET_STREAM)).isSettled) holder().onHandled(state)
-                    is BackupState.Preview -> showPreview(state, labels, holder())
-                    is BackupState.ConfirmReplace -> showReplaceWarning(holder())
-                    is BackupState.Result -> showResult(state, holder())
+                    }
+
+                    is BackupState.Preview -> {
+                        showPreview(state, labels, holder())
+                    }
+
+                    is BackupState.ConfirmReplace -> {
+                        showReplaceWarning(holder())
+                    }
+
+                    is BackupState.Result -> {
+                        showResult(state, holder())
+                    }
                 }
             }
         }

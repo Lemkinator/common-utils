@@ -58,4 +58,7 @@ jobs:
 
       - name: Publish to GitHub Packages
         if: steps.check_version.outputs.changed == 'true'
-        run: chmod +x ./gradlew && ./gradlew publishAllPublicationsToGitHubPackagesRepository
+        run: >-
+          chmod +x ./gradlew && ./gradlew publishAllPublicationsToGitHubPackagesRepository
+          :build-logic:app-plugins:publishAllPublicationsToGitHubPackagesRepository
+          --continue

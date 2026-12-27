@@ -29,7 +29,7 @@ spotless {
         ktlint(libs.versions.ktlint.get())
     }
     kotlin {
-        target("build-logic/src/**/*.kt")
+        target("build-logic/**/src/**/*.kt")
         licenseHeaderFile(rootProject.file("config/spotless/apache-2.0.kt"))
         ktlint(libs.versions.ktlint.get())
         trimTrailingWhitespace()

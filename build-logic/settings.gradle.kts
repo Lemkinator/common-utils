@@ -46,3 +46,4 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "build-logic"
+include(":app-plugins")

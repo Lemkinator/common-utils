@@ -13,9 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-import java.io.StringReader
-import java.util.Properties
-
 pluginManagement {
     includeBuild("build-logic")
     repositories {
@@ -40,19 +37,16 @@ plugins {
     id("org.gradle.toolchains.foojay-resolver-convention") version "1.0.0"
 }
 
-val githubProperties =
-    providers.fileContents(layout.rootDirectory.file("github.properties")).asText.map { text ->
-        Properties().apply { load(StringReader(text)) }
-    }
-
-// Same lookup order as githubProperty in build-logic: github.properties, Gradle property, environment variable.
+// Same lookup as githubProperty in build-logic.
 fun githubProperty(key: String): String =
-    githubProperties
-        .map { it.getProperty(key) }
-        .orElse(providers.gradleProperty(key))
+    providers
+        .gradleProperty(key)
         .orElse(providers.environmentVariable(key.replace(Regex("([a-z])([A-Z])"), "$1_$2").uppercase()))
         .orNull
-        ?: throw GradleException("Property $key not found")
+        ?: throw GradleException(
+            "Property $key not found. Set ghUsername and ghAccessToken in gradle.properties of the Gradle user home, " +
+                "or the environment variables GH_USERNAME and GH_ACCESS_TOKEN.",
+        )
 
 dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS

@@ -60,7 +60,10 @@ public fun DialogFragment.showOnce(
  * fragment restored after a configuration change has no dialog yet but shows one on start.
  */
 private val DialogFragment.isGone: Boolean
-    get() = isRemoving || lifecycle.currentState.isAtLeast(STARTED) && dialog?.isShowing != true
+    get() {
+        if (isRemoving) return true
+        return lifecycle.currentState.isAtLeast(STARTED) && dialog?.isShowing != true
+    }
 
 /**
  * Shows this dialog under [tag] unless the dialog last shown under [tag] in the same activity still shows.
