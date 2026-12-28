@@ -29,6 +29,7 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowLog
 import org.robolectric.shadows.ShadowToast
 
 @RunWith(RobolectricTestRunner::class)
@@ -116,5 +117,32 @@ class URLUtilsRobolectricTest {
         val failing = StartActivityFailingContext(ctx, ActivityNotFoundException("no browser"))
         failing.openURL("HTTPS://example.com") shouldBe LaunchOutcome.Failed
         ShadowToast.getTextOfLatestToast() shouldBe "No browser app installed…"
+    }
+
+    @Test
+    fun `openURL keeps the link of an unhandled web URL out of the log`() {
+        val cause = ActivityNotFoundException("No Activity found to handle Intent { dat=https://private.example.com/... }")
+        val failing = StartActivityFailingContext(ctx, cause)
+        failing.openURL("https://private.example.com/token")
+        ShadowLog.getLogsForTag("URLUtils").map { it.msg to it.throwable } shouldBe
+            listOf("No browser app installed: ActivityNotFoundException" to null)
+    }
+
+    @Test
+    fun `openURL keeps the link of an unhandled non-web URL out of the log`() {
+        val cause = ActivityNotFoundException("No Activity found to handle Intent { dat=market://details/... }")
+        val failing = StartActivityFailingContext(ctx, cause)
+        failing.openURL("market://details?id=private")
+        ShadowLog.getLogsForTag("URLUtils").map { it.msg to it.throwable } shouldBe
+            listOf("No app can open the link: ActivityNotFoundException" to null)
+    }
+
+    @Test
+    fun `openURL keeps the path of an exposed file out of the log`() {
+        val cause = FileUriExposedException("file:///sdcard/private.html exposed beyond app through Intent.getData()")
+        val failing = StartActivityFailingContext(ctx, cause)
+        failing.openURL("file:///sdcard/private.html")
+        ShadowLog.getLogsForTag("URLUtils").map { it.msg to it.throwable } shouldBe
+            listOf("Failed to open URL: FileUriExposedException" to null)
     }
 }
