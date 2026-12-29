@@ -65,7 +65,7 @@ class BuildPluginsTest :
             .forwardOutput()
 
         should("run every check of every module") {
-            val output = runner(fixture(), "check", "koverVerifyDebug", "buildHealth", "assembleRelease", "--dry-run").build().output
+            val output = runner(fixture(), "check", "buildHealth", "assembleRelease", "--dry-run").build().output
             val tasks =
                 output
                     .lineSequence()
@@ -82,12 +82,22 @@ class BuildPluginsTest :
                     ":benchmarks:detektBenchmarkRelease",
                     ":app:lintDebug",
                     ":app:lintVitalRelease",
-                    ":app:koverVerifyDebug",
+                    ":app:minifyReleaseWithR8",
+                    ":app:convertShrunkResourcesToBinaryRelease",
                     ":app:spotlessXmlCheck",
                     ":spotlessKotlinGradleCheck",
                 )
             tasks.filter { it.endsWith(":spotlessXmlCheck") } shouldBe listOf(":app:spotlessXmlCheck")
             tasks.filter { it == ":app:detektBenchmarkRelease" || it == ":app:detektNonMinifiedRelease" } shouldBe emptyList()
+        }
+
+        should("sign the release with the key that the app names") {
+            // AGP reads the keystore only once all four values are set.
+            val signing = listOf("StoreFile=missing.jks", "StorePassword=any", "KeyAlias=any", "KeyPassword=any").map { "-Prelease$it" }
+
+            val result = runner(fixture(), ":app:validateSigningRelease", *signing.toTypedArray()).buildAndFail()
+
+            result.output shouldContain "missing.jks' not found for signing config 'release'"
         }
 
         should("pass the unchanged fixture") {
@@ -116,6 +126,8 @@ class BuildPluginsTest :
             val typed =
                 mapOf(
                     "$app/MainInitial.kt" to nullAssertion("mainInitial"),
+                    "app/src/release/kotlin/de/lemke/fixture/ReleaseInitial.kt" to nullAssertion("releaseInitial"),
+                    "app/src/testShared/kotlin/de/lemke/fixture/SharedInitial.kt" to nullAssertion("sharedInitial"),
                     "app/src/test/kotlin/de/lemke/fixture/TestInitial.kt" to nullAssertion("testInitial"),
                     // Plain detekt, which the pre-commit hook runs, reports the empty block.
                     "app/src/androidTest/kotlin/de/lemke/fixture/DeviceInitial.kt" to
@@ -168,6 +180,11 @@ class BuildPluginsTest :
             directory
                 .resolve("app/build.gradle.kts")
                 .appendText("\ndependencies {\n    implementation(libs.turbine)\n    implementation(project(\":engine\"))\n}\n")
+            val shared = "kotlin.directories += \"src/testShared/kotlin\""
+            directory.resolve("app/build.gradle.kts").appendText(
+                "\nandroid {\n    sourceSets {\n        getByName(\"test\").$shared\n" +
+                    "        getByName(\"androidTest\").$shared\n    }\n}\n",
+            )
             directory
                 .resolve("benchmarks/build.gradle.kts")
                 .appendText("\ndependencies {\n    annotationProcessor(libs.hilt.compiler)\n}\n")
@@ -180,6 +197,7 @@ class BuildPluginsTest :
                         ":app:lintDebug",
                         ":app:detekt",
                         ":app:detektDebug",
+                        ":app:detektRelease",
                         ":app:detektDebugUnitTest",
                         ":app:detektDebugAndroidTest",
                         ":app:detektDebugTestFixtures",
@@ -203,6 +221,9 @@ class BuildPluginsTest :
                 plainDetekt shouldContain "DeviceInitial.kt"
                 plainDetekt shouldContain "FixtureInitial.kt"
 
+                // The unlicensed files fail the same tasks, so each ktlint fault needs its own line.
+                result.output shouldContain "Unformatted.kt"
+                result.output shouldContain "+val·unformatted·=·1"
                 listOf("Unlicensed.kt", "unlicensed.xml", "trailing.xml", "unterminated.xml", "unlicensed.gradle.kts")
                     .filterNot { it in result.output } shouldBe emptyList()
 
