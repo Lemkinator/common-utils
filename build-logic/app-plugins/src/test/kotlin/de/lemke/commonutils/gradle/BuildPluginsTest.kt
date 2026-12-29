@@ -135,6 +135,20 @@ class BuildPluginsTest :
                 .toSet() shouldBe setOf("instructions", "branches")
         }
 
+        should("rerun the unit tests after a source edit in any module, and not after another file changed") {
+            val directory = fixture()
+
+            fun unitTests() = runner(directory, ":app:testDebugUnitTest").build().task(":app:testDebugUnitTest")?.outcome
+            unitTests()
+
+            directory.resolve("README.md").writeText("Notes\n")
+            unitTests() shouldBe TaskOutcome.UP_TO_DATE
+            // No dependency of :app, so only the scanned sources can tell the task about the edit.
+            val source = directory.resolve("benchmarks/src/main/kotlin/de/lemke/fixture/benchmarks/TargetPackage.kt")
+            source.appendText("// ${System.nanoTime()}\n")
+            unitTests() shouldBe TaskOutcome.SUCCESS
+        }
+
         should("take the coverage floor that the app sets") {
             val directory = fixture()
             directory.resolve("app/build.gradle.kts").appendText("\nandroidApp {\n    coverageFloor = 101\n}\n")

@@ -18,6 +18,7 @@
 
 import com.github.takahirom.roborazzi.ExperimentalRoborazziApi
 import de.lemke.commonutils.gradle.configureUnitTests
+import de.lemke.commonutils.gradle.declareScannedSources
 
 plugins {
     id("commonutils.publishing")
@@ -46,6 +47,7 @@ android {
 
             all { test ->
                 test.configureUnitTests()
+                test.declareScannedSources()
             }
         }
     }

@@ -15,6 +15,7 @@
  */
 package de.lemke.commonutils.gradle
 
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.testing.Test
 import org.gradle.api.tasks.testing.logging.TestExceptionFormat
 
@@ -39,4 +40,18 @@ fun Test.configureUnitTests() {
         systemProperty("roborazzi.test.record", project.providers.gradleProperty("roborazzi.record").getOrElse("false"))
         systemProperty("roborazzi.test.verify", project.providers.gradleProperty("roborazzi.verify").getOrElse("true"))
     }
+}
+
+/** Declares the Kotlin sources of all modules as input of a unit-test task whose Konsist tests read them. */
+fun Test.declareScannedSources() {
+    inputs
+        .files(
+            project.isolated.rootProject.projectDirectory.asFileTree.matching {
+                // A leading `**/src` partly matches every folder, so Gradle takes the task to read each output in them.
+                include("*/src/**/*.kt", "build-logic/**/src/**/*.kt")
+                exclude("**/build/**", "**/.*/**")
+            },
+        ).withPropertyName("scannedSources")
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+        .ignoreEmptyDirectories()
 }
