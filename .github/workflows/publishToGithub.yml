@@ -19,7 +19,7 @@ jobs:
       GH_USERNAME: ${{ secrets.GH_USERNAME }}
       GH_ACCESS_TOKEN: ${{ secrets.GH_ACCESS_TOKEN }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 10
+    timeout-minutes: 30
     steps:
       - name: Checkout code
         uses: actions/checkout@v7
@@ -55,6 +55,14 @@ jobs:
           else
             echo "changed=false" >> $GITHUB_OUTPUT
           fi
+
+      - name: Test the build plugins
+        if: steps.check_version.outputs.changed == 'true'
+        run: chmod +x ./gradlew && ./gradlew :build-logic:app-plugins:test --stacktrace
+
+      - name: Run unit tests
+        if: steps.check_version.outputs.changed == 'true'
+        run: ./gradlew testDebugUnitTest :common-utils-backup:jvmTest :common-utils-backup:wasmJsNodeTest --stacktrace
 
       - name: Publish to GitHub Packages
         if: steps.check_version.outputs.changed == 'true'

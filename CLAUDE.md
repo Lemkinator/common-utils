@@ -417,7 +417,8 @@ Hilt modules need no ProGuard/R8 keep rules.
 
 ## Releases
 
-A push to main that changes the `common-utils` version in `gradle/libs.versions.toml` publishes. A release that
+A push to main that changes the `common-utils` version in `gradle/libs.versions.toml` publishes, after the build plugin
+test and the unit tests pass in the publish workflow. A release that
 an app needs goes out once all checks are green; the maintainer decides on every other release. A release bumps the
 patch number, or the minor number when compiled callers break (changed or removed public signatures).
 
