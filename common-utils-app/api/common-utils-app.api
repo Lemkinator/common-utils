@@ -425,6 +425,10 @@ public final class de/lemke/commonutils/ui/utils/PreferenceUtilsKt {
 	public static final fun initCommonUtilsPreferences (Landroidx/preference/PreferenceFragmentCompat;Lde/lemke/commonutils/data/SettingsRepository;)V
 }
 
+public final class de/lemke/commonutils/ui/utils/SelectionUtilsKt {
+	public static final fun startSelectionFromLongClick (Landroidx/recyclerview/widget/RecyclerView;Landroid/view/View;Lkotlin/jvm/functions/Function0;Lkotlin/jvm/functions/Function1;)V
+}
+
 public final class de/lemke/commonutils/ui/utils/TappedFileKt {
 	public static final fun getTappedFile (Landroid/content/Intent;)Landroid/net/Uri;
 	public static final fun putTappedFile (Landroid/content/Intent;Landroid/content/Context;Landroid/net/Uri;)Landroid/content/Intent;
