@@ -19,6 +19,7 @@ import io.kotest.assertions.assertSoftly
 import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.engine.spec.tempdir
 import io.kotest.matchers.collections.shouldContainAll
+import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
 import java.io.File
@@ -28,8 +29,9 @@ import org.gradle.testkit.runner.TaskOutcome
 
 /**
  * Runs the four published plugins on the fixture app in `src/test/resources/fixture`, with the version catalog and the
- * check configuration of this repository. Planted faults cover lint, typed detekt (every module and source set),
- * Spotless (Kotlin, XML, build scripts), the Kover floor and exclusions, dependency analysis and the unit tests.
+ * check configuration of this repository. Planted faults cover lint, typed detekt (every module), Spotless (Kotlin,
+ * XML, build scripts), the Kover floor and exclusions, dependency analysis and the unit tests. Release signing, the R8
+ * rules of the release and the dropped barcode scanner have their own expectations.
  */
 class BuildPluginsTest :
     ShouldSpec({
@@ -65,7 +67,11 @@ class BuildPluginsTest :
             .forwardOutput()
 
         should("run every check of every module") {
-            val output = runner(fixture(), "check", "buildHealth", "assembleRelease", "--dry-run").build().output
+            val directory = fixture()
+            directory.resolve("app/build.gradle.kts").appendText(
+                "\nandroid.buildTypes.getByName(\"release\").proguardFiles.forEach { println(\"release R8 rules: \${it.name}\") }\n",
+            )
+            val output = runner(directory, "check", "buildHealth", "assembleRelease", "--dry-run").build().output
             val tasks =
                 output
                     .lineSequence()
@@ -89,6 +95,10 @@ class BuildPluginsTest :
                 )
             tasks.filter { it.endsWith(":spotlessXmlCheck") } shouldBe listOf(":app:spotlessXmlCheck")
             tasks.filter { it == ":app:detektBenchmarkRelease" || it == ":app:detektNonMinifiedRelease" } shouldBe emptyList()
+            // AGP appends its version to the name of the default file.
+            val rules = output.lines().filter { it.startsWith("release R8 rules: ") }.map { it.substringAfter(": ") }
+            val names = rules.map { it.substringBefore(".txt-") }
+            names shouldContainExactlyInAnyOrder listOf("proguard-android-optimize", "proguard-rules.pro")
         }
 
         should("sign the release with the key that the app names") {
@@ -98,6 +108,42 @@ class BuildPluginsTest :
             val result = runner(fixture(), ":app:validateSigningRelease", *signing.toTypedArray()).buildAndFail()
 
             result.output shouldContain "missing.jks' not found for signing config 'release'"
+        }
+
+        should("drop the barcode scanner that oneui-design brings in") {
+            val directory = fixture()
+            // Only the module graph is read, so a POM stands in for each artifact and none needs to exist.
+            val scanner =
+                listOf(
+                    "androidx.camera:camera-core",
+                    "com.google.mlkit:barcode-scanning",
+                    "com.google.android.gms:play-services-mlkit-barcode-scanning",
+                )
+            val kept = "com.google.android.gms:play-services-base"
+            val dependencies =
+                (scanner + kept).joinToString("") {
+                    val (group, name) = it.split(':')
+                    "<dependency><groupId>$group</groupId><artifactId>$name</artifactId><version>0-fixture</version></dependency>"
+                }
+            val pom = directory.resolve("stubs/io/github/tribalfs/oneui-design/0-fixture/oneui-design-0-fixture.pom")
+            pom.parentFile.mkdirs()
+            pom.writeText(
+                "<project><modelVersion>4.0.0</modelVersion><groupId>io.github.tribalfs</groupId>" +
+                    "<artifactId>oneui-design</artifactId><version>0-fixture</version>" +
+                    "<dependencies>$dependencies</dependencies></project>",
+            )
+            directory
+                .resolve("settings.gradle.kts")
+                .appendText("\ndependencyResolutionManagement.repositories.maven { url = uri(\"stubs\") }\n")
+            directory
+                .resolve("app/build.gradle.kts")
+                .appendText("\ndependencies {\n    implementation(\"io.github.tribalfs:oneui-design:0-fixture\")\n}\n")
+
+            val output = runner(directory, ":app:dependencies", "--configuration", "releaseRuntimeClasspath").build().output
+
+            output shouldContain "io.github.tribalfs:oneui-design:0-fixture"
+            output shouldContain kept
+            scanner.filter { it in output } shouldBe emptyList()
         }
 
         should("pass the unchanged fixture") {
@@ -126,6 +172,7 @@ class BuildPluginsTest :
             val typed =
                 mapOf(
                     "$app/MainInitial.kt" to nullAssertion("mainInitial"),
+                    "app/src/debug/kotlin/de/lemke/fixture/DebugInitial.kt" to nullAssertion("debugInitial"),
                     "app/src/release/kotlin/de/lemke/fixture/ReleaseInitial.kt" to nullAssertion("releaseInitial"),
                     "app/src/testShared/kotlin/de/lemke/fixture/SharedInitial.kt" to nullAssertion("sharedInitial"),
                     "app/src/test/kotlin/de/lemke/fixture/TestInitial.kt" to nullAssertion("testInitial"),
