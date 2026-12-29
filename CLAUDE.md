@@ -67,8 +67,10 @@ See `gradle/libs.versions.toml` for SDK and language versions.
   plugins read six versions from the catalog `libs` by name: `compileSdk`, `compileSdkMinor`, `targetSdk`, `jvmTarget`,
   `ktlint` and `detekt`. They also need `config/detekt/detekt.yml` and the headers in `config/spotless/`. A dropped
   check stays green in a consumer, so `./gradlew :build-logic:app-plugins:test` runs the published plugins on a fixture
-  app. It plants faults for lint, typed detekt (app and plain module), Spotless (Kotlin, XML, build scripts), the Kover
-  floor and dependency analysis; it only lists the `:benchmarks` checks in a dry run.
+  app. It plants faults for lint (also in a dependency module), typed detekt (every module and source set, plain
+  modules and `:benchmarks` included), the shared `detekt.yml`, Spotless (Kotlin, XML, build scripts), the Kover floor and
+  the hand-written names next to its exclusions, the three failing severities of the dependency analysis and a red unit
+  test. A new check or guarding setting gets a planted fault or a literal expectation there.
 - Each published module has its own ABI dump (`common-utils-app/api`, `common-utils-android/api`, `common-utils-backup/api`) and Kover floor.
   `:common-utils-app` declares an internal `NoCoverage` annotation.
   `:common-utils-backup` checks its ABI with the validation of the Kotlin Gradle plugin, for jvm and klib.
