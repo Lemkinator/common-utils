@@ -19,12 +19,16 @@ import com.lemonappdev.konsist.api.container.KoScope
 
 private const val CALLS =
     "getSharedPreferences|getPreferences|getDefaultSharedPreferences|databaseBuilder|openOrCreateDatabase|SQLiteOpenHelper|" +
-        "KSafe|preferencesDataStore|preferencesDataStoreFile|dataStoreFile|openFileOutput|getDir|" +
-        "getDatabasePath|getFileStreamPath|getExternalFilesDir|createDeviceProtectedStorageContext"
+        "KSafe|deviceProtectedDataStore|preferencesDataStore|preferencesDataStoreFile|dataStoreFile|openFileOutput|getDir|" +
+        "getDatabasePath|getFileStreamPath|getExternalFilesDir|createDeviceProtectedStorageContext|createInDeviceProtectedStorage"
+
+/** `create` and `dataStore` name too much on their own, so they count only on their type and as a delegate. */
+private const val QUALIFIED_CALLS = """EncryptedSharedPreferences\s*\.\s*create|(?<=\bby\s{1,80})dataStore"""
 private const val FOLDERS = "[Ff]ilesDir|[Cc]acheDir|[Cc]odeCacheDir|[Nn]oBackupFilesDir|[Dd]ataDir|[Ee]xternalCacheDir"
 
 /** A call with its brackets (group 1), or a folder by its property or getter name (group 2). */
-private val storageCall = Regex("""\b(?:($CALLS)\s*(?:<[^()]*>)?\s*\(|(?:get(?=[A-Z])|(?=[a-z]))($FOLDERS)\b)""")
+private val storageCall = Regex("""\b(?:($CALLS|$QUALIFIED_CALLS)\s*(?:<[^()]*>)?\s*\(|(?:get(?=[A-Z])|(?=[a-z]))($FOLDERS)\b)""")
+private val importLine = Regex("""(?m)^[ \t]*import .*$""")
 
 private data class StorageCall(
     val file: String,
@@ -36,24 +40,22 @@ private data class StorageCall(
  * Fails unless the files of this scope hold exactly the storage calls in [known], file name to call names, so that
  * someone decides about the backup of every new store. A getter counts under its property name.
  *
+ * A typed `dataStore` counts after `by`, and `create` of `EncryptedSharedPreferences` under both words.
  * Names match without type resolution, outside comments and imports. A second file written at a listed call goes unnoticed.
  * Files with the same name share an entry.
  */
 public fun KoScope.assertStorageCalls(known: Map<String, Set<String>>) {
     val found =
         files.sortedBy { it.portableProjectPath }.flatMap { file ->
-            LaunchLatchConventions
-                .withoutComments(file.text)
-                .lines()
-                .withIndex()
-                .filterNot { (_, line) -> line.trimStart().startsWith("import ") }
-                .flatMap { (index, line) ->
-                    storageCall.findAll(line).map { match ->
-                        val (call, folder) = match.destructured
-                        val name = call.ifEmpty { folder.replaceFirstChar(Char::lowercaseChar) }
-                        StorageCall(file.nameWithExtension, "${file.portableProjectPath}:${index + 1}", name)
-                    }
-                }
+            val code = LaunchLatchConventions.withoutComments(file.text).replace(importLine, "")
+            storageCall
+                .findAll(code)
+                .map { match ->
+                    val (call, folder) = match.destructured
+                    val name = call.filterNot(Char::isWhitespace).ifEmpty { folder.replaceFirstChar(Char::lowercaseChar) }
+                    val line = 1 + code.take(match.range.first).count { it == '\n' }
+                    StorageCall(file.nameWithExtension, "${file.portableProjectPath}:$line", name)
+                }.toList()
         }
     val unlisted = found.filterNot { it.name in known[it.file].orEmpty() }.map { "${it.location}: ${it.name}" }
     val gone =

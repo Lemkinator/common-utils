@@ -87,7 +87,10 @@ private fun Project.configureAndroid() {
             checkReleaseBuilds = true
         }
         testOptions.unitTests.isIncludeAndroidResources = true
-        testOptions.unitTests.all { it.configureUnitTests() }
+        testOptions.unitTests.all {
+            it.configureUnitTests()
+            it.declareScannedSources()
+        }
         testOptions.animationsDisabled = true
         registerPixel9Api35()
     }

@@ -59,11 +59,13 @@ public fun Context.openURL(url: String?): LaunchOutcome {
         launchForOutcome { startActivity(Intent(ACTION_VIEW, uri).addFlags(FLAG_ACTIVITY_NEW_TASK)) }
     } catch (e: ActivityNotFoundException) {
         val isWebLink = uri.normalizeScheme().scheme in WEB_SCHEMES
-        Log.e(TAG, if (isWebLink) "No browser app installed" else "No app can open the link", e)
+        val reason = if (isWebLink) "No browser app installed" else "No app can open the link"
+        // The platform's exception messages quote the intent or the file URI, and with it the link.
+        Log.e(TAG, "$reason: ${e.javaClass.simpleName}")
         toast(getString(if (isWebLink) R.string.commonutils_no_browser_app_installed else R.string.commonutils_error_cant_open_url))
         LaunchOutcome.Failed
     } catch (e: Exception) {
-        Log.e(TAG, "Failed to open URL", e)
+        Log.e(TAG, "Failed to open URL: ${e.javaClass.simpleName}")
         toast(getString(R.string.commonutils_error_cant_open_url))
         LaunchOutcome.Failed
     }
