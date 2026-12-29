@@ -15,6 +15,7 @@
  */
 package de.lemke.commonutils.gradle
 
+import io.kotest.assertions.assertSoftly
 import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.engine.spec.tempdir
 import io.kotest.matchers.collections.shouldContainAll
@@ -27,9 +28,8 @@ import org.gradle.testkit.runner.TaskOutcome
 
 /**
  * Runs the four published plugins on the fixture app in `src/test/resources/fixture`, with the version catalog and the
- * check configuration of this repository. Planted faults cover lint, typed detekt (app and plain module), Spotless
- * (Kotlin, XML, build scripts), the Kover floor and dependency analysis. The `:benchmarks` checks are only listed by a
- * dry run.
+ * check configuration of this repository. Planted faults cover lint, typed detekt (every module and source set),
+ * Spotless (Kotlin, XML, build scripts), the Kover floor and exclusions, dependency analysis and the unit tests.
  */
 class BuildPluginsTest :
     ShouldSpec({
@@ -65,7 +65,7 @@ class BuildPluginsTest :
             .forwardOutput()
 
         should("run every check of every module") {
-            val output = runner(fixture(), "check", "koverVerifyDebug", "buildHealth", "--dry-run").build().output
+            val output = runner(fixture(), "check", "buildHealth", "assembleRelease", "--dry-run").build().output
             val tasks =
                 output
                     .lineSequence()
@@ -81,12 +81,23 @@ class BuildPluginsTest :
                 listOf(
                     ":benchmarks:detektBenchmarkRelease",
                     ":app:lintDebug",
-                    ":app:koverVerifyDebug",
+                    ":app:lintVitalRelease",
+                    ":app:minifyReleaseWithR8",
+                    ":app:convertShrunkResourcesToBinaryRelease",
                     ":app:spotlessXmlCheck",
                     ":spotlessKotlinGradleCheck",
                 )
             tasks.filter { it.endsWith(":spotlessXmlCheck") } shouldBe listOf(":app:spotlessXmlCheck")
             tasks.filter { it == ":app:detektBenchmarkRelease" || it == ":app:detektNonMinifiedRelease" } shouldBe emptyList()
+        }
+
+        should("sign the release with the key that the app names") {
+            // AGP reads the keystore only once all four values are set.
+            val signing = listOf("StoreFile=missing.jks", "StorePassword=any", "KeyAlias=any", "KeyPassword=any").map { "-Prelease$it" }
+
+            val result = runner(fixture(), ":app:validateSigningRelease", *signing.toTypedArray()).buildAndFail()
+
+            result.output shouldContain "missing.jks' not found for signing config 'release'"
         }
 
         should("pass the unchanged fixture") {
@@ -97,45 +108,149 @@ class BuildPluginsTest :
             val directory = fixture()
             val sources = directory.resolve("app/src/main/kotlin/de/lemke/fixture")
             val header = sources.resolve("Parity.kt").readText().substringBefore("package ")
-            // Only type resolution knows that `text` is nullable.
-            val initialOf = "fun initialOf(text: String?): Char = if (text == \"\") ' ' else text!!.first()\n"
-            sources.resolve("Initial.kt").writeText(header + "package de.lemke.fixture\n\n" + initialOf)
-            val engine = directory.resolve("engine/src/main/kotlin/de/lemke/fixture/engine")
-            engine.resolve("Initial.kt").writeText(header + "package de.lemke.fixture.engine\n\n" + initialOf)
-            directory.resolve("app/src/main/res/values/unlicensed.xml").writeText("<resources />\n")
-            directory.resolve("engine/build.gradle.kts").appendText("\nval   unformatted = 1\n")
-            val appScript = directory.resolve("app/build.gradle.kts")
-            appScript.appendText("\ndependencies {\n    implementation(libs.turbine)\n}\n")
-            sources.resolve("Unformatted.kt").writeText(header + "package de.lemke.fixture\n\nclass   Unformatted\n")
+
+            fun plant(
+                path: String,
+                code: String,
+            ) {
+                val file = directory.resolve(path)
+                file.parentFile.mkdirs()
+                val name = path.substringAfter("/kotlin/").substringBeforeLast('/').replace('/', '.')
+                file.writeText(header + "package $name\n\n" + code)
+            }
+
+            // Only type resolution knows that `text` is not nullable. Unlike `UnsafeCallOnNullableType`, the rule runs on tests.
+            fun nullAssertion(function: String) = "fun $function(text: String): Char = if (text == \"\") ' ' else text!!.first()\n"
+
+            val app = "app/src/main/kotlin/de/lemke/fixture"
+            val typed =
+                mapOf(
+                    "$app/MainInitial.kt" to nullAssertion("mainInitial"),
+                    "app/src/release/kotlin/de/lemke/fixture/ReleaseInitial.kt" to nullAssertion("releaseInitial"),
+                    "app/src/testShared/kotlin/de/lemke/fixture/SharedInitial.kt" to nullAssertion("sharedInitial"),
+                    "app/src/test/kotlin/de/lemke/fixture/TestInitial.kt" to nullAssertion("testInitial"),
+                    // Plain detekt, which the pre-commit hook runs, reports the empty block.
+                    "app/src/androidTest/kotlin/de/lemke/fixture/DeviceInitial.kt" to
+                        nullAssertion("deviceInitial") + "\nfun deviceIdle() {}\n",
+                    "app/src/testFixtures/kotlin/de/lemke/fixture/FixtureInitial.kt" to
+                        nullAssertion("fixtureInitial") + "\nfun fixtureIdle() {}\n",
+                    "engine/src/main/kotlin/de/lemke/fixture/engine/EngineInitial.kt" to nullAssertion("engineInitial"),
+                    "engine/src/test/kotlin/de/lemke/fixture/engine/EngineTestInitial.kt" to nullAssertion("engineTestInitial"),
+                    "benchmarks/src/main/kotlin/de/lemke/fixture/benchmarks/BenchmarkInitial.kt" to nullAssertion("benchmarkInitial"),
+                )
+            typed.forEach { (path, code) -> plant(path, code) }
+            // Only the shared detekt.yml switches `UnnecessaryLet` on.
+            plant("engine/src/main/kotlin/de/lemke/fixture/engine/Same.kt", "fun same(text: String): String = text.let { it }\n")
+            plant("$app/Unformatted.kt", "class   Unformatted\n")
+            sources.resolve("Unlicensed.kt").writeText("package de.lemke.fixture\n\nclass Unlicensed\n")
+            // Each name sits next to a Kover exclusion of generated code.
+            val handWritten =
+                listOf(
+                    "HiltParity",
+                    "ParityBuildConfig",
+                    "ParityFactory",
+                    "ParityHiltModules",
+                    "ParityImpl",
+                    "ParityMembersInjector",
+                    "ParityProvider",
+                )
+            plant("$app/HandWritten.kt", handWritten.joinToString("\n") { "class $it {\n    fun one(): Int = 1\n}\n" })
+
             val strings = directory.resolve("app/src/main/res/values/strings.xml")
+            val xmlHeader = strings.readText().substringBefore("<resources")
+            directory.resolve("app/src/main/res/values/unlicensed.xml").writeText("<resources />\n")
+            directory.resolve("app/src/main/res/values/trailing.xml").writeText("$xmlHeader<resources />   \n")
+            directory.resolve("app/src/main/res/values/unterminated.xml").writeText("$xmlHeader<resources />")
             strings.writeText(strings.readText().replace("</resources>", "    <string name=\"unused\">Unused</string>\n</resources>"))
+
+            directory.resolve("engine/build.gradle.kts").let { script ->
+                val plugin = "id(\"io.github.lemkinator.code-quality\")"
+                script.writeText(script.readText().replace(plugin, "$plugin\n    alias(libs.plugins.android.lint)"))
+                script.appendText("\nval   unformatted = 1\n")
+                // Only a test uses it.
+                script.appendText("\ndependencies {\n    implementation(libs.junit4)\n}\n")
+            }
+            plant(
+                "engine/src/test/kotlin/de/lemke/fixture/engine/Asserting.kt",
+                "import org.junit.Assert.assertEquals\n\nfun assertDoubled() = assertEquals(2, doubled(1))\n",
+            )
+            // Lint of :app reports this only through `checkDependencies`.
+            plant("engine/src/main/kotlin/de/lemke/fixture/engine/Storage.kt", "const val STORAGE = \"/sdcard/fixture\"\n")
+            directory.resolve("engine/unlicensed.gradle.kts").writeText("val unlicensed = 1\n")
+            directory
+                .resolve("app/build.gradle.kts")
+                .appendText("\ndependencies {\n    implementation(libs.turbine)\n    implementation(project(\":engine\"))\n}\n")
+            val shared = "kotlin.directories += \"src/testShared/kotlin\""
+            directory.resolve("app/build.gradle.kts").appendText(
+                "\nandroid {\n    sourceSets {\n        getByName(\"test\").$shared\n" +
+                    "        getByName(\"androidTest\").$shared\n    }\n}\n",
+            )
+            directory
+                .resolve("benchmarks/build.gradle.kts")
+                .appendText("\ndependencies {\n    annotationProcessor(libs.hilt.compiler)\n}\n")
 
             val result = runner(directory, *CHECKS, "--continue").buildAndFail()
 
-            val failing =
-                listOf(
-                    ":app:lintDebug",
-                    ":app:detektDebug",
-                    ":app:spotlessKotlinCheck",
-                    ":app:spotlessXmlCheck",
-                    ":app:koverVerifyDebug",
-                    ":engine:detektMain",
-                    ":spotlessKotlinGradleCheck",
-                    ":buildHealth",
-                )
-            failing.associateWith { result.task(it)?.outcome } shouldBe failing.associateWith { TaskOutcome.FAILED }
-            result.output shouldContain "unlicensed.xml"
-            val health = directory.resolve("build/reports/dependency-analysis/build-health-report.txt")
-            health.readText() shouldContain "implementation(libs.turbine)"
-            directory.resolve("app/build/reports/lint-results-debug.html").readText() shouldContain "UnusedResources"
-            result.output shouldContain "UnsafeCallOnNullableType"
-            Regex("(\\w+) covered percentage is \\S+, but expected minimum is 100")
-                .findAll(result.output)
-                .map { it.groupValues[1] }
-                .toSet() shouldBe setOf("instructions", "branches")
+            assertSoftly {
+                val failing =
+                    listOf(
+                        ":app:lintDebug",
+                        ":app:detekt",
+                        ":app:detektDebug",
+                        ":app:detektRelease",
+                        ":app:detektDebugUnitTest",
+                        ":app:detektDebugAndroidTest",
+                        ":app:detektDebugTestFixtures",
+                        ":app:spotlessKotlinCheck",
+                        ":app:spotlessXmlCheck",
+                        ":app:koverVerifyDebug",
+                        ":engine:detektMain",
+                        ":engine:detektTest",
+                        ":benchmarks:detektBenchmarkRelease",
+                        ":spotlessKotlinGradleCheck",
+                        ":buildHealth",
+                    )
+                failing.associateWith { result.task(it)?.outcome } shouldBe failing.associateWith { TaskOutcome.FAILED }
+
+                val outputLines = result.output.lines().map { it.replace('\\', '/') }
+                typed.keys.filterNot { path ->
+                    outputLines.any { "/${path.substringAfterLast('/')}:" in it && "[UnnecessaryNotNullOperator]" in it }
+                } shouldBe emptyList()
+                result.output shouldContain "UnnecessaryLet"
+                val plainDetekt = directory.resolve("app/build/reports/detekt/detekt.sarif").readText()
+                plainDetekt shouldContain "DeviceInitial.kt"
+                plainDetekt shouldContain "FixtureInitial.kt"
+
+                // The unlicensed files fail the same tasks, so each ktlint fault needs its own line.
+                result.output shouldContain "Unformatted.kt"
+                result.output shouldContain "+val·unformatted·=·1"
+                listOf("Unlicensed.kt", "unlicensed.xml", "trailing.xml", "unterminated.xml", "unlicensed.gradle.kts")
+                    .filterNot { it in result.output } shouldBe emptyList()
+
+                val lint = directory.resolve("app/build/reports/lint-results-debug.html").readText()
+                lint shouldContain "UnusedResources"
+                lint shouldContain "SdCardPath"
+
+                val coverage = directory.resolve("app/build/reports/kover/reportDebug.xml").readText()
+                handWritten.filterNot { "\"de/lemke/fixture/$it\"" in coverage } shouldBe emptyList()
+                Regex("(\\w+) covered percentage is \\S+, but expected minimum is 100")
+                    .findAll(result.output)
+                    .map { it.groupValues[1] }
+                    .toSet() shouldBe setOf("instructions", "branches")
+
+                // Each project holds one kind of advice, and only a failing severity marks its project.
+                val health = directory.resolve("build/reports/dependency-analysis/build-health-report.txt").readText()
+                health shouldContain "implementation(libs.turbine)"
+                health shouldContain "testImplementation(libs.junit4) (was implementation)"
+                val advice = directory.resolve("build/reports/dependency-analysis/build-health-report.json").readText()
+                Regex("\"projectPath\":\"([^\"]+)\"(?:(?!\"shouldFail\").)*\"shouldFail\":true")
+                    .findAll(advice)
+                    .map { it.groupValues[1] }
+                    .toSet() shouldBe setOf(":app", ":benchmarks", ":engine")
+            }
         }
 
-        should("rerun the unit tests after a source edit in any module, and not after another file changed") {
+        should("run the unit tests on the JUnit Platform, again only after a source edit, and fail on a red one") {
             val directory = fixture()
 
             fun unitTests() = runner(directory, ":app:testDebugUnitTest").build().task(":app:testDebugUnitTest")?.outcome
@@ -147,6 +262,20 @@ class BuildPluginsTest :
             val source = directory.resolve("benchmarks/src/main/kotlin/de/lemke/fixture/benchmarks/TargetPackage.kt")
             source.appendText("// ${System.nanoTime()}\n")
             unitTests() shouldBe TaskOutcome.SUCCESS
+
+            // JUnit 4 alone never finds a Kotest spec.
+            val parity = directory.resolve("app/src/test/kotlin/de/lemke/fixture/ParityTest.kt")
+            val red =
+                "import io.kotest.core.spec.style.ShouldSpec\n\n" +
+                    "class RedSpec : ShouldSpec({ should(\"be red\") { error(\"planted red test\") } })\n"
+            parity.resolveSibling("RedSpec.kt").writeText(parity.readText().substringBefore("import ") + red)
+            directory
+                .resolve("app/build.gradle.kts")
+                .appendText("\ndependencies {\n    testImplementation(libs.kotest.runner.junit5)\n}\n")
+            val result = runner(directory, ":app:testDebugUnitTest").buildAndFail()
+
+            result.task(":app:testDebugUnitTest")?.outcome shouldBe TaskOutcome.FAILED
+            result.output shouldContain "planted red test"
         }
 
         should("take the coverage floor that the app sets") {
@@ -162,11 +291,15 @@ class BuildPluginsTest :
         val CHECKS =
             arrayOf(
                 ":app:lintDebug",
+                ":app:detekt",
                 ":app:detektMain",
                 ":app:detektTest",
                 ":app:spotlessCheck",
+                ":app:koverXmlReportDebug",
                 ":app:koverVerifyDebug",
                 ":engine:detektMain",
+                ":engine:detektTest",
+                ":benchmarks:detektMain",
                 ":spotlessKotlinGradleCheck",
                 ":buildHealth",
             )
