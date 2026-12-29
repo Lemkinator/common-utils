@@ -15,12 +15,15 @@
  */
 package de.lemke.commonutils.ui.utils
 
+import android.content.ClipData
+import android.content.ClipDescription
 import android.content.Context
 import android.content.ContextWrapper
 import android.content.Intent
 import android.content.pm.PackageManager.PERMISSION_DENIED
 import android.content.pm.PackageManager.PERMISSION_GRANTED
 import android.net.Uri
+import android.os.Parcel
 import android.os.Process
 import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
@@ -32,6 +35,23 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 private val file: Uri = "content://files/document/42".toUri()
+
+private fun shared(type: String? = "application/octet-stream") = Intent(Intent.ACTION_SEND).setType(type)
+
+/** A sender can deliver a clip without items, which no constructor builds. */
+private fun emptyClipData(): ClipData {
+    val parcel = Parcel.obtain()
+    ClipDescription(null, arrayOf("application/octet-stream")).writeToParcel(parcel, 0)
+    parcel.writeTypedObject(null, 0)
+    parcel.writeInt(0)
+    parcel.setDataPosition(0)
+    return ClipData.CREATOR.createFromParcel(parcel).also { parcel.recycle() }
+}
+
+private fun sharedExtra(
+    uri: Uri = file,
+    type: String? = "application/octet-stream",
+) = shared(type).putExtra(Intent.EXTRA_STREAM, uri)
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [36])
@@ -63,6 +83,77 @@ class TappedFileRobolectricTest {
         Intent(Intent.ACTION_SEND).setData(file).tappedFile.shouldBeNull()
         Intent(Intent.ACTION_VIEW).tappedFile.shouldBeNull()
         Intent(Intent.ACTION_VIEW, file).addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY).tappedFile.shouldBeNull()
+    }
+
+    @Test
+    fun `a shared file of unknown type is a tapped file`() {
+        sharedExtra().tappedFile shouldBe file
+    }
+
+    @Test
+    fun `a shared file that is only in the clip data is a tapped file`() {
+        shared().apply { clipData = ClipData.newRawUri(null, file) }.tappedFile shouldBe file
+    }
+
+    @Test
+    fun `the shared extra counts before the clip data`() {
+        val intent = sharedExtra().apply { clipData = ClipData.newRawUri(null, "content://files/document/43".toUri()) }
+
+        intent.tappedFile shouldBe file
+    }
+
+    @Test
+    fun `a share of a wildcard type that covers unknown files is a tapped file`() {
+        sharedExtra(type = "*/*").tappedFile shouldBe file
+        sharedExtra(type = "application/*").tappedFile shouldBe file
+    }
+
+    @Test
+    fun `a share of another type or of no type is no tapped file`() {
+        listOf("text/plain", "image/jpeg", "application/pdf", "application/zip", null).forEach { type ->
+            sharedExtra(type = type).tappedFile.shouldBeNull()
+        }
+    }
+
+    @Test
+    fun `a shared link with a preview picture is no tapped file`() {
+        val intent =
+            shared("text/plain").putExtra(Intent.EXTRA_TEXT, "https://example.com").apply {
+                clipData = ClipData.newRawUri(null, file)
+            }
+
+        intent.tappedFile.shouldBeNull()
+    }
+
+    @Test
+    fun `a share without a file is no tapped file`() {
+        shared().tappedFile.shouldBeNull()
+        shared().apply { clipData = ClipData.newPlainText(null, "x") }.tappedFile.shouldBeNull()
+        shared().putExtra(Intent.EXTRA_STREAM, "x").tappedFile.shouldBeNull()
+    }
+
+    @Test
+    fun `a share with a clip without items is no tapped file`() {
+        val intent = shared().apply { clipData = emptyClipData() }
+
+        intent.clipData?.itemCount shouldBe 0
+        intent.tappedFile.shouldBeNull()
+    }
+
+    @Test
+    fun `a shared file address and a shared start from the recent apps are no tapped file`() {
+        sharedExtra("file:///data/data/app/x".toUri()).tappedFile.shouldBeNull()
+        sharedExtra().addFlags(Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY).tappedFile.shouldBeNull()
+    }
+
+    @Test
+    fun `several shared files are no tapped file`() {
+        val intent =
+            Intent(Intent.ACTION_SEND_MULTIPLE)
+                .setType("application/octet-stream")
+                .putParcelableArrayListExtra(Intent.EXTRA_STREAM, arrayListOf(file))
+
+        intent.tappedFile.shouldBeNull()
     }
 
     @Test

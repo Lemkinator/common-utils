@@ -318,6 +318,7 @@ An app opts in with:
 For an import from a tap on a file, an app adds a `VIEW` intent filter to its main activity and starts its settings
 screen with `Intent.putTappedFile`. `CommonUtilsSettingsActivity` then reads the file. An own settings screen calls
 `BackupStateHolder.onImportFilePicked` with `Intent.tappedFile` on its first creation.
+An app that takes shared files adds a second filter: `SEND` with `application/octet-stream` and no scheme.
 
 The save picker uses `application/octet-stream`, because SAF appends `.zip` to a title when the type is `application/zip`;
 the open picker accepts `application/zip` and `application/octet-stream`, and the import trusts only the manifest.
@@ -442,9 +443,9 @@ finish-then-start-next (`OnboardingUtils.kt`):
   last, commits `acceptedTosVersion` and starts the main activity. Returns a `LaunchOutcome`:
   on `Dropped` the step stays open and restores its controls.
 
-A tapped file (`Intent.tappedFile`: a `VIEW` of a `content` address) travels along the chain as the `data` of each step
-intent, with the right to read it (`Intent.putTappedFile`). A `Uri` in an extra carries no right. The main activity gets
-it as from a tap.
+A tapped file (`Intent.tappedFile`: a `VIEW` or a `SEND` of a `content` address) travels along the chain as the `data` of
+each step intent, with the right to read it (`Intent.putTappedFile`); from the first step on it is a `VIEW`. A `Uri` in an
+extra carries no right. The main activity gets it as from a tap.
 
 Why: each step is task root ⇒ predictive back = app exit, no main behind. Redirect
 before building main ⇒ no leak on first start. Commit only past the last step ⇒

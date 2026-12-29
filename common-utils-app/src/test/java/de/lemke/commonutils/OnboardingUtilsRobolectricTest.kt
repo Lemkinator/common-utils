@@ -298,6 +298,20 @@ class OnboardingUtilsRobolectricTest {
     }
 
     @Test
+    fun `onboardIfNeeded hands a shared file to OOBE as a view of it`() {
+        val share = Intent(Intent.ACTION_SEND).setType("application/octet-stream").putExtra(Intent.EXTRA_STREAM, tappedUri)
+        val a = appCompatActivity(share)
+
+        a.onboardIfNeeded(1, "1.0", settings)
+
+        val started = shadowOf(a).nextStartedActivity
+        started.component?.className shouldBe CommonUtilsOOBEActivity::class.java.name
+        started.action shouldBe "android.intent.action.VIEW"
+        started.data shouldBe tappedUri
+        started.flags and Intent.FLAG_GRANT_READ_URI_PERMISSION shouldBe Intent.FLAG_GRANT_READ_URI_PERMISSION
+    }
+
+    @Test
     fun `advanceOnboarding hands a tapped file to the next step`() {
         val a = stepWithTappedFile(AppCompatActivity::class.java, FragmentActivity::class.java)
 
