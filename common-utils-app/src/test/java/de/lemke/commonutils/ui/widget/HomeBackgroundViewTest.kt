@@ -1,0 +1,250 @@
+/*
+ * Copyright 2024-2026 Leonard Lemke
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package de.lemke.commonutils.ui.widget
+
+import android.app.Activity
+import android.app.ActivityManager
+import android.content.Intent
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.graphics.Color
+import android.os.Looper
+import android.os.PowerManager
+import android.view.View
+import androidx.core.graphics.createBitmap
+import androidx.core.view.isVisible
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.lemke.commonutils.DestroyActivitiesRule
+import de.lemke.commonutils.NoActionBarTestActivity
+import de.lemke.commonutils.track
+import io.kotest.matchers.booleans.shouldBeFalse
+import io.kotest.matchers.booleans.shouldBeTrue
+import io.kotest.matchers.doubles.shouldBeBetween
+import io.kotest.matchers.doubles.shouldBeGreaterThan
+import io.kotest.matchers.doubles.shouldBeLessThan
+import io.kotest.matchers.shouldBe
+import java.time.Clock
+import java.time.Duration
+import java.time.Instant
+import java.time.ZoneId
+import java.time.ZoneOffset
+import kotlin.math.abs
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.Robolectric
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.android.controller.ActivityController
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowUiAutomation
+
+private const val WIDTH = 100
+private const val HEIGHT = 220
+
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [36])
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class HomeBackgroundViewTest {
+    @get:Rule
+    val destroyActivities = DestroyActivitiesRule()
+
+    private val controller: ActivityController<NoActionBarTestActivity> =
+        Robolectric.buildActivity(NoActionBarTestActivity::class.java)
+
+    private fun showPage(clock: Clock = clockAt("12:00:00")): HomeBackgroundView {
+        val activity: Activity = controller.setup().track(destroyActivities).get()
+        return HomeBackgroundView(activity).also {
+            it.clock = clock
+            activity.setContentView(it)
+            shadowOf(Looper.getMainLooper()).idle()
+        }
+    }
+
+    private fun HomeBackgroundView.picture(): Bitmap {
+        layout(0, 0, WIDTH, HEIGHT)
+        return createBitmap(WIDTH, HEIGHT).also { draw(Canvas(it.apply { eraseColor(Color.WHITE) })) }
+    }
+
+    /** The controller stops an activity but, unlike the system, leaves its window visible. */
+    private fun hidePage() {
+        controller.pause().stop()
+        controller
+            .get()
+            .window.decorView.isVisible = false
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    private fun showPageAgain() {
+        controller.restart().start().resume()
+        controller
+            .get()
+            .window.decorView.isVisible = true
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+
+    /** True if the view asks for a new picture on its own within 100 ms. */
+    private fun HomeBackgroundView.moves(): Boolean {
+        shadowOf(Looper.getMainLooper()).idle()
+        picture()
+        isDirty.shouldBeFalse()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+        return isDirty
+    }
+
+    /** The middle of the strongest pixel over one round, as shares of width and height. */
+    private fun HomeBackgroundView.lightAt(hour: String): Pair<Double, Double> {
+        val brightest =
+            (0 until 14).map { second ->
+                clock = clockAt("$hour:00:${second.toString().padStart(2, '0')}")
+                val picture = picture()
+                (0 until WIDTH * HEIGHT).maxBy { abs(Color.luminance(picture.getPixel(it % WIDTH, it / WIDTH)) - 1f) }
+            }
+        return brightest.map { it % WIDTH }.average() / WIDTH to brightest.map { it / WIDTH }.average() / HEIGHT
+    }
+
+    @Test
+    fun `morning light is low on the left`() {
+        val (x, y) = showPage().lightAt("07")
+        x shouldBeLessThan 0.5
+        y shouldBeGreaterThan 0.5
+    }
+
+    @Test
+    fun `day light is high in the middle`() {
+        val (x, y) = showPage().lightAt("12")
+        x.shouldBeBetween(0.3, 0.7, 0.0)
+        y shouldBeLessThan 0.4
+    }
+
+    @Test
+    fun `evening light is low on the right`() {
+        val (x, y) = showPage().lightAt("19")
+        x shouldBeGreaterThan 0.5
+        y shouldBeGreaterThan 0.5
+    }
+
+    @Test
+    fun `night light is high on the right`() {
+        val (x, y) = showPage().lightAt("23")
+        x shouldBeGreaterThan 0.5
+        y shouldBeLessThan 0.4
+    }
+
+    @Test
+    fun `a corner far from the light keeps the background of the page`() {
+        showPage(clockAt("23:00:00")).picture().getPixel(0, HEIGHT - 1) shouldBe Color.WHITE
+    }
+
+    @Test
+    fun `the light moves with the clock and draws the same picture at the same time`() {
+        val view = showPage(clockAt("12:00:00"))
+        val first = view.picture()
+
+        view.clock = clockAt("12:00:02")
+        view.picture().sameAs(first).shouldBeFalse()
+        view.clock = clockAt("12:00:00")
+        view.picture().sameAs(first).shouldBeTrue()
+    }
+
+    @Test
+    fun `the time of day is read again when the page becomes visible`() {
+        val clock = SettableClock(Instant.parse("2026-12-30T12:00:00Z"))
+        val view = showPage(clock)
+        clock.now = Instant.parse("2026-12-30T23:00:00Z")
+        val night = HomeBackgroundView(controller.get()).also { it.clock = clockAt("23:00:00") }.picture()
+        view.picture().sameAs(night).shouldBeFalse()
+
+        hidePage()
+        showPageAgain()
+
+        view.picture().sameAs(night).shouldBeTrue()
+    }
+
+    @Test
+    fun `a visible page asks for the next picture`() {
+        showPage().moves().shouldBeTrue()
+    }
+
+    @Test
+    fun `a hidden view rests until it is shown again`() {
+        val view = showPage()
+
+        view.isVisible = false
+        view.moves().shouldBeFalse()
+
+        view.isVisible = true
+        view.moves().shouldBeTrue()
+    }
+
+    @Test
+    fun `a page in the background rests`() {
+        val view = showPage()
+
+        hidePage()
+
+        view.moves().shouldBeFalse()
+    }
+
+    @Test
+    fun `the light stands still while animations are off`() {
+        ShadowUiAutomation.setAnimationScaleCompat(0f)
+
+        showPage().moves().shouldBeFalse()
+    }
+
+    @Test
+    fun `the light stands still in power saving mode and moves again after it`() {
+        val view = showPage()
+
+        setPowerSaveMode(true)
+        view.moves().shouldBeFalse()
+
+        setPowerSaveMode(false)
+        view.moves().shouldBeTrue()
+    }
+
+    @Test
+    fun `the light stands still on a device with little memory`() {
+        shadowOf(controller.get().getSystemService(ActivityManager::class.java)).setIsLowRamDevice(true)
+
+        showPage().moves().shouldBeFalse()
+    }
+
+    @Test
+    fun `a screen reader skips the light`() {
+        showPage().importantForAccessibility shouldBe View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
+    private fun setPowerSaveMode(on: Boolean) {
+        val activity = controller.get()
+        shadowOf(activity.getSystemService(PowerManager::class.java)).setIsPowerSaveMode(on)
+        activity.sendBroadcast(Intent(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED))
+        shadowOf(Looper.getMainLooper()).idle()
+    }
+}
+
+private fun clockAt(time: String): Clock = Clock.fixed(Instant.parse("2026-12-30T${time}Z"), ZoneOffset.UTC)
+
+private class SettableClock(
+    var now: Instant,
+) : Clock() {
+    override fun getZone(): ZoneId = ZoneOffset.UTC
+
+    override fun withZone(zone: ZoneId): Clock = Clock.fixed(now, zone)
+
+    override fun instant(): Instant = now
+}

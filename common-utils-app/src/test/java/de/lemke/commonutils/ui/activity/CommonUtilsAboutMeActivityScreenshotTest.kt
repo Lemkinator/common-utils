@@ -23,7 +23,7 @@ import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
-import de.lemke.commonutils.pinLottieAnimationsToFirstFrame
+import de.lemke.commonutils.pinLottieAnimations
 import de.lemke.commonutils.ui.utils.setupCommonUtilsAboutMeActivity
 import org.junit.After
 import org.junit.Before
@@ -52,7 +52,7 @@ class CommonUtilsAboutMeActivityScreenshotTest {
     @Test
     fun aboutMeActivity_default() {
         ActivityScenario.launch(CommonUtilsAboutMeActivity::class.java).use { scenario ->
-            scenario.onActivity { (it.window.decorView as ViewGroup).pinLottieAnimationsToFirstFrame() }
+            scenario.onActivity { (it.window.decorView as ViewGroup).pinLottieAnimations() }
             onView(isRoot()).captureRoboImage("src/test/screenshots/about_me_default.png")
         }
     }
@@ -61,7 +61,7 @@ class CommonUtilsAboutMeActivityScreenshotTest {
     @Config(qualifiers = "+night")
     fun aboutMeActivity_default_dark() {
         ActivityScenario.launch(CommonUtilsAboutMeActivity::class.java).use { scenario ->
-            scenario.onActivity { (it.window.decorView as ViewGroup).pinLottieAnimationsToFirstFrame() }
+            scenario.onActivity { (it.window.decorView as ViewGroup).pinLottieAnimations() }
             onView(isRoot()).captureRoboImage("src/test/screenshots/about_me_default_dark.png")
         }
     }

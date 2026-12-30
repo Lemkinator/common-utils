@@ -21,6 +21,8 @@ import android.view.View
 import android.widget.TextView
 import androidx.core.content.withStyledAttributes
 import androidx.core.view.isVisible
+import androidx.core.widget.NestedScrollView
+import androidx.core.widget.SeslScrollable
 import com.airbnb.lottie.LottieAnimationView
 import de.lemke.commonutils.R
 import de.lemke.commonutils.ui.utils.DEFAULT_LOTTIE_DELAY
@@ -39,6 +41,9 @@ public class NoEntryView @JvmOverloads constructor(
 
     /** The label displayed below the animation. */
     public val textView: TextView by lazy { findViewById(R.id.noEntryText) }
+
+    /** The scrolling content, for a page that lets it scroll behind its floating bars. */
+    public val scrollingView: SeslScrollable by lazy { findViewById<NestedScrollView>(R.id.noEntryScrollView) }
 
     init {
         inflate(context, R.layout.widget_no_entry_view, this)

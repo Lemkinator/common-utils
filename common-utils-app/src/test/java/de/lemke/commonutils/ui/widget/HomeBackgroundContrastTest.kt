@@ -1,0 +1,82 @@
+/*
+ * Copyright 2024-2026 Leonard Lemke
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     https://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+package de.lemke.commonutils.ui.widget
+
+import android.content.Context
+import android.graphics.Bitmap
+import android.graphics.Canvas
+import android.view.ContextThemeWrapper
+import androidx.core.graphics.ColorUtils
+import androidx.core.graphics.createBitmap
+import androidx.core.graphics.toColorInt
+import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.google.android.material.color.MaterialColors
+import de.lemke.commonutils.R
+import dev.oneuiproject.oneui.ktx.getRoundedCornerColor
+import io.kotest.assertions.withClue
+import io.kotest.matchers.doubles.shouldBeGreaterThanOrEqual
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+private const val WIDTH = 60
+private const val HEIGHT = 132
+
+@RunWith(AndroidJUnit4::class)
+@Config(sdk = [36])
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+class HomeBackgroundContrastTest {
+    private val context: Context = ContextThemeWrapper(ApplicationProvider.getApplicationContext(), R.style.CommonUtils_AppTheme)
+
+    private val appColors =
+        listOf("#F48FB1", "#8766C5", "#BF5B36", "#E58A63", "#808080").associateWith { it.toColorInt() } +
+            (0 until 360 step 15).associate { "hue $it" to ColorUtils.HSLToColor(floatArrayOf(it.toFloat(), 0.7f, 0.5f)) }
+
+    @Test
+    fun `text on the light theme is readable at every time of day`() = assertReadable(night = false)
+
+    @Test
+    @Config(qualifiers = "+night")
+    fun `text on the dark theme is readable at every time of day`() = assertReadable(night = true)
+
+    private fun assertReadable(night: Boolean) {
+        val bitmap = createBitmap(WIDTH, HEIGHT)
+        val textColors =
+            listOf(
+                MaterialColors.getColor(context, android.R.attr.textColorPrimary, "no primary text color"),
+                context.getColor(R.color.commonutils_primary_text_icon_color_themed),
+            )
+        for ((name, primary) in appColors) {
+            for (dayLight in DayLight.entries) {
+                val painter = DayLightPainter(primary, dayLight, night)
+                val colors = (0 until 8).flatMap { bitmap.colorsOf(painter, millis = it * 1_750L) }.distinct()
+                val worst = textColors.minOf { text -> colors.minOf { ColorUtils.calculateContrast(text, it) } }
+                withClue("$name, $dayLight, night=$night") { worst shouldBeGreaterThanOrEqual 4.5 }
+            }
+        }
+    }
+
+    private fun Bitmap.colorsOf(
+        painter: DayLightPainter,
+        millis: Long,
+    ): List<Int> {
+        eraseColor(context.getRoundedCornerColor())
+        painter.draw(Canvas(this), width, height, millis)
+        return IntArray(width * height).also { getPixels(it, 0, width, 0, 0, width, height) }.distinct()
+    }
+}
