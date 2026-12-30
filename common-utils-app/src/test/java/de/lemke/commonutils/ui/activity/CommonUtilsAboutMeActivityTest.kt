@@ -474,6 +474,18 @@ class CommonUtilsAboutMeActivityTest {
     }
 
     @Test
+    @Config(sdk = [29], qualifiers = "w360dp-h616dp-port-hdpi")
+    fun `the header is visible on a low screen before Android 15`() {
+        val activity = launchActivity()
+
+        activity.findViewById<View>(R.id.aboutHeaderIcon).alphaOnPage() shouldBe 1f
+        activity.findViewById<View>(R.id.aboutBottomContainer).alpha shouldBe 0f
+        activity.onBackPressedDispatcher.hasEnabledCallbacks().shouldBeFalse()
+    }
+
+    private fun View.alphaOnPage(): Float = generateSequence(this) { it.parent as? View }.fold(1f) { alpha, view -> alpha * view.alpha }
+
+    @Test
     fun `back press while expanded finishes the activity`() {
         val activity = launchActivity()
         activity.setAppBarOffset(0)

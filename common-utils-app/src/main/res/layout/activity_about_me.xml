@@ -21,7 +21,7 @@
     android:layout_height="match_parent"
     android:background="?roundedCornerColor">
 
-    <com.google.android.material.appbar.AppBarLayout
+    <de.lemke.commonutils.ui.widget.CustomHeightAppBarLayout
         android:id="@+id/aboutAppBar"
         style="?attr/appBarLayoutStyle"
         android:layout_width="match_parent"
@@ -136,7 +136,7 @@
 
         </com.google.android.material.appbar.CollapsingToolbarLayout>
 
-    </com.google.android.material.appbar.AppBarLayout>
+    </de.lemke.commonutils.ui.widget.CustomHeightAppBarLayout>
 
     <LinearLayout
         android:id="@+id/aboutBottomContainer"
