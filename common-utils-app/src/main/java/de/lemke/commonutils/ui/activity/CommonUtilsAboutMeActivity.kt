@@ -40,11 +40,10 @@ import de.lemke.commonutils.ui.utils.requireSupportActionBar
 import de.lemke.commonutils.ui.utils.sendEmailAboutMe
 import de.lemke.commonutils.ui.utils.shareApp
 import de.lemke.commonutils.ui.utils.showOnce
-import dev.oneuiproject.oneui.ktx.isInMultiWindowModeCompat
 import dev.oneuiproject.oneui.ktx.semSetToolTipText
 import dev.oneuiproject.oneui.ktx.setEnableRecursive
 import dev.oneuiproject.oneui.utils.DeviceLayoutUtil.isPortrait
-import dev.oneuiproject.oneui.widget.AdaptiveCoordinatorLayout.Companion.MARGIN_PROVIDER_ADP_DEFAULT
+import dev.oneuiproject.oneui.widget.AdaptiveCoordinatorLayout.Companion.DEFAULT_SIDE_INSET_STRATEGY
 import kotlin.math.abs
 import dev.oneuiproject.oneui.design.R as designR
 
@@ -57,7 +56,7 @@ public class CommonUtilsAboutMeActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityAboutMeBinding.inflate(layoutInflater)
-        binding.root.configureAdaptiveMargin(MARGIN_PROVIDER_ADP_DEFAULT, binding.aboutBottomContainer)
+        binding.root.setSideInsetStrategy(DEFAULT_SIDE_INSET_STRATEGY, binding.aboutBottomContainer)
         setContentView(binding.root)
         applyInsetIfNeeded()
         setupToolbar()
@@ -98,7 +97,7 @@ public class CommonUtilsAboutMeActivity : AppCompatActivity() {
 
     @SuppressLint("RestrictedApi")
     private fun refreshAppBar(config: Configuration) {
-        if (config.orientation != ORIENTATION_LANDSCAPE && !isInMultiWindowModeCompat) {
+        if (config.orientation != ORIENTATION_LANDSCAPE && !isInMultiWindowMode) {
             binding.aboutAppBar.apply {
                 seslSetCustomHeightProportion(true, EXPANDED_HEIGHT_PROPORTION)
                 addOnOffsetChangedListener(appBarListener)
@@ -205,7 +204,7 @@ public class CommonUtilsAboutMeActivity : AppCompatActivity() {
     }
 
     private fun updateBackEligibility() {
-        backCallback.isEligible = isPortrait(resources.configuration) && !isInMultiWindowModeCompat
+        backCallback.isEligible = isPortrait(resources.configuration) && !isInMultiWindowMode
     }
 
     public companion object {

@@ -118,7 +118,7 @@ internal fun Activity.launchPopOver(
         startPopOverActivity(page, popOverOptions)
     }
 
-// A pop-over has a smallest width of 360dp, so the width check alone misses a launch from inside one.
+// A pop-over has a smallest width of 400dp, so the width check alone misses a launch from inside one.
 private fun Activity.startsPopOver(windowKind: WindowKind): Boolean = windowKind == WindowKind.PopOver || showsPopOver()
 
 // One UI starts a pop-over only in a task whose smallest width is at least 600dp.

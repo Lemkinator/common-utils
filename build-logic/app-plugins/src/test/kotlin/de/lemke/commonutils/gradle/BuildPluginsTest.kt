@@ -31,7 +31,7 @@ import org.gradle.testkit.runner.TaskOutcome
  * Runs the four published plugins on the fixture app in `src/test/resources/fixture`, with the version catalog and the
  * check configuration of this repository. Planted faults cover lint, typed detekt (every module), Spotless (Kotlin,
  * XML, build scripts), the Kover floor and exclusions, dependency analysis and the unit tests. Release signing, the R8
- * rules of the release and the dropped barcode scanner have their own expectations.
+ * rules of the release and the SESL core have their own expectations.
  */
 class BuildPluginsTest :
     ShouldSpec({
@@ -110,40 +110,52 @@ class BuildPluginsTest :
             result.output shouldContain "missing.jks' not found for signing config 'release'"
         }
 
-        should("drop the barcode scanner that oneui-design brings in") {
+        should("take the SESL core for the core-ktx that a library asks for") {
             val directory = fixture()
+
             // Only the module graph is read, so a POM stands in for each artifact and none needs to exist.
-            val scanner =
-                listOf(
-                    "androidx.camera:camera-core",
-                    "com.google.mlkit:barcode-scanning",
-                    "com.google.android.gms:play-services-mlkit-barcode-scanning",
-                )
-            val kept = "com.google.android.gms:play-services-base"
-            val dependencies =
-                (scanner + kept).joinToString("") {
-                    val (group, name) = it.split(':')
-                    "<dependency><groupId>$group</groupId><artifactId>$name</artifactId><version>0-fixture</version></dependency>"
+            fun stub(
+                module: String,
+                vararg dependencies: String,
+            ) {
+                fun coordinates(notation: String): String {
+                    val (group, name, version) = notation.split(':')
+                    return "<groupId>$group</groupId><artifactId>$name</artifactId><version>$version</version>"
                 }
-            val pom = directory.resolve("stubs/io/github/tribalfs/oneui-design/0-fixture/oneui-design-0-fixture.pom")
-            pom.parentFile.mkdirs()
-            pom.writeText(
-                "<project><modelVersion>4.0.0</modelVersion><groupId>io.github.tribalfs</groupId>" +
-                    "<artifactId>oneui-design</artifactId><version>0-fixture</version>" +
-                    "<dependencies>$dependencies</dependencies></project>",
-            )
+                val (group, name, version) = module.split(':')
+                val pom = directory.resolve("stubs/${group.replace('.', '/')}/$name/$version/$name-$version.pom")
+                pom.parentFile.mkdirs()
+                pom.writeText(
+                    "<project><modelVersion>4.0.0</modelVersion>${coordinates(module)}<dependencies>" +
+                        dependencies.joinToString("") { "<dependency>${coordinates(it)}</dependency>" } +
+                        "</dependencies></project>",
+                )
+            }
+            stub("sesl.androidx.core:core:2-fixture")
+            stub("fixture:third-party:1", "androidx.core:core:1-fixture", "androidx.core:core-ktx:1-fixture")
             directory
                 .resolve("settings.gradle.kts")
                 .appendText("\ndependencyResolutionManagement.repositories.maven { url = uri(\"stubs\") }\n")
-            directory
-                .resolve("app/build.gradle.kts")
-                .appendText("\ndependencies {\n    implementation(\"io.github.tribalfs:oneui-design:0-fixture\")\n}\n")
+            directory.resolve("app/build.gradle.kts").appendText(
+                """
 
-            val output = runner(directory, ":app:dependencies", "--configuration", "releaseRuntimeClasspath").build().output
+                val cores = configurations.create("cores")
+                dependencies {
+                    "cores"("sesl.androidx.core:core:2-fixture")
+                    "cores"("fixture:third-party:1")
+                }
+                cores.incoming.resolutionResult.allComponents { println("resolved: ${'$'}id") }
+                cores.incoming.resolutionResult.allComponents {
+                    variants.flatMap { it.capabilities }.forEach { println("provided: ${'$'}{it.group}:${'$'}{it.name}") }
+                }
+                """.trimIndent(),
+            )
 
-            output shouldContain "io.github.tribalfs:oneui-design:0-fixture"
-            output shouldContain kept
-            scanner.filter { it in output } shouldBe emptyList()
+            val lines = runner(directory, ":app:help").build().output.lines()
+
+            lines.filter { it.startsWith("resolved: ") && "core" in it } shouldBe listOf("resolved: sesl.androidx.core:core:2-fixture")
+            lines.filter { it.startsWith("provided: androidx.core:") }.distinct() shouldContainExactlyInAnyOrder
+                listOf("provided: androidx.core:core", "provided: androidx.core:core-ktx")
         }
 
         should("pass the unchanged fixture") {

@@ -41,7 +41,8 @@
         android:layout_height="wrap_content"
         android:layout_margin="24dp"
         android:orientation="vertical"
-        app:layout_location="footer">
+        app:layout_fillFloatingWidth="true"
+        app:layout_location="bottom_floating">
 
         <LinearLayout
             android:id="@+id/oobeIntroFooterTosContainer"

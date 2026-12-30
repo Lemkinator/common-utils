@@ -71,8 +71,8 @@ See `gradle/libs.versions.toml` for SDK and language versions.
   testShared, androidTest and testFixtures, `:engine` main and test, `:benchmarks` main), the shared `detekt.yml`,
   Spotless (Kotlin, XML, build scripts), the Kover floor and the hand-written names next to its exclusions, the three
   failing severities of the dependency analysis and a red unit test. It expects the release signing key that the app
-  names, R8 and resource shrinking with both rule files in the release, and no camera or ML Kit dependency from
-  `oneui-design`. A new check or guarding setting gets a planted fault or a literal expectation there.
+  names, R8 and resource shrinking with both rule files in the release, and the SESL core in place of
+  `androidx.core:core-ktx`. A new check or guarding setting gets a planted fault or a literal expectation there.
 - Each published module has its own ABI dump (`common-utils-app/api`, `common-utils-android/api`, `common-utils-backup/api`) and Kover floor.
   `:common-utils-app` declares an internal `NoCoverage` annotation.
   `:common-utils-backup` checks its ABI with the validation of the Kotlin Gradle plugin, for jvm and klib.

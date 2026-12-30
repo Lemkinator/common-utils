@@ -57,7 +57,6 @@ class AndroidAppPlugin : Plugin<Project> {
             letBenchmarksSkipFirstRun()
             useJvmDefaultMethods()
             useSeslForks()
-            removeBarcodeScanner()
             analyzeEachSourceSetOnce()
             configureBaselineProfile()
             configureScreenshots()
