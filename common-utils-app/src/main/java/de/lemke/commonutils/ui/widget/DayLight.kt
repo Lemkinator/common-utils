@@ -153,8 +153,8 @@ internal const val MAIN_HEIGHT = 1.05f
 /** The time in which the main light runs once around its anchor. */
 internal const val ROUND_MILLIS = 14_000L
 
-/** The pause between two pictures. */
-internal const val FRAME_MILLIS = 33L
+/** The pause between two pictures. Each one makes the system draw the whole page again; a longer pause shows steps in the dark theme. */
+internal const val FRAME_MILLIS = 100L
 
 /** The share of [DayLight.opacity] that the dark theme keeps. */
 internal const val DARK_OPACITY = 0.62f

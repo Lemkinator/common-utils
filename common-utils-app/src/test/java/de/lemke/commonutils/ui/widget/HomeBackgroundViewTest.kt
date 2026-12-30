@@ -204,6 +204,20 @@ class HomeBackgroundViewTest {
     }
 
     @Test
+    fun `a visible page draws ten pictures in a second`() {
+        val view = showPage()
+        view.picture()
+
+        val pictures =
+            (1..100).count {
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(10))
+                view.isDirty.also { isDue -> if (isDue) view.picture() }
+            }
+
+        pictures shouldBe 10
+    }
+
+    @Test
     fun `a hidden view rests until it is shown again`() {
         val view = showPage()
 
