@@ -14,6 +14,10 @@ public final class de/lemke/commonutils/ClassBodyOrderKt {
 	public static final fun assertClassBodyOrder (Lcom/lemonappdev/konsist/api/container/KoScope;)V
 }
 
+public final class de/lemke/commonutils/ColorOnPrimaryCheckKt {
+	public static final fun startColorOnPrimaryCheck (Landroid/content/Context;)V
+}
+
 public final class de/lemke/commonutils/CommonUtilsTypeExtensionsKt {
 	public static final fun assertNoCommonUtilsTypeExtensions (Lcom/lemonappdev/konsist/api/container/KoScope;)V
 }
