@@ -117,6 +117,24 @@ class CommonUtilsOOBEActivityTest {
     }
 
     @Test
+    fun `the page adds no padding in a window that fits the system bars itself`() {
+        val controller = Robolectric.buildActivity(CommonUtilsOOBEActivity::class.java).track(destroyActivities)
+        controller
+            .get()
+            .window.decorView.fitsSystemWindows = true
+        controller.setup()
+        shadowOf(Looper.getMainLooper()).idle()
+        val activity = controller.get()
+
+        ViewCompat.dispatchApplyWindowInsets(
+            activity.page,
+            WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.systemBars(), Insets.of(11, 22, 33, 44)).build(),
+        )
+
+        activity.page.paddingBottom shouldBe 0
+    }
+
+    @Test
     fun `the header shows the icon, the name and the description of the app`() {
         val activity = launchActivity()
 
