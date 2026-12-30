@@ -174,6 +174,11 @@ boundaries. The KDoc lists the forms it detects and the inferred-type cases it m
   from an activity that is itself a pop-over (`WindowKind.PopOver`) starts a pop-over page, so `shouldBePopOverFromPopOverTo` holds there.
 - `idleMainLooper`, `awaitMainLooperUntil`, `ActivityScenario.read` and `returnFromLaunchedScreen` (Robolectric);
   `ActivityScenario.waitUntil` and `RecyclerView.isSettled` (instrumented).
+- `XmlPullParser.readPaletteMetadata()` — the entries of an app's `meta_<app>.xml`, from the built resource or from the source file
+  of another build type. Needs no test library.
+- `Activity.tapHomeSearchPill()` — taps the pill of `ToolbarLayout.showHomeSearchView`; it fails without a visible pill.
+- `SynchronousLottieRule` and `ViewGroup.pinLottieAnimations(progress)` — a screenshot always holds the same Lottie frame. The
+  face of `NoEntryView` is transparent at frame 0, so pin it at 0.5. The rule needs JUnit 4.
 - `ViewModel.clearForTest()` — cancels `viewModelScope` and calls `onCleared`.
 
 **Robolectric + JUnit 5**: See the shared Robolectric/JUnit 5 policy in
@@ -257,7 +262,7 @@ Code is organized into:
   `setupCommonUtilsAboutActivity`, `ActivityUtils.kt`): call each in `Application.onCreate`. A screen that the system recreates
   after process death reads the setup when it is created, so a later call misses it. The About Me share action reads
   its callback at tap time, so a later call applies there.
-- **UI Widgets** (`ui/widget/`): `NoEntryView`.
+- **UI Widgets** (`ui/widget/`): `NoEntryView`, `HomeBackgroundView`.
 - **Data layer** (`data/`): `SettingsRepository.kt`
   (SharedPreferences-backed app settings) and `DelegatesAdvanced.kt`
   (type-safe `ReadWriteProperty` delegates for preferences).
