@@ -16,6 +16,9 @@
 -->
 <resources>
 
+    <!-- Text and icons on a surface in colorPrimary. Black or white if the color of the theme is not readable there. -->
+    <attr name="commonutilsColorOnPrimary" format="color" />
+
     <declare-styleable name="NoEntryView">
         <!-- No entry text to display. -->
         <attr name="noEntryText" format="string" />

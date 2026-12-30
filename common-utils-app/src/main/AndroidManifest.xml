@@ -26,6 +26,11 @@
         <activity
             android:name=".ui.activity.CommonUtilsSettingsActivity"
             android:configChanges="orientation|screenLayout|screenSize" />
+
+        <provider
+            android:name=".ui.utils.ColorOnPrimaryProvider"
+            android:authorities="${applicationId}.commonutils.color-on-primary"
+            android:exported="false" />
     </application>
 
 </manifest>

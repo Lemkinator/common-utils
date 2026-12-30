@@ -18,6 +18,21 @@
 
     <style name="CommonUtils.AppTheme" parent="OneUITheme">
         <item name="colorPrimary">@color/primary_color_themed</item>
+        <item name="commonutilsColorOnPrimary">@color/oui_des_btn_contained_primary_text</item>
+    </style>
+
+    <style name="ThemeOverlay.CommonUtils.BlackOnPrimary" parent="">
+        <item name="commonutilsColorOnPrimary">@android:color/black</item>
+    </style>
+
+    <style name="ThemeOverlay.CommonUtils.WhiteOnPrimary" parent="">
+        <item name="commonutilsColorOnPrimary">@android:color/white</item>
+    </style>
+
+    <!-- Overrides the style of the design library, whose text color is fixed. Its own layouts use it too. -->
+    <style name="OneUI.ContainedPrimaryColorButtonTheme" parent="@style/OneUI.ContainedButtonTheme">
+        <item name="android:textColor">?attr/commonutilsColorOnPrimary</item>
+        <item name="colorButtonNormal">@color/oui_des_enabled_disabled_primary_color_selector</item>
     </style>
 
 
