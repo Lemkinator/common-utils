@@ -38,6 +38,7 @@ import de.lemke.commonutils.ui.utils.advanceOnboarding
 import de.lemke.commonutils.ui.utils.onboardingContext
 import de.lemke.commonutils.ui.utils.showTosDialogOnce
 import de.lemke.commonutils.ui.utils.singleLaunchSuspending
+import de.lemke.commonutils.ui.utils.toSquircleBitmap
 import dev.oneuiproject.oneui.widget.OnboardingTipsItemView
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
@@ -67,7 +68,8 @@ public class CommonUtilsOOBEActivity : AppCompatActivity() {
     }
 
     private fun initHeader() {
-        binding.oobeIcon.setImageDrawable(applicationInfo.loadIcon(packageManager))
+        val iconSize = resources.getDimensionPixelSize(R.dimen.commonutils_oobe_icon_size)
+        binding.oobeIcon.setImageBitmap(applicationInfo.loadIcon(packageManager).toSquircleBitmap(iconSize))
         binding.oobeTitle.text = applicationInfo.loadLabel(packageManager)
         ViewCompat.setAccessibilityHeading(binding.oobeTitle, true)
     }
