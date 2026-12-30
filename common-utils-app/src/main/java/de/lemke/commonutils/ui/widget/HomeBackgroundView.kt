@@ -47,10 +47,16 @@ public class HomeBackgroundView @JvmOverloads constructor(
     attrs: AttributeSet? = null,
     defStyleAttr: Int = 0,
 ) : View(context, attrs, defStyleAttr) {
-    /** Gives the time of day, read each time the page becomes visible, and the place of the light. */
-    public var clock: Clock = Clock.systemDefaultZone()
+    private var ownClock: Clock? = null
+
+    /**
+     * Gives the time of day, read each time the page becomes visible, and the place of the light. The default follows the time
+     * zone of the phone.
+     */
+    public var clock: Clock
+        get() = ownClock ?: Clock.systemDefaultZone()
         set(value) {
-            field = value
+            ownClock = value
             painter = createPainter()
             invalidate()
         }

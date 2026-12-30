@@ -49,6 +49,7 @@ import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
+import java.util.TimeZone
 import kotlin.math.abs
 import org.junit.Rule
 import org.junit.Test
@@ -156,6 +157,20 @@ class HomeBackgroundViewTest {
     @Test
     fun `a corner far from the light keeps the background of the page`() {
         showPage(clockAt("23:00:00")).picture().getPixel(0, HEIGHT - 1) shouldBe Color.WHITE
+    }
+
+    @Test
+    fun `the default clock follows a change of the time zone`() {
+        val zone = TimeZone.getDefault()
+        try {
+            TimeZone.setDefault(TimeZone.getTimeZone("Asia/Tokyo"))
+            val view = HomeBackgroundView(controller.get())
+            TimeZone.setDefault(TimeZone.getTimeZone("America/Lima"))
+
+            view.clock.zone shouldBe ZoneId.of("America/Lima")
+        } finally {
+            TimeZone.setDefault(zone)
+        }
     }
 
     @Test
