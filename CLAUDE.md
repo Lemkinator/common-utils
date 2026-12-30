@@ -265,6 +265,7 @@ Code is organized into:
   after process death reads the setup when it is created, so a later call misses it. The About Me share action reads
   its callback at tap time, so a later call applies there.
 - **UI Widgets** (`ui/widget/`): `NoEntryView`, `HomeBackgroundView`.
+- **Page parts**: `setupAdaptiveNavigation` and `badgeOnAppUpdate` (`DrawerUtils.kt`), `FloatingPreferenceFragment`.
 - **Text on the primary color** (`ColorOnPrimaryProvider.kt`): use `ButtonStyle.Colored` or `?attr/commonutilsColorOnPrimary`, never a
   fixed white. `ColorOnPrimaryProvider`, a content provider without data, starts a check in each activity: it compares the color of the
   theme with `colorPrimary`, which the color palette of One UI can replace, and sets black or white below 4.5:1. A theme set after

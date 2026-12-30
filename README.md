@@ -41,6 +41,20 @@ package keeps its name in every artifact that holds it.
 
 <br><br>
 
+## Pages in One UI 9 style
+
+- `HomeBackgroundView` in the `backdrop` slot of a `ToolbarLayout`: a pale light in the app's color that moves slowly and follows the
+  time of day. A test sets its `clock`.
+- `NavDrawerLayout.setupAdaptiveNavigation(navigationView)`: a large screen gets the drawer with its rail. A phone gets no drawer, so
+  the page shows a menu if the function returns false. `MenuItem.badgeOnAppUpdate(context)` marks the "About app" entry of that menu.
+- `FloatingPreferenceFragment`: a preference list that scrolls behind the floating bars and ends above them.
+- `?attr/commonutilsColorOnPrimary`: readable text and icons on `colorPrimary`, black or white below 4.5:1. An app needs no setup; a
+  Robolectric screenshot test calls `Context.startColorOnPrimaryCheck()` first.
+- First start page: an app overrides points 2 and 3 through `commonutils_oobe2_title`, `commonutils_oobe2_summary` and the drawable
+  `commonutils_oobe2_icon`, and the same names with `3`.
+
+<br><br>
+
 ## Hilt coroutine bindings
 
 The library ships the qualifiers `@IoDispatcher`, `@DefaultDispatcher`, `@MainDispatcher` and `@ApplicationScope`.
