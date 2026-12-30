@@ -21,15 +21,23 @@ import android.content.Intent
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Rect
 import android.os.Looper
 import android.os.PowerManager
 import android.view.View
+import android.view.View.MeasureSpec.EXACTLY
+import android.view.View.MeasureSpec.makeMeasureSpec
+import android.widget.FrameLayout
+import androidx.core.graphics.Insets
 import androidx.core.graphics.createBitmap
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.DestroyActivitiesRule
 import de.lemke.commonutils.NoActionBarTestActivity
 import de.lemke.commonutils.track
+import dev.oneuiproject.oneui.layout.ToolbarLayout
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.doubles.shouldBeBetween
@@ -51,6 +59,7 @@ import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowUiAutomation
+import de.lemke.commonutils.test.R as testR
 
 private const val WIDTH = 100
 private const val HEIGHT = 220
@@ -225,9 +234,49 @@ class HomeBackgroundViewTest {
     }
 
     @Test
+    fun `the light fills the page behind bars at the side`() {
+        val activity: Activity = controller.setup().track(destroyActivities).get()
+        activity.setContentView(testR.layout.test_home_page)
+        val page = activity.findViewById<ToolbarLayout>(testR.id.page)
+        val view = activity.findViewById<HomeBackgroundView>(testR.id.homeBackground)
+        shadowOf(Looper.getMainLooper()).idle()
+        val sideBars = Insets.of(80, 0, 40, 0)
+
+        ViewCompat.dispatchApplyWindowInsets(
+            page,
+            WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.navigationBars(), sideBars).build(),
+        )
+        // Idling would let the page ask for the real insets of the window again.
+        page.measure(makeMeasureSpec(page.width, EXACTLY), makeMeasureSpec(page.height, EXACTLY))
+        page.layout(0, 0, page.width, page.height)
+
+        page.paddingLeft shouldBe 80
+        view.bounds() shouldBe Rect(0, 0, page.width, page.height)
+    }
+
+    @Test
+    fun `the light keeps its size above an open keyboard and is drawn behind it`() {
+        val activity: Activity = controller.setup().track(destroyActivities).get()
+        val page = FrameLayout(activity)
+        val view = HomeBackgroundView(activity).also { it.clock = clockAt("19:00:00") }
+        page.addView(view)
+        activity.setContentView(page)
+        shadowOf(Looper.getMainLooper()).idle()
+        val before = createBitmap(page.width, page.height).also { page.draw(Canvas(it)) }
+
+        page.setPadding(0, 0, 0, page.height / 2)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        view.bounds() shouldBe Rect(0, 0, page.width, page.height)
+        createBitmap(page.width, page.height).also { page.draw(Canvas(it)) }.sameAs(before).shouldBeTrue()
+    }
+
+    @Test
     fun `a screen reader skips the light`() {
         showPage().importantForAccessibility shouldBe View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
+
+    private fun View.bounds() = Rect(left, top, right, bottom)
 
     private fun setPowerSaveMode(on: Boolean) {
         val activity = controller.get()

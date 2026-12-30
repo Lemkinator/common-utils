@@ -27,6 +27,7 @@ import android.graphics.Canvas
 import android.os.PowerManager
 import android.util.AttributeSet
 import android.view.View
+import android.view.ViewGroup
 import androidx.core.content.ContextCompat
 import com.google.android.material.color.MaterialColors
 import java.time.Clock
@@ -35,7 +36,8 @@ import androidx.appcompat.R as appcompatR
 
 /**
  * A pale light in the app's own color that drifts slowly over a part of the page and follows the time of day. Put it into
- * the `backdrop` slot of a `ToolbarLayout`. It paints nothing outside the light, so the page keeps its normal background.
+ * the `backdrop` slot of a `ToolbarLayout`. It also fills the padding of its parent, which `ToolbarLayout` sets for the side
+ * bars and the keyboard. It paints nothing outside the light, so the page keeps its normal background.
  *
  * The color comes from the theme's `colorPrimary`, which the color palette of One UI replaces. The light moves only while
  * the page is visible. It stands still if animations are off, in power saving mode and on a device with little memory.
@@ -77,6 +79,32 @@ public class HomeBackgroundView @JvmOverloads constructor(
 
     init {
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
+    override fun onAttachedToWindow() {
+        super.onAttachedToWindow()
+        (parent as ViewGroup).clipToPadding = false
+    }
+
+    override fun onMeasure(
+        widthMeasureSpec: Int,
+        heightMeasureSpec: Int,
+    ) {
+        val page = parent as View
+        setMeasuredDimension(
+            MeasureSpec.getSize(widthMeasureSpec) + page.paddingLeft + page.paddingRight,
+            MeasureSpec.getSize(heightMeasureSpec) + page.paddingTop + page.paddingBottom,
+        )
+    }
+
+    override fun layout(
+        l: Int,
+        t: Int,
+        r: Int,
+        b: Int,
+    ) {
+        val page = parent as? View ?: return super.layout(l, t, r, b)
+        super.layout(l - page.paddingLeft, t - page.paddingTop, r - page.paddingLeft, b - page.paddingTop)
     }
 
     override fun onVisibilityAggregated(isVisible: Boolean) {
