@@ -25,8 +25,12 @@ import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.LinearLayout.LayoutParams
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat.Type.displayCutout
+import androidx.core.view.WindowInsetsCompat.Type.systemBars
 import androidx.core.view.isVisible
-import androidx.core.widget.SeslScrollable
+import androidx.core.view.updatePadding
 import de.lemke.commonutils.R
 import de.lemke.commonutils.databinding.ActivityOobeBinding
 import de.lemke.commonutils.ui.utils.LaunchOutcome
@@ -34,31 +38,39 @@ import de.lemke.commonutils.ui.utils.advanceOnboarding
 import de.lemke.commonutils.ui.utils.onboardingContext
 import de.lemke.commonutils.ui.utils.showTosDialogOnce
 import de.lemke.commonutils.ui.utils.singleLaunchSuspending
-import dev.oneuiproject.oneui.app.AbsFloatingScrollActivity
-import dev.oneuiproject.oneui.layout.ToolbarLayout
 import dev.oneuiproject.oneui.widget.OnboardingTipsItemView
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 
 /** Pre-built onboarding (OOBE) screen that presents feature tips and a TOS acceptance flow. */
-public class CommonUtilsOOBEActivity : AbsFloatingScrollActivity() {
+public class CommonUtilsOOBEActivity : AppCompatActivity() {
     private lateinit var binding: ActivityOobeBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityOobeBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        binding.root.setTitle(applicationInfo.loadLabel(packageManager).toString())
+        applyInsets()
+        initHeader()
         initTipsItems()
         initToSView()
         initFooterButton()
     }
 
-    override fun getLayout(): ToolbarLayout = binding.root
+    private fun applyInsets() {
+        if (window.decorView.fitsSystemWindows) return
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, windowInsets ->
+            val insets = windowInsets.getInsets(systemBars() or displayCutout())
+            root.updatePadding(insets.left, insets.top, insets.right, insets.bottom)
+            windowInsets
+        }
+    }
 
-    override fun getScrollingView(): SeslScrollable = binding.oobeIntroScrollView
-
-    override fun autoApplyBottomPadding(): Boolean = true
+    private fun initHeader() {
+        binding.oobeIcon.setImageDrawable(applicationInfo.loadIcon(packageManager))
+        binding.oobeTitle.text = applicationInfo.loadLabel(packageManager)
+        ViewCompat.setAccessibilityHeading(binding.oobeTitle, true)
+    }
 
     private fun initTipsItems() {
         val tipsData =

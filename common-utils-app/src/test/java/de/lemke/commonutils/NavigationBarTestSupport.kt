@@ -25,9 +25,9 @@ import androidx.recyclerview.widget.RecyclerView
 import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
 
-private const val NAVIGATION_BAR_HEIGHT = 48
+internal const val NAVIGATION_BAR_HEIGHT = 48
 
-private val Activity.page: View get() = findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
+internal val Activity.page: View get() = findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
 
 /** Lays the page out behind a navigation bar, as on a device without `fitsSystemWindows`. */
 internal fun Activity.showNavigationBar() {

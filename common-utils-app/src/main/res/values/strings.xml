@@ -53,7 +53,7 @@
     <string name="commonutils_oobe1_title">Beautiful design</string>.
     <string name="commonutils_oobe2_title">Free</string>
     <string name="commonutils_oobe3_title">No ads</string>
-    <string name="commonutils_oobe1_summary">@string/commonutils_app_description</string>
+    <string name="commonutils_oobe1_summary">Clear, calm and easy to read.</string>
     <string name="commonutils_oobe2_summary">No subscriptions, no in-app purchases, no costs at all.</string>
     <string name="commonutils_oobe3_summary">No annoying ads.</string>
     <string name="commonutils_tos">Terms of Service</string>

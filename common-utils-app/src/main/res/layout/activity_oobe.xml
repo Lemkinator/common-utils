@@ -14,25 +14,60 @@
     See the License for the specific language governing permissions and
     limitations under the License.
 -->
-<dev.oneuiproject.oneui.layout.ToolbarLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    app:expanded="false">
+    android:orientation="vertical">
 
     <androidx.core.widget.NestedScrollView
         android:id="@+id/oobeIntroScrollView"
         android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:fillViewport="true"
-        app:layout_behavior="@string/appbar_scrolling_view_behavior"
-        app:layout_location="main_content">
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:fillViewport="true">
 
         <LinearLayout
-            android:id="@+id/oobeIntroTipsContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:orientation="vertical" />
+            android:orientation="vertical"
+            android:paddingTop="@dimen/commonutils_oobe_top_padding">
+
+            <androidx.appcompat.widget.AppCompatImageView
+                android:id="@+id/oobeIcon"
+                android:layout_width="@dimen/commonutils_oobe_icon_size"
+                android:layout_height="@dimen/commonutils_oobe_icon_size"
+                android:layout_gravity="center_horizontal"
+                android:importantForAccessibility="no" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/oobeTitle"
+                style="@style/OOBE.TextView.Title"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="12dp"
+                android:gravity="center"
+                android:includeFontPadding="false" />
+
+            <androidx.appcompat.widget.AppCompatTextView
+                android:id="@+id/oobeSubtitle"
+                style="@style/OOBE.TextView.Subtitle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="24dp"
+                android:layout_marginTop="4dp"
+                android:gravity="center_horizontal"
+                android:text="@string/commonutils_app_description" />
+
+            <LinearLayout
+                android:id="@+id/oobeIntroTipsContainer"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginHorizontal="@dimen/commonutils_oobe_tips_margin_horizontal"
+                android:layout_marginVertical="@dimen/commonutils_oobe_tips_margin_vertical"
+                android:orientation="vertical" />
+
+        </LinearLayout>
 
     </androidx.core.widget.NestedScrollView>
 
@@ -40,28 +75,26 @@
         android:id="@+id/oobeIntroFooterContainer"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_margin="24dp"
-        android:orientation="vertical"
-        app:layout_fillFloatingWidth="true"
-        app:layout_location="bottom_floating">
+        android:layout_marginHorizontal="24dp"
+        android:layout_marginTop="8dp"
+        android:layout_marginBottom="@dimen/commonutils_oobe_footer_margin"
+        android:orientation="vertical">
 
         <LinearLayout
             android:id="@+id/oobeIntroFooterTosContainer"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:layout_marginHorizontal="8dp"
-            android:layout_marginBottom="24dp"
+            android:layout_marginBottom="8dp"
             android:gravity="center"
             android:orientation="horizontal">
 
             <androidx.appcompat.widget.AppCompatImageView
-                android:layout_width="34dp"
-                android:layout_height="34dp"
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:layout_marginEnd="8dp"
+                android:importantForAccessibility="no"
                 android:src="@drawable/ic_oui_privacy" />
-
-            <Space
-                android:layout_width="8dp"
-                android:layout_height="match_parent" />
 
             <androidx.appcompat.widget.AppCompatTextView
                 android:id="@+id/oobeIntroFooterTosText"
@@ -80,6 +113,7 @@
                 style="@style/ButtonStyle.Colored"
                 android:layout_width="296dp"
                 android:layout_height="wrap_content"
+                android:layout_gravity="center_horizontal"
                 android:text="@string/oui_des_common_continue" />
 
             <androidx.appcompat.widget.SeslProgressBar
@@ -95,4 +129,4 @@
 
     </LinearLayout>
 
-</dev.oneuiproject.oneui.layout.ToolbarLayout>
+</LinearLayout>

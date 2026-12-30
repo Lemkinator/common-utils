@@ -338,12 +338,9 @@ public final class de/lemke/commonutils/ui/activity/CommonUtilsLibsActivity : de
 	public fun getScrollingView ()Landroidx/core/widget/SeslScrollable;
 }
 
-public final class de/lemke/commonutils/ui/activity/CommonUtilsOOBEActivity : dev/oneuiproject/oneui/app/AbsFloatingScrollActivity {
+public final class de/lemke/commonutils/ui/activity/CommonUtilsOOBEActivity : androidx/appcompat/app/AppCompatActivity {
 	public static final field Companion Lde/lemke/commonutils/ui/activity/CommonUtilsOOBEActivity$Companion;
 	public fun <init> ()V
-	public fun autoApplyBottomPadding ()Z
-	public fun getLayout ()Ldev/oneuiproject/oneui/layout/ToolbarLayout;
-	public fun getScrollingView ()Landroidx/core/widget/SeslScrollable;
 }
 
 public final class de/lemke/commonutils/ui/activity/CommonUtilsOOBEActivity$Companion {

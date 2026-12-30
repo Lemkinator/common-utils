@@ -41,6 +41,16 @@
 
 
     <!-- OOBE -->
+    <style name="OOBE.TextView.Title" parent="TextAppearance.AppCompat.Widget.ActionBar.Title.Inverse">
+        <item name="android:textSize">28sp</item>
+        <item name="android:textColor">@color/commonutils_primary_text_icon_color</item>
+    </style>
+
+    <style name="OOBE.TextView.Subtitle" parent="TextAppearance.AppCompat">
+        <item name="android:textSize">14sp</item>
+        <item name="android:textColor">?android:textColorSecondary</item>
+    </style>
+
     <style name="OOBE.TextView.ToS" parent="TextAppearance.AppCompat">
         <item name="android:textSize">14sp</item>
         <item name="android:textColor">@color/commonutils_primary_text_icon_color</item>
