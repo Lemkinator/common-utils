@@ -18,6 +18,7 @@ package de.lemke.commonutils
 import android.content.Context
 import android.os.Looper
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.gms.tasks.Task
 import com.google.android.gms.tasks.Tasks
 import com.google.android.play.core.appupdate.AppUpdateInfo
@@ -35,11 +36,10 @@ import io.mockk.unmockkAll
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class AppUpdateManagerUtilsRobolectricTest {
     private val ctx: Context get() = ApplicationProvider.getApplicationContext()

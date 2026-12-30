@@ -15,6 +15,7 @@
  */
 package de.lemke.commonutils
 
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.data.canShowInAppReview
 import de.lemke.commonutils.data.markInAppReviewRequested
 import de.lemke.commonutils.ui.utils.FakeInAppReviewCooldown
@@ -25,10 +26,9 @@ import io.kotest.matchers.shouldBe
 import java.util.concurrent.TimeUnit.DAYS
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class InAppReviewUtilsRobolectricTest {
     private val cooldown = FakeInAppReviewCooldown()

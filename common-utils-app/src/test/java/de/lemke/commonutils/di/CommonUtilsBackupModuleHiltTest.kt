@@ -15,6 +15,7 @@
  */
 package de.lemke.commonutils.di
 
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
@@ -51,13 +52,12 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 private val sharedStore = mutableListOf<Item>()
 
 @HiltAndroidTest
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(application = HiltTestApplication::class, sdk = [36])
 class CommonUtilsBackupModuleHiltTest {
     /** What an app declares to opt in to [CommonUtilsBackupModule]. */
@@ -129,7 +129,7 @@ class CommonUtilsBackupModuleHiltTest {
 }
 
 @HiltAndroidTest
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(application = HiltTestApplication::class, sdk = [36])
 class CommonUtilsBackupModuleSignerHiltTest {
     /** What an app declares to opt in to [CommonUtilsBackupModule] and sign its backups. */

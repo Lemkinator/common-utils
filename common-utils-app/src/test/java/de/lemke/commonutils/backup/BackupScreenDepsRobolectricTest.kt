@@ -16,6 +16,7 @@
 package de.lemke.commonutils.backup
 
 import androidx.core.net.toUri
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.backup.core.BackupApp
 import de.lemke.commonutils.backup.core.BackupEngine
 import de.lemke.commonutils.backup.core.BackupFileExtension
@@ -27,7 +28,6 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 private fun engine() =
@@ -38,7 +38,7 @@ private fun engine() =
         { "2026-10-27T14:30:00+01:00" },
     )
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class BackupScreenDepsRobolectricTest {
     @Test

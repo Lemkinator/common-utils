@@ -15,6 +15,7 @@
  */
 package de.lemke.commonutils.di
 
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import dagger.Module
 import dagger.hilt.InstallIn
 import dagger.hilt.android.testing.BindValue
@@ -34,7 +35,6 @@ import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /** The include an app declares to opt in to [CommonUtilsInAppReviewModule]. */
@@ -43,7 +43,7 @@ import org.robolectric.annotation.Config
 interface CommonUtilsInAppReviewTestInclude
 
 @HiltAndroidTest
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(application = HiltTestApplication::class, sdk = [36])
 class CommonUtilsInAppReviewModuleHiltTest {
     @get:Rule(order = 0)

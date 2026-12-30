@@ -16,6 +16,7 @@
 package de.lemke.commonutils.data
 
 import android.content.SharedPreferences
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.freshTestPreferences
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.booleans.shouldBeFalse
@@ -29,10 +30,9 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class DelegatesAdvancedTest {
     private lateinit var prefs: SharedPreferences

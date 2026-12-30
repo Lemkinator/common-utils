@@ -18,6 +18,7 @@ package de.lemke.commonutils.ui.utils
 import android.content.Context
 import android.os.Environment
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.HeldDispatcher
 import de.lemke.commonutils.RecordingDocumentsProvider
 import de.lemke.commonutils.ShadowFileProvider
@@ -39,7 +40,6 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 private const val CLIP_LABEL = "QR Code"
@@ -47,7 +47,7 @@ private const val CACHE_FILE_NAME = "QRCode.png"
 
 private val timestampedPng = Regex("""QRCode_\d{4}_\d{2}_\d{2}_\d{2}_\d{2}_\d{2}\.png""")
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36], shadows = [ShadowFileProvider::class])
 class DefaultBitmapExporterTest {
     private val ctx: Context get() = ApplicationProvider.getApplicationContext()

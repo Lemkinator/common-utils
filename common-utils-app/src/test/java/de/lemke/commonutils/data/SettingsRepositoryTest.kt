@@ -17,6 +17,7 @@ package de.lemke.commonutils.data
 
 import android.content.SharedPreferences
 import androidx.appcompat.app.AppCompatDelegate
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import app.cash.turbine.test
 import de.lemke.commonutils.freshTestPreferences
 import io.kotest.matchers.booleans.shouldBeFalse
@@ -29,10 +30,9 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class SettingsRepositoryTest {
     private lateinit var prefs: SharedPreferences
@@ -211,7 +211,7 @@ class SettingsRepositoryTest {
     }
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class ApplyDarkModeTest {
     private lateinit var prefs: SharedPreferences
@@ -257,7 +257,7 @@ private class FlowSettings(
     fun devModeFlow(scope: CoroutineScope): StateFlow<Boolean> = settingsFlow(scope) { devModeEnabled }
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class SettingsFlowTest {
     private lateinit var prefs: SharedPreferences

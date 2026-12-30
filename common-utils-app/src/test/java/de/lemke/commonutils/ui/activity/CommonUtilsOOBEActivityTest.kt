@@ -23,6 +23,7 @@ import android.text.style.ClickableSpan
 import android.view.View
 import android.widget.TextView
 import androidx.core.view.isVisible
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.DestroyActivitiesRule
 import de.lemke.commonutils.R
 import de.lemke.commonutils.track
@@ -35,13 +36,12 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class CommonUtilsOOBEActivityTest {
     @get:Rule

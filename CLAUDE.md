@@ -101,7 +101,7 @@ Tests live under `common-utils-app/src/test/java/de/lemke/commonutils/`, `common
 `test-support/src/main/java/de/lemke/commonutils/`.
 
 **Test stack**: Kotest 6 (`ShouldSpec` style) for pure Kotlin tests; plain JUnit 4
-(`@RunWith(RobolectricTestRunner::class)`) for every Android/Robolectric test. Konsist
+(`@RunWith(AndroidJUnit4::class)`) for every Android/Robolectric test. Konsist
 for architecture rules.
 
 **`ShadowFileProvider`** (published testFixtures) — Robolectric shadow for both
@@ -177,14 +177,14 @@ boundaries. The KDoc lists the forms it detects and the inferred-type cases it m
 - `ViewModel.clearForTest()` — cancels `viewModelScope` and calls `onCleared`.
 
 **Robolectric + JUnit 5**: See the shared Robolectric/JUnit 5 policy in
-`A:\repo\android\CLAUDE.md`. This repo previously bridged Robolectric onto JUnit 5 via the
+`~/.claude/android-rules/test-setup.md`. This repo previously bridged Robolectric onto JUnit 5 via the
 experimental `tech.apter.junit5.jupiter:robolectric-extension`; it was reverted because
 that bridge only isolates state **per test class**, not per test method, which let shared
 Robolectric/Android state leak between a class's own test methods (worked around at the
 time by hand-draining the main Looper, or collapsing multiple tests into one) and,
 because Robolectric reuses its sandbox classloader across test classes with identical
-`@Config`, potentially between unrelated classes too. Plain `RobolectricTestRunner`
-resets Robolectric's own shadowed framework/Looper state before every test method, which
+`@Config`, potentially between unrelated classes too. `AndroidJUnit4` hands a local test to
+Robolectric, which resets Robolectric's own shadowed framework/Looper state before every test method, which
 removed the need for hand-draining *that* state. It does **not** reset real third-party
 static singletons (see next paragraph) — those still need manual `@After` cleanup.
 

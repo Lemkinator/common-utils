@@ -29,6 +29,7 @@ import androidx.coordinatorlayout.widget.CoordinatorLayout
 import androidx.core.content.IntentCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.appbar.AppBarLayout
 import de.lemke.commonutils.DestroyActivitiesRule
 import de.lemke.commonutils.R
@@ -47,14 +48,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 import androidx.core.graphics.Insets as CompatInsets
 import dev.oneuiproject.oneui.design.R as designR
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class CommonUtilsAboutMeActivityTest {
     @get:Rule
@@ -614,7 +614,7 @@ private fun Activity.paddingAfter(insets: WindowInsets): List<Int> {
     return listOf(root.paddingLeft, root.paddingTop, root.paddingRight, root.paddingBottom)
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [29])
 class CommonUtilsAboutMeActivitySdk29Test {
     @get:Rule

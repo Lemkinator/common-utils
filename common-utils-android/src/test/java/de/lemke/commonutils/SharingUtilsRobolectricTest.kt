@@ -31,6 +31,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.IntentCompat
 import androidx.fragment.app.Fragment
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.android.R
 import de.lemke.commonutils.ui.utils.BitmapShareFile
 import de.lemke.commonutils.ui.utils.CACHE_WRITE_RETENTION
@@ -81,7 +82,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.Implementation
@@ -90,7 +90,7 @@ import org.robolectric.shadows.ShadowClipboardManager
 import org.robolectric.shadows.ShadowLog
 import org.robolectric.shadows.ShadowToast
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class SharingUtilsRobolectricTest {
     @get:Rule
@@ -365,7 +365,7 @@ class SharingUtilsRobolectricTest {
 private const val FILE_PROVIDER_AUTHORITY = "de.lemke.commonutils.android.test.fileprovider"
 private const val CACHE_ROOT_URI = "content://$FILE_PROVIDER_AUTHORITY/cache_root"
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36], shadows = [ShadowFileProvider::class])
 class SharingUtilsBitmapRobolectricTest {
     @get:Rule

@@ -18,6 +18,7 @@ package de.lemke.commonutils
 import android.os.Looper
 import androidx.appcompat.app.AppCompatActivity
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.airbnb.lottie.LottieAnimationView
 import de.lemke.commonutils.ui.utils.DEFAULT_LOTTIE_DELAY
 import de.lemke.commonutils.ui.utils.launchDelayedPlay
@@ -28,11 +29,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class LottieUtilsRobolectricTest {
     @get:Rule

@@ -22,6 +22,7 @@ import android.content.Intent
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.ui.utils.LaunchOutcome
 import de.lemke.commonutils.ui.utils.areAppLocalSettingsSupported
 import de.lemke.commonutils.ui.utils.openApp
@@ -36,7 +37,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
@@ -46,7 +46,7 @@ class ThrowingStartActivityFragment : Fragment() {
     override fun startActivity(intent: Intent) = throw ActivityNotFoundException("no locale settings")
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class OpenUtilsApi36Test {
     @get:Rule
@@ -124,7 +124,7 @@ class OpenUtilsApi36Test {
     }
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [32])
 class OpenUtilsApi32Test {
     @Test

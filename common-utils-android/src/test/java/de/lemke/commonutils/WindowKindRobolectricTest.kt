@@ -18,6 +18,7 @@ package de.lemke.commonutils
 import android.content.res.Configuration
 import androidx.reflect.DeviceInfo
 import androidx.reflect.SeslBaseReflector
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.ui.utils.WindowKind
 import de.lemke.commonutils.ui.utils.windowKind
 import io.kotest.matchers.shouldBe
@@ -27,10 +28,9 @@ import io.mockk.unmockkStatic
 import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class WindowKindRobolectricTest {
     private val method = Configuration::class.java.getMethod("toString")
