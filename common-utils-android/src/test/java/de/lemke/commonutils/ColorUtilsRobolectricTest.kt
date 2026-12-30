@@ -17,6 +17,7 @@ package de.lemke.commonutils
 
 import android.content.Context
 import android.content.DialogInterface
+import android.graphics.Canvas
 import android.graphics.Color
 import android.os.Looper
 import android.view.ContextThemeWrapper
@@ -24,6 +25,7 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.Button
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.graphics.createBitmap
 import androidx.core.view.children
 import androidx.picker.R
 import androidx.picker3.app.SeslColorPickerDialog
@@ -42,7 +44,9 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
+import dev.oneuiproject.oneui.design.R as designR
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
@@ -129,16 +133,46 @@ class ColorUtilsRobolectricTest {
         button.currentTextColor shouldBe Color.WHITE
     }
 
+    private fun swatchButton() = Button(ContextThemeWrapper(ctx, designR.style.OneUITheme))
+
+    private fun Button.disabledTint() = backgroundTintList?.getColorForState(intArrayOf(-android.R.attr.state_enabled), Color.TRANSPARENT)
+
     @Test
     @Config(qualifiers = "notnight")
-    fun `bindColorSwatch disabled uses the OneUI disabled button-shape presentation`() {
-        val button = Button(ctx)
+    fun `bindColorSwatch disabled looks like a normal disabled button in light mode`() {
+        val button = swatchButton()
         button.bindColorSwatch(Color.RED, enabled = false)
         button.isEnabled.shouldBeFalse()
-        // sesl_show_button_shapes_color_disabled
-        button.backgroundTintList?.defaultColor shouldBe 0x66FFFFFF.toInt()
-        // commonutils_secondary_text_icon_color (light theme value; values-night overrides it)
+        button.disabledTint() shouldBe 0x66E4E4E7
         button.currentTextColor shouldBe 0xFF8C8C8C.toInt()
+    }
+
+    @Test
+    @Config(qualifiers = "night")
+    fun `bindColorSwatch disabled looks like a normal disabled button in dark mode`() {
+        val button = swatchButton()
+        button.bindColorSwatch(Color.RED, enabled = false)
+        button.disabledTint() shouldBe 0x663A3A3D
+        button.currentTextColor shouldBe 0xFF999999.toInt()
+    }
+
+    @Test
+    @GraphicsMode(GraphicsMode.Mode.NATIVE)
+    fun `bindColorSwatch draws an outline that is paler on a disabled button`() {
+        val button = swatchButton()
+        button.layout(0, 0, 200, 60)
+
+        button.bindColorSwatch(Color.WHITE)
+        button.outlineColor() shouldBe 0xFF999999.toInt()
+
+        button.bindColorSwatch(Color.WHITE, enabled = false)
+        Color.alpha(button.outlineColor()) shouldBe 0x33
+    }
+
+    private fun Button.outlineColor(): Int {
+        val outline = checkNotNull(foreground)
+        outline.setBounds(0, 0, width, height)
+        return createBitmap(width, height).also { outline.draw(Canvas(it)) }.getPixel(width / 2, 0)
     }
 
     @Test
