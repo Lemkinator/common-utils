@@ -17,12 +17,11 @@ package de.lemke.commonutils.ui.activity
 
 import android.os.Bundle
 import android.view.View
-import androidx.appcompat.app.AppCompatActivity
+import androidx.core.widget.SeslScrollable
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewmodel.initializer
 import androidx.lifecycle.viewmodel.viewModelFactory
 import androidx.preference.PreferenceCategory
-import androidx.preference.PreferenceFragmentCompat
 import dagger.hilt.android.AndroidEntryPoint
 import de.lemke.commonutils.R
 import de.lemke.commonutils.backup.BackupScreenDeps
@@ -33,12 +32,14 @@ import de.lemke.commonutils.ui.utils.addShareAppAndRateRelativeLinksCard
 import de.lemke.commonutils.ui.utils.bindBackupPreferences
 import de.lemke.commonutils.ui.utils.initCommonUtilsPreferences
 import de.lemke.commonutils.ui.utils.tappedFile
+import dev.oneuiproject.oneui.app.AbsFloatingScrollActivity
+import dev.oneuiproject.oneui.layout.ToolbarLayout
 import java.util.Optional
 import javax.inject.Inject
 
-/** Pre-built settings screen backed by a [PreferenceFragmentCompat] with common-utils defaults. */
+/** Pre-built settings screen backed by a [FloatingPreferenceFragment] with common-utils defaults. */
 @AndroidEntryPoint
-public class CommonUtilsSettingsActivity : AppCompatActivity() {
+public class CommonUtilsSettingsActivity : AbsFloatingScrollActivity() {
     private lateinit var binding: ActivitySettingsCommonUtilsBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -47,6 +48,11 @@ public class CommonUtilsSettingsActivity : AppCompatActivity() {
         setContentView(binding.root)
         if (savedInstanceState == null) supportFragmentManager.beginTransaction().replace(R.id.settingsLayout, SettingsFragment()).commit()
     }
+
+    override fun getLayout(): ToolbarLayout = binding.root
+
+    /** Null, because the list belongs to the fragment. */
+    override fun getScrollingView(): SeslScrollable? = null
 
     public companion object {
         /** Preference XML resource IDs inflated in order; configure via [setupCommonUtilsSettingsActivity]. */
@@ -62,9 +68,9 @@ public class CommonUtilsSettingsActivity : AppCompatActivity() {
         public var relativeLinksCard: Boolean = true
     }
 
-    /** [PreferenceFragmentCompat] that inflates the configured preference XML resources. */
+    /** [FloatingPreferenceFragment] that inflates the configured preference XML resources. */
     @AndroidEntryPoint
-    public class SettingsFragment : PreferenceFragmentCompat() {
+    public class SettingsFragment : FloatingPreferenceFragment() {
         @Inject
         public lateinit var settings: SettingsRepository
 
