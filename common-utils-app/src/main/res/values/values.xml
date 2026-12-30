@@ -18,6 +18,6 @@
     <integer name="commonutils_tos_version">0</integer>
     <drawable name="commonutils_oobe1_icon">@drawable/ic_oui_palette</drawable>
     <drawable name="commonutils_oobe2_icon">@drawable/ic_oui_dark_outline</drawable>
-    <drawable name="commonutils_oobe3_icon">@drawable/ic_oui_devices</drawable>
+    <drawable name="commonutils_oobe3_icon">@drawable/ic_oui_fit_to_screen</drawable>
 
 </resources>
