@@ -176,6 +176,8 @@ boundaries. The KDoc lists the forms it detects and the inferred-type cases it m
   `ActivityScenario.waitUntil` and `RecyclerView.isSettled` (instrumented).
 - `XmlPullParser.readPaletteMetadata()` — the entries of an app's `meta_<app>.xml`, from the built resource or from the source file
   of another build type. Needs no test library.
+- `Context.startColorOnPrimaryCheck()` — starts the check of `ColorOnPrimaryProvider` in a Robolectric test. Call it in `@Before` of
+  each screenshot test, or a golden shows a text color that the app never shows.
 - `Activity.tapHomeSearchPill()` — taps the pill of `ToolbarLayout.showHomeSearchView`; it fails without a visible pill.
 - `SynchronousLottieRule` and `ViewGroup.pinLottieAnimations(progress)` — a screenshot always holds the same Lottie frame. The
   face of `NoEntryView` is transparent at frame 0, so pin it at 0.5. The rule needs JUnit 4.
@@ -266,7 +268,8 @@ Code is organized into:
 - **Text on the primary color** (`ColorOnPrimaryProvider.kt`): use `ButtonStyle.Colored` or `?attr/commonutilsColorOnPrimary`, never a
   fixed white. `ColorOnPrimaryProvider`, a content provider without data, starts a check in each activity: it compares the color of the
   theme with `colorPrimary`, which the color palette of One UI can replace, and sets black or white below 4.5:1. A theme set after
-  `super.onCreate` drops that choice. Robolectric creates a provider only on first access, so the check does not run in tests and screenshots of the apps.
+  `super.onCreate` drops that choice. Robolectric does not start the provider: a
+  screenshot test calls `Context.startColorOnPrimaryCheck()` (testFixtures).
 - **Data layer** (`data/`): `SettingsRepository.kt`
   (SharedPreferences-backed app settings) and `DelegatesAdvanced.kt`
   (type-safe `ReadWriteProperty` delegates for preferences).

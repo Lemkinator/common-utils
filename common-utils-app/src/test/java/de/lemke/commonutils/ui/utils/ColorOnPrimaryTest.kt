@@ -30,6 +30,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.color.MaterialColors
 import de.lemke.commonutils.DestroyActivitiesRule
 import de.lemke.commonutils.R
+import de.lemke.commonutils.startColorOnPrimaryCheck
 import de.lemke.commonutils.track
 import io.kotest.assertions.withClue
 import io.kotest.matchers.shouldBe
@@ -64,11 +65,8 @@ class ColorOnPrimaryTest {
     @get:Rule
     val destroyActivities = DestroyActivitiesRule()
 
-    /** Unlike the system, Robolectric creates a provider only when a test reads it. */
     @Before
-    fun startCheck() {
-        Robolectric.setupContentProvider(ColorOnPrimaryProvider::class.java)
-    }
+    fun startCheck() = ApplicationProvider.getApplicationContext<Context>().startColorOnPrimaryCheck()
 
     private fun launch(
         activityClass: Class<out PrimaryButtonTestActivity>,
