@@ -21,14 +21,22 @@ import android.os.Looper
 import android.text.Spanned
 import android.text.style.ClickableSpan
 import android.view.View
+import android.view.ViewGroup
 import android.widget.TextView
+import androidx.core.view.children
 import androidx.core.view.isVisible
+import androidx.core.widget.NestedScrollView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.DestroyActivitiesRule
 import de.lemke.commonutils.R
+import de.lemke.commonutils.bottomInWindow
+import de.lemke.commonutils.idleMainLooper
+import de.lemke.commonutils.topInWindow
 import de.lemke.commonutils.track
 import de.lemke.commonutils.ui.utils.OnboardingContext
 import de.lemke.commonutils.ui.utils.singleLaunchActivity
+import io.kotest.matchers.ints.shouldBeGreaterThan
+import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import java.time.Duration
@@ -56,6 +64,24 @@ class CommonUtilsOOBEActivityTest {
     @Test
     fun `activity launches and inflates tips items without crashing`() {
         launchActivity() shouldNotBe null
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h480dp")
+    fun `the last tip scrolls clear of the terms and the button on a small screen`() {
+        val activity = launchActivity()
+        val scrollView = activity.findViewById<NestedScrollView>(R.id.oobeIntroScrollView)
+
+        scrollView.scrollTo(0, Int.MAX_VALUE)
+        idleMainLooper()
+
+        val lastTip = activity.findViewById<ViewGroup>(R.id.oobeIntroTipsContainer).children.last()
+        val terms = activity.findViewById<View>(R.id.oobeIntroFooterTosText)
+        val button = activity.findViewById<View>(R.id.oobeIntroFooterButton)
+        scrollView.scrollY shouldBeGreaterThan 0
+        lastTip.bottomInWindow() shouldBeLessThanOrEqual terms.topInWindow()
+        terms.bottomInWindow() shouldBeLessThanOrEqual button.topInWindow()
+        button.bottomInWindow() shouldBeLessThanOrEqual activity.window.decorView.height
     }
 
     @Test

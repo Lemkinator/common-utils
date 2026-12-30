@@ -25,8 +25,8 @@ import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.LinearLayout.LayoutParams
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
+import androidx.core.widget.SeslScrollable
 import de.lemke.commonutils.R
 import de.lemke.commonutils.databinding.ActivityOobeBinding
 import de.lemke.commonutils.ui.utils.LaunchOutcome
@@ -34,12 +34,14 @@ import de.lemke.commonutils.ui.utils.advanceOnboarding
 import de.lemke.commonutils.ui.utils.onboardingContext
 import de.lemke.commonutils.ui.utils.showTosDialogOnce
 import de.lemke.commonutils.ui.utils.singleLaunchSuspending
+import dev.oneuiproject.oneui.app.AbsFloatingScrollActivity
+import dev.oneuiproject.oneui.layout.ToolbarLayout
 import dev.oneuiproject.oneui.widget.OnboardingTipsItemView
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
 
 /** Pre-built onboarding (OOBE) screen that presents feature tips and a TOS acceptance flow. */
-public class CommonUtilsOOBEActivity : AppCompatActivity() {
+public class CommonUtilsOOBEActivity : AbsFloatingScrollActivity() {
     private lateinit var binding: ActivityOobeBinding
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -51,6 +53,12 @@ public class CommonUtilsOOBEActivity : AppCompatActivity() {
         initToSView()
         initFooterButton()
     }
+
+    override fun getLayout(): ToolbarLayout = binding.root
+
+    override fun getScrollingView(): SeslScrollable = binding.oobeIntroScrollView
+
+    override fun autoApplyBottomPadding(): Boolean = true
 
     private fun initTipsItems() {
         val tipsData =
