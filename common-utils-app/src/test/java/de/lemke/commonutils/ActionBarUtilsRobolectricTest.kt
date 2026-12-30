@@ -18,6 +18,7 @@ package de.lemke.commonutils
 import android.os.Bundle
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.widget.Toolbar
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.ui.utils.requireSupportActionBar
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.shouldBe
@@ -26,7 +27,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /** Activity whose theme has no window action bar and that installs no toolbar. */
@@ -48,7 +48,7 @@ class ToolbarTestActivity : AppCompatActivity() {
     }
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class ActionBarUtilsRobolectricTest {
     @get:Rule

@@ -18,6 +18,7 @@ package de.lemke.commonutils
 import android.os.Looper
 import androidx.appcompat.app.AppCompatActivity
 import androidx.lifecycle.Lifecycle
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.ui.utils.collectState
 import de.lemke.commonutils.ui.utils.launchAndRepeatWithLifecycle
 import io.kotest.matchers.shouldBe
@@ -26,11 +27,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [34])
 class LifecycleCollectorsTest {
     @get:Rule

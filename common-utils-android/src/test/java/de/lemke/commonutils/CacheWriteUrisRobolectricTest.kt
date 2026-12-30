@@ -17,6 +17,7 @@ package de.lemke.commonutils
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.ui.utils.CacheFileKind
 import de.lemke.commonutils.ui.utils.createCacheWriteDirectory
 import de.lemke.commonutils.ui.utils.getFileUri
@@ -25,10 +26,9 @@ import io.kotest.matchers.string.shouldMatch
 import io.kotest.matchers.string.shouldNotMatch
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36], shadows = [ShadowFileProvider::class])
 class CacheWriteUrisRobolectricTest {
     private val ctx: Context get() = ApplicationProvider.getApplicationContext()

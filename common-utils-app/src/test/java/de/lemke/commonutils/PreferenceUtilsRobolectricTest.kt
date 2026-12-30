@@ -25,6 +25,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.preference.PreferenceFragmentCompat
 import androidx.preference.SwitchPreferenceCompat
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.data.SettingsRepository
 import de.lemke.commonutils.ui.utils.deleteAppDataAndExit
 import de.lemke.commonutils.ui.utils.initCommonUtilsPreferences
@@ -38,7 +39,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
@@ -65,7 +65,7 @@ class AutoDarkModeOnlyPreferencesFragment : PreferenceFragmentCompat() {
     }
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class PreferenceUtilsRobolectricTest {
     @get:Rule

@@ -23,6 +23,7 @@ import android.widget.FrameLayout
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.Lifecycle
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.ui.utils.collectState
 import de.lemke.commonutils.ui.utils.launchAndRepeatWithViewLifecycle
 import io.kotest.matchers.shouldBe
@@ -31,7 +32,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows
 import org.robolectric.annotation.Config
 
@@ -60,7 +60,7 @@ private fun attachedFragment(destroyActivities: DestroyActivitiesRule): Fragment
     return fragment
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [34])
 class FragmentCollectStateInitialTest {
     @get:Rule
@@ -77,7 +77,7 @@ class FragmentCollectStateInitialTest {
     }
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [34])
 class FragmentCollectStateUpdateTest {
     @get:Rule
@@ -96,7 +96,7 @@ class FragmentCollectStateUpdateTest {
     }
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [34])
 class FragmentLaunchAndRepeatTest {
     @get:Rule

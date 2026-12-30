@@ -20,6 +20,7 @@ import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Environment
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.RecordingDocumentsProvider
 import de.lemke.commonutils.data.SaveLocation
 import io.kotest.matchers.collections.shouldBeEmpty
@@ -30,7 +31,6 @@ import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 internal fun pngBitmap(): Bitmap = Bitmap.createBitmap(1, 1, Bitmap.Config.ARGB_8888)
@@ -91,7 +91,7 @@ abstract class BitmapExporterContract {
         }
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class DefaultBitmapExporterContractTest : BitmapExporterContract() {
     private val provider by lazy { RecordingDocumentsProvider.create(ctx) }
@@ -104,7 +104,7 @@ class DefaultBitmapExporterContractTest : BitmapExporterContract() {
     override fun deletedDocuments(): List<Uri> = provider.deleted
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class FakeBitmapExporterContractTest : BitmapExporterContract() {
     private val fake = FakeBitmapExporter()
@@ -136,7 +136,7 @@ private class SaveOnlyExporter(
     override suspend fun createShareFile(bitmap: Bitmap) = fake.createShareFile(bitmap)
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class DefaultDeleteBitmapExporterContractTest : BitmapExporterContract() {
     private val fake = FakeBitmapExporter()

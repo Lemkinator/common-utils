@@ -17,6 +17,7 @@ package de.lemke.commonutils
 
 import android.app.Activity
 import android.content.Intent
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.ui.utils.singleLaunch
 import de.lemke.commonutils.ui.utils.singleLaunchActivity
 import io.kotest.matchers.booleans.shouldBeFalse
@@ -26,10 +27,9 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [28])
 class SingleLaunchApi28RobolectricTest {
     @get:Rule

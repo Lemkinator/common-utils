@@ -16,14 +16,14 @@
 package de.lemke.commonutils
 
 import android.os.Parcel
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.ui.utils.OnboardingContext
 import io.kotest.matchers.shouldBe
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class OnboardingContextParcelRobolectricTest {
     @Test

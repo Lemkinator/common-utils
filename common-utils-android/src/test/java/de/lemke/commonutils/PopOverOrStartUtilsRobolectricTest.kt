@@ -28,6 +28,7 @@ import androidx.appcompat.app.AppCompatActivity
 import androidx.reflect.DeviceInfo
 import androidx.reflect.SeslBaseReflector
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.ui.utils.popOverOrStartActivity
 import de.lemke.commonutils.ui.utils.singleLaunch
 import dev.oneuiproject.oneui.popover.PopOverOptions
@@ -45,7 +46,6 @@ import org.junit.After
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowActivity.IntentForResult
@@ -72,7 +72,7 @@ class FailingStartActivity : AppCompatActivity() {
     ) = throw ActivityNotFoundException("no app")
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36], qualifiers = TABLET)
 class PopOverOrStartUtilsRobolectricTest : LaunchLatchRobolectricTest() {
     private val semIsPopOver = Configuration::class.java.getMethod("toString")

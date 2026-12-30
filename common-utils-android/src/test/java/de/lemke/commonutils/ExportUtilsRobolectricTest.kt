@@ -28,6 +28,7 @@ import android.os.Environment
 import android.os.ParcelFileDescriptor
 import androidx.activity.result.ActivityResult
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.data.SaveLocation
 import de.lemke.commonutils.ui.utils.BitmapSaveResult
 import de.lemke.commonutils.ui.utils.DocumentPick
@@ -59,7 +60,6 @@ import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowToast
@@ -70,7 +70,7 @@ private val timestampedPng = Regex("""test_\d{4}_\d{2}_\d{2}_\d{2}_\d{2}_\d{2}\.
 
 private fun publicDirectory(type: String): File = Environment.getExternalStoragePublicDirectory(type).apply { mkdirs() }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class ExportUtilsRobolectricTest {
     private val ctx: Context get() = ApplicationProvider.getApplicationContext()
@@ -643,7 +643,7 @@ private class NoFileContentProvider : ContentProvider() {
     ) = 0
 }
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [29])
 class ExportUtilsSdk29RobolectricTest {
     @Test

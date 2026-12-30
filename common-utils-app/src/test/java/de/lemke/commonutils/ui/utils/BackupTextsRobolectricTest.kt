@@ -17,6 +17,7 @@ package de.lemke.commonutils.ui.utils
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.backup.BackupResult
 import de.lemke.commonutils.backup.core.BackupPreview
 import de.lemke.commonutils.backup.core.BackupRefusal
@@ -29,7 +30,6 @@ import io.kotest.matchers.string.shouldContain
 import io.kotest.matchers.string.shouldStartWith
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import de.lemke.commonutils.test.R as TestR
 
@@ -45,7 +45,7 @@ private fun Context.previewMessage(
     labels: Map<String, Int> = emptyMap(),
 ): String = backupPreviewMessage(preview, labels)
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class BackupTextsRobolectricTest {
     private val context: Context get() = ApplicationProvider.getApplicationContext()

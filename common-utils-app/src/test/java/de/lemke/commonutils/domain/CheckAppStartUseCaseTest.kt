@@ -17,13 +17,13 @@ package de.lemke.commonutils.domain
 
 import android.content.Context
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.data.SettingsRepository
 import de.lemke.commonutils.freshTestPreferences
 import io.kotest.matchers.shouldBe
 import org.junit.Before
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
@@ -31,7 +31,7 @@ import org.robolectric.annotation.Config
  * `android.util.Log.d(...)` on every path, which throws under a plain, unshadowed JVM `Log` stub
  * — a real Robolectric context is the simplest way to exercise it end-to-end.
  */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class CheckAppStartUseCaseTest {
     private lateinit var settings: SettingsRepository

@@ -55,6 +55,7 @@ dependencies {
     testImplementation(libs.robolectric)
     testRuntimeOnly(libs.roborazzi)
     testImplementation(libs.androidx.test.core)
+    testImplementation(libs.androidx.test.ext.junit)
     testImplementation(libs.junit4)
     testRuntimeOnly(libs.junit.jupiter.engine)
     testRuntimeOnly(libs.junit.platform.launcher)

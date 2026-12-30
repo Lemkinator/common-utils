@@ -26,6 +26,7 @@ import android.content.res.XmlResourceParser
 import android.net.Uri
 import androidx.core.content.FileProvider
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.android.test.R
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.booleans.shouldBeFalse
@@ -45,12 +46,11 @@ import org.junit.After
 import org.junit.Assume
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.xmlpull.v1.XmlPullParserException
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36], shadows = [ShadowFileProvider::class])
 class ShadowFileProviderRobolectricTest : FileProviderContentContract() {
     override val resolvesOnThisPlatform = true
@@ -287,7 +287,7 @@ class ShadowFileProviderRobolectricTest : FileProviderContentContract() {
 }
 
 /** No [ShadowFileProvider] here: exercises the real, unshadowed [FileProvider] for comparison. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class ShadowFileProviderParityRobolectricTest : FileProviderContentContract() {
     override val resolvesOnThisPlatform = File.separatorChar == '/'
@@ -362,7 +362,7 @@ private fun Context.fileInExternalFiles(): File = File(getExternalFilesDirs(null
 private fun Context.fileInExternalCache(): File = File(externalCacheDirs.first(), "external-cache.txt")
 
 /** Exercises the reset on the stock provider; it needs POSIX separators to resolve roots, like the parity class above. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class ResetFileProviderCacheRobolectricTest {
     private val ctx: Context get() = ApplicationProvider.getApplicationContext()

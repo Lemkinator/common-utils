@@ -27,11 +27,11 @@ import android.os.Parcel
 import android.os.Process
 import androidx.core.net.toUri
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 private val file: Uri = "content://files/document/42".toUri()
@@ -53,7 +53,7 @@ private fun sharedExtra(
     type: String? = "application/octet-stream",
 ) = shared(type).putExtra(Intent.EXTRA_STREAM, uri)
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class TappedFileRobolectricTest {
     private fun contextWithAccess(access: Int) =

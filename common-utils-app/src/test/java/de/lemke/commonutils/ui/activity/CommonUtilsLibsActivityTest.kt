@@ -31,6 +31,7 @@ import androidx.fragment.app.DialogFragment
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.DestroyActivitiesRule
 import de.lemke.commonutils.DrainMainLooperRule
 import de.lemke.commonutils.R
@@ -46,7 +47,6 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
@@ -54,7 +54,7 @@ import org.robolectric.shadows.ShadowDialog
 import androidx.appcompat.R as appcompatR
 import dev.oneuiproject.oneui.design.R as designR
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36], qualifiers = "h2000dp")
 class CommonUtilsLibsActivityTest {
     @get:Rule

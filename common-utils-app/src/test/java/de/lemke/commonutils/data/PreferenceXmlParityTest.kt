@@ -15,10 +15,10 @@
  */
 package de.lemke.commonutils.data
 
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.R
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 /**
@@ -26,7 +26,7 @@ import org.robolectric.annotation.Config
  * matches a property, every such key declares an `android:defaultValue`, and every persisting widget's displayed
  * default matches the delegate's stored default. See [assertPreferenceXmlBoundToSettings].
  */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class PreferenceXmlParityTest {
     @Test

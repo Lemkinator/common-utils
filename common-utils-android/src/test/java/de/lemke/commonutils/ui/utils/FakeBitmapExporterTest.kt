@@ -16,6 +16,7 @@
 package de.lemke.commonutils.ui.utils
 
 import android.net.Uri
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.data.SaveLocation
 import de.lemke.commonutils.ui.utils.FakeBitmapExporter.Call
 import io.kotest.assertions.throwables.shouldThrow
@@ -28,10 +29,9 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class FakeBitmapExporterTest {
     private val fake = FakeBitmapExporter()

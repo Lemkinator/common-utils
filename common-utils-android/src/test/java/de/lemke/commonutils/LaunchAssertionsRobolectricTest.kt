@@ -19,18 +19,18 @@ import android.app.Activity
 import android.app.ActivityOptions
 import android.content.Intent
 import android.os.Bundle
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.matchers.string.shouldContain
 import org.junit.Test
 import org.junit.runner.RunWith
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 
 private const val TARGET = "de.lemke.commonutils.TargetActivity"
 
 class TargetActivity : Activity()
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class LaunchAssertionsRobolectricTest {
     private val plainOptions: Bundle = ActivityOptions.makeBasic().toBundle()

@@ -28,6 +28,7 @@ import androidx.core.view.children
 import androidx.picker.R
 import androidx.picker3.app.SeslColorPickerDialog
 import androidx.test.core.app.ApplicationProvider
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.ui.utils.bindColorSwatch
 import de.lemke.commonutils.ui.utils.showColorPickerOnce
 import io.kotest.matchers.booleans.shouldBeFalse
@@ -39,12 +40,11 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowDialog
 
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class ColorUtilsRobolectricTest {
     @get:Rule

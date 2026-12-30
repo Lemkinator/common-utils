@@ -22,6 +22,7 @@ import android.os.Looper
 import android.provider.Settings
 import androidx.appcompat.app.AppCompatActivity
 import androidx.fragment.app.Fragment
+import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.android.R
 import de.lemke.commonutils.ui.utils.BitmapSaveResult
 import de.lemke.commonutils.ui.utils.LaunchOutcome
@@ -45,14 +46,13 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
-import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowToast
 
 /** Tests that Fragment overloads correctly delegate to their Context counterparts. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class FragmentExtensionsRobolectricTest {
     @get:Rule
@@ -201,7 +201,7 @@ class FragmentExtensionsRobolectricTest {
 }
 
 /** Tests [openAppLocaleSettings] Fragment overload - requires API 33+. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
 class OpenAppLocaleSettingsApi33Test {
     @get:Rule
@@ -226,7 +226,7 @@ class OpenAppLocaleSettingsApi33Test {
 }
 
 /** Tests [openAppLocaleSettings] Fragment overload below API 33 - shows error toast and returns false. */
-@RunWith(RobolectricTestRunner::class)
+@RunWith(AndroidJUnit4::class)
 @Config(sdk = [32])
 class OpenAppLocaleSettingsApi32Test {
     @get:Rule
