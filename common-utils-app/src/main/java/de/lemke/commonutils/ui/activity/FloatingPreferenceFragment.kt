@@ -37,9 +37,8 @@ public abstract class FloatingPreferenceFragment :
     @CallSuper
     override fun onResume() {
         super.onResume()
-        val resumedView = requireView()
         // PreferenceFragmentCompat sets the adapter of its list in a posted message.
-        resumedView.post { if (view === resumedView && isResumed) floatingScroll.bind() }
+        requireView().post { if (isResumed) floatingScroll.bind() }
     }
 
     @CallSuper

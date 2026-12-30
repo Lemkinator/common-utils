@@ -165,14 +165,26 @@ class CommonUtilsSettingsActivityTest {
         }
     }
 
+    private fun CommonUtilsSettingsActivity.startSettingsFragment(): CommonUtilsSettingsActivity.SettingsFragment {
+        val fragment = CommonUtilsSettingsActivity.SettingsFragment()
+        supportFragmentManager
+            .beginTransaction()
+            .replace(R.id.settingsLayout, fragment)
+            .setMaxLifecycle(fragment, Lifecycle.State.STARTED)
+            .commitNow()
+        idleMainLooper()
+        return fragment
+    }
+
     @Test
     fun `a list that is paused before its first message gets its padding with the next resume`() {
         launchWithDefaultPrefs { activity ->
             idleMainLooper()
             activity.showNavigationBar()
-            val fragment = CommonUtilsSettingsActivity.SettingsFragment()
+            val fragment = activity.startSettingsFragment()
             val manager = activity.supportFragmentManager
-            manager.beginTransaction().replace(R.id.settingsLayout, fragment).commitNow()
+            manager.beginTransaction().setMaxLifecycle(fragment, Lifecycle.State.RESUMED).commitNow()
+            fragment.isResumed shouldBe true
             manager.beginTransaction().setMaxLifecycle(fragment, Lifecycle.State.STARTED).commitNow()
             idleMainLooper()
             fragment.listView.paddingBottom shouldBe 0
@@ -187,9 +199,12 @@ class CommonUtilsSettingsActivityTest {
     @Test
     fun `a list that is gone before its first message stays untouched`() {
         launchWithDefaultPrefs { activity ->
-            val fragment = CommonUtilsSettingsActivity.SettingsFragment()
+            idleMainLooper()
+            activity.showNavigationBar()
+            val fragment = activity.startSettingsFragment()
             val manager = activity.supportFragmentManager
-            manager.beginTransaction().replace(R.id.settingsLayout, fragment).commitNow()
+            manager.beginTransaction().setMaxLifecycle(fragment, Lifecycle.State.RESUMED).commitNow()
+            fragment.isResumed shouldBe true
             val list = fragment.listView
             manager.beginTransaction().remove(fragment).commitNow()
 
