@@ -23,10 +23,12 @@ import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import de.lemke.commonutils.SynchronousLottieRule
 import de.lemke.commonutils.pinLottieAnimations
 import de.lemke.commonutils.ui.utils.setupCommonUtilsAboutMeActivity
 import org.junit.After
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
@@ -36,6 +38,9 @@ import org.robolectric.annotation.GraphicsMode
 @Config(sdk = [36])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class CommonUtilsAboutMeActivityScreenshotTest {
+    @get:Rule
+    val synchronousLottie = SynchronousLottieRule()
+
     @Before
     fun setUp() {
         // AppCompatDelegate.setDefaultNightMode() is a real static singleton, not a Robolectric
