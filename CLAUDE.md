@@ -461,6 +461,11 @@ A tapped file (`Intent.tappedFile`: a `VIEW` or a `SEND` of a `content` address)
 each step intent, with the right to read it (`Intent.putTappedFile`); from the first step on it is a `VIEW`. A `Uri` in an
 extra carries no right. The main activity gets it as from a tap.
 
+The OOBE page shows three points. An app overrides points 2 and 3 with what it can do: the strings `commonutils_oobe2_title`,
+`commonutils_oobe2_summary`, `commonutils_oobe3_title` and `commonutils_oobe3_summary` in each of its languages, and the
+icons with `<drawable name="commonutils_oobe2_icon">@drawable/…</drawable>` (and `3`) in a values file. No point names a price,
+ads, purchases or tracking. A language the library lacks needs the texts of all three points.
+
 Why: each step is task root ⇒ predictive back = app exit, no main behind. Redirect
 before building main ⇒ no leak on first start. Commit only past the last step ⇒
 atomic (kill mid-chain replays from OOBE). Full chain on any first-run trigger

@@ -43,6 +43,7 @@ import de.lemke.commonutils.topInWindow
 import de.lemke.commonutils.track
 import de.lemke.commonutils.ui.utils.OnboardingContext
 import de.lemke.commonutils.ui.utils.singleLaunchActivity
+import dev.oneuiproject.oneui.widget.OnboardingTipsItemView
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
@@ -142,6 +143,34 @@ class CommonUtilsOOBEActivityTest {
         activity.findViewById<TextView>(R.id.oobeTitle).text shouldBe "CommonUtils"
         activity.findViewById<TextView>(R.id.oobeSubtitle).text shouldBe "App description"
         ViewCompat.isAccessibilityHeading(activity.findViewById(R.id.oobeTitle)) shouldBe true
+    }
+
+    private fun CommonUtilsOOBEActivity.points(): List<String> =
+        findViewById<ViewGroup>(R.id.oobeIntroTipsContainer)
+            .children
+            .filterIsInstance<OnboardingTipsItemView>()
+            .map { "${it.title}: ${it.summary}" }
+            .toList()
+
+    @Test
+    fun `the points name what every app can do`() {
+        launchActivity().points() shouldBe
+            listOf(
+                "Beautiful design: Clear, calm and easy to read.",
+                "Your colors: Follows light and dark mode.",
+                "Phone and tablet: Fits every screen size.",
+            )
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `the points name what every app can do in German`() {
+        launchActivity().points() shouldBe
+            listOf(
+                "Schönes Design: Klar, ruhig und gut lesbar.",
+                "Ihre Farben: Folgt dem hellen und dunklen Modus.",
+                "Smartphone und Tablet: Passt auf jede Bildschirmgröße.",
+            )
     }
 
     @Test
