@@ -51,7 +51,7 @@
 
     <!--OOBE. An app can override the texts of points 2 and 3, and their icons in values.xml, with what it can do.
     No point names a price, ads, purchases or tracking.-->
-    <string name="commonutils_oobe1_title">Beautiful design</string>.
+    <string name="commonutils_oobe1_title">Beautiful design</string>
     <string name="commonutils_oobe2_title">Your colors</string>
     <string name="commonutils_oobe3_title">Phone and tablet</string>
     <string name="commonutils_oobe1_summary">Clear, calm and easy to read.</string>
