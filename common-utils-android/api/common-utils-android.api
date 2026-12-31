@@ -436,6 +436,10 @@ public final class de/lemke/commonutils/ui/utils/PopOverOrStartUtilsKt {
 	public static synthetic fun popOverOrStartActivity$default (Landroid/view/View;Ljava/lang/Class;Ldev/oneuiproject/oneui/popover/PopOverOptions;ILjava/lang/Object;)Z
 }
 
+public final class de/lemke/commonutils/ui/utils/SearchViewUtilsKt {
+	public static final fun useSolidSearchPlate (Landroidx/appcompat/widget/SearchView;)V
+}
+
 public final class de/lemke/commonutils/ui/utils/ShareTarget : java/lang/Enum {
 	public static final field QUICK_SHARE Lde/lemke/commonutils/ui/utils/ShareTarget;
 	public static final field SHARE_SHEET Lde/lemke/commonutils/ui/utils/ShareTarget;

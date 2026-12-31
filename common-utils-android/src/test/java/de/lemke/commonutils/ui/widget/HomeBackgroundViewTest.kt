@@ -279,6 +279,35 @@ class HomeBackgroundViewTest {
     }
 
     @Test
+    fun `a still light keeps its place if the view is drawn again`() {
+        setPowerSaveMode(true)
+        val clock = SettableClock(Instant.parse("2026-12-30T12:00:00Z"))
+        val view = showPage(clock)
+        val before = view.picture()
+
+        clock.now = Instant.parse("2026-12-30T12:00:02Z")
+        view.invalidate()
+
+        view.picture().sameAs(before).shouldBeTrue()
+    }
+
+    @Test
+    fun `the light moves on after the power saving mode`() {
+        val clock = SettableClock(Instant.parse("2026-12-30T12:00:00Z"))
+        val view = showPage(clock)
+        val before = view.picture()
+
+        setPowerSaveMode(true)
+        clock.now = Instant.parse("2026-12-30T12:00:02Z")
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+        view.picture().sameAs(before).shouldBeTrue()
+
+        setPowerSaveMode(false)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+        view.picture().sameAs(before).shouldBeFalse()
+    }
+
+    @Test
     fun `the light stands still on a device with little memory`() {
         shadowOf(controller.get().getSystemService(ActivityManager::class.java)).setIsLowRamDevice(true)
 

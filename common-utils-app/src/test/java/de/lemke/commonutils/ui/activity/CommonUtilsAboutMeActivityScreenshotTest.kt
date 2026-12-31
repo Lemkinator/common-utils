@@ -15,16 +15,19 @@
  */
 package de.lemke.commonutils.ui.activity
 
+import android.content.Context
 import android.view.ViewGroup
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode
 import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import de.lemke.commonutils.SynchronousLottieRule
 import de.lemke.commonutils.pinLottieAnimations
+import de.lemke.commonutils.startColorOnPrimaryCheck
 import de.lemke.commonutils.ui.utils.setupCommonUtilsAboutMeActivity
 import org.junit.After
 import org.junit.Before
@@ -48,6 +51,7 @@ class CommonUtilsAboutMeActivityScreenshotTest {
         // the "+night" qualifier renders here (a non-FOLLOW_SYSTEM mode pins day/night regardless
         // of the resource qualifier).
         setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+        ApplicationProvider.getApplicationContext<Context>().startColorOnPrimaryCheck()
         setupCommonUtilsAboutMeActivity()
     }
 

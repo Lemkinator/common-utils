@@ -50,6 +50,8 @@ package keeps its name in every artifact that holds it.
 - `FloatingPreferenceFragment`: a preference list that scrolls behind the floating bars and ends above them.
 - `?attr/commonutilsColorOnPrimary`: readable text and icons on `colorPrimary`, black or white below 4.5:1. An app needs no setup; a
   Robolectric screenshot test calls `Context.startColorOnPrimaryCheck()` first.
+- `SearchView.useSolidSearchPlate()` (in `common-utils-android`): keeps the search field at the bottom dark in dark mode while the color
+  palette of One UI is on. Call it in `SearchModeListener.onSearchModeToggle`.
 - First start page: an app overrides points 2 and 3 through `commonutils_oobe2_title`, `commonutils_oobe2_summary` and the drawable
   `commonutils_oobe2_icon`, and the same names with `3`.
 

@@ -18,6 +18,7 @@ package de.lemke.commonutils.gradle
 import io.kotest.assertions.assertSoftly
 import io.kotest.core.spec.style.ShouldSpec
 import io.kotest.engine.spec.tempdir
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.collections.shouldContainExactlyInAnyOrder
 import io.kotest.matchers.shouldBe
@@ -145,6 +146,9 @@ class BuildPluginsTest :
                     "cores"("fixture:third-party:1")
                 }
                 cores.incoming.resolutionResult.allComponents { println("resolved: ${'$'}id") }
+                cores.incoming.resolutionResult.allDependencies {
+                    if (this is org.gradle.api.artifacts.result.UnresolvedDependencyResult) println("unresolved: ${'$'}attempted")
+                }
                 cores.incoming.resolutionResult.allComponents {
                     variants.flatMap { it.capabilities }.forEach { println("provided: ${'$'}{it.group}:${'$'}{it.name}") }
                 }
@@ -154,6 +158,8 @@ class BuildPluginsTest :
             val lines = runner(directory, ":app:help").build().output.lines()
 
             lines.filter { it.startsWith("resolved: ") && "core" in it } shouldBe listOf("resolved: sesl.androidx.core:core:2-fixture")
+            lines shouldContain "resolved: fixture:third-party:1"
+            lines.filter { it.startsWith("unresolved: ") } shouldBe emptyList()
             lines.filter { it.startsWith("provided: androidx.core:") }.distinct() shouldContainExactlyInAnyOrder
                 listOf("provided: androidx.core:core", "provided: androidx.core:core-ktx")
         }
@@ -210,6 +216,7 @@ class BuildPluginsTest :
                     "ParityFactory",
                     "ParityHiltModules",
                     "ParityImpl",
+                    "ParityInstanceHolder",
                     "ParityMembersInjector",
                     "ParityProvider",
                 )

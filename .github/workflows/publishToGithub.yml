@@ -2,7 +2,7 @@ name: Publish Common Utils Package
 
 on:
   push:
-    branches: [ main, '1.12.x' ]
+    branches: [ main ]
     paths: [ 'gradle/libs.versions.toml' ]
 
 concurrency:

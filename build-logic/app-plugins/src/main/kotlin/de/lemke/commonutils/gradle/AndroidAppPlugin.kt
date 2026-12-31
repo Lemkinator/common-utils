@@ -139,6 +139,7 @@ private fun Project.configureCoverage() {
                 "*Hilt_*",
                 "*_HiltModules*",
                 "*_Factory",
+                "*_Factory\$InstanceHolder",
                 "*_Provide*",
                 "*_MembersInjector",
                 "dagger.hilt.*",

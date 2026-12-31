@@ -14,6 +14,9 @@
     See the License for the specific language governing permissions and
     limitations under the License.
 -->
-<resources>
+<resources xmlns:tools="http://schemas.android.com/tools">
     <color name="commonutils_secondary_text_icon_color">#ff999999</color>
+
+    <!-- The palette of One UI makes the default color of the search pill almost transparent. -->
+    <color name="oui_des_home_search_view_bg_color" tools:ignore="PrivateResource">@color/sesl_search_view_bottom_background_color_dark</color>
 </resources>

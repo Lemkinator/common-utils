@@ -36,6 +36,7 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import de.lemke.commonutils.data.SettingsRepository
 import de.lemke.commonutils.freshTestPreferences
+import de.lemke.commonutils.startColorOnPrimaryCheck
 import de.lemke.commonutils.ui.utils.setupCommonUtilsAboutActivity
 import io.mockk.every
 import io.mockk.mockkStatic
@@ -77,6 +78,7 @@ class CommonUtilsAboutActivityScreenshotTest {
         setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
         hiltRule.inject()
         val context = ApplicationProvider.getApplicationContext<Context>()
+        context.startColorOnPrimaryCheck()
         // Robolectric reports no active network by default, which the activity reads as
         // NoConnection - mark the active network validated so checkUpdate() proceeds to the
         // (faked) update check instead of short-circuiting into the offline state.
