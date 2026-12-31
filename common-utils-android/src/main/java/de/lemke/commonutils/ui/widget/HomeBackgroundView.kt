@@ -58,10 +58,13 @@ public class HomeBackgroundView @JvmOverloads constructor(
         set(value) {
             ownClock = value
             painter = createPainter()
+            drawnMillis = value.millis()
             invalidate()
         }
 
     private var painter = createPainter()
+
+    private var drawnMillis = clock.millis()
 
     private val powerManager = context.getSystemService(PowerManager::class.java)
 
@@ -78,6 +81,7 @@ public class HomeBackgroundView @JvmOverloads constructor(
 
     private val nextFrame =
         Runnable {
+            drawnMillis = clock.millis()
             invalidate()
             scheduleNextFrame()
         }
@@ -126,6 +130,7 @@ public class HomeBackgroundView @JvmOverloads constructor(
         isShowing = isVisible
         if (isVisible) {
             painter = createPainter()
+            drawnMillis = clock.millis()
             ContextCompat.registerReceiver(
                 context,
                 powerSaveReceiver,
@@ -140,7 +145,7 @@ public class HomeBackgroundView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        painter.draw(canvas, width, height, clock.millis())
+        painter.draw(canvas, width, height, drawnMillis)
     }
 
     private fun scheduleNextFrame() {
