@@ -17,13 +17,16 @@ package de.lemke.commonutils.ui.widget
 
 import android.app.Activity
 import android.app.ActivityManager
+import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Rect
 import android.os.Looper
 import android.os.PowerManager
+import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.View.MeasureSpec.EXACTLY
 import android.view.View.MeasureSpec.makeMeasureSpec
@@ -43,6 +46,7 @@ import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.doubles.shouldBeBetween
 import io.kotest.matchers.doubles.shouldBeGreaterThan
 import io.kotest.matchers.doubles.shouldBeLessThan
+import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import java.time.Clock
 import java.time.Duration
@@ -61,6 +65,7 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowUiAutomation
 import de.lemke.commonutils.android.test.R as testR
+import dev.oneuiproject.oneui.design.R as designR
 
 private const val WIDTH = 100
 private const val HEIGHT = 220
@@ -157,6 +162,22 @@ class HomeBackgroundViewTest {
     @Test
     fun `a corner far from the light keeps the background of the page`() {
         showPage(clockAt("23:00:00")).picture().getPixel(0, HEIGHT - 1) shouldBe Color.WHITE
+    }
+
+    @Test
+    fun `the dark theme dims the light`() {
+        val activity = controller.setup().track(destroyActivities).get()
+        val dark = Configuration().apply { uiMode = Configuration.UI_MODE_NIGHT_YES }
+        val darkTheme = ContextThemeWrapper(activity, designR.style.OneUITheme).apply { applyOverrideConfiguration(dark) }
+
+        fun brightestOnBlack(context: Context): Float {
+            val view = HomeBackgroundView(context).also { it.clock = clockAt("12:00:00") }
+            view.layout(0, 0, WIDTH, HEIGHT)
+            val picture = createBitmap(WIDTH, HEIGHT).also { view.draw(Canvas(it.apply { eraseColor(Color.BLACK) })) }
+            return (0 until WIDTH * HEIGHT).maxOf { Color.luminance(picture.getPixel(it % WIDTH, it / WIDTH)) }
+        }
+
+        brightestOnBlack(darkTheme) shouldBeLessThan brightestOnBlack(activity) / 2
     }
 
     @Test
