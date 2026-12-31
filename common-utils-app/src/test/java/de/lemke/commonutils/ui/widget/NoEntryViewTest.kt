@@ -15,6 +15,7 @@
  */
 package de.lemke.commonutils.ui.widget
 
+import android.os.Looper
 import android.view.View
 import android.view.View.MeasureSpec.EXACTLY
 import android.view.View.MeasureSpec.makeMeasureSpec
@@ -22,18 +23,23 @@ import androidx.core.view.isVisible
 import androidx.core.widget.NestedScrollView
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.lemke.commonutils.DestroyActivitiesRule
+import de.lemke.commonutils.NoActionBarTestActivity
 import de.lemke.commonutils.SynchronousLottieRule
 import de.lemke.commonutils.pinLottieAnimations
+import de.lemke.commonutils.track
 import io.kotest.matchers.floats.plusOrMinus
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import java.time.Duration
 import kotlin.math.abs
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 
 @RunWith(AndroidJUnit4::class)
@@ -43,6 +49,9 @@ class NoEntryViewTest {
 
     @get:Rule
     val synchronousLottie = SynchronousLottieRule()
+
+    @get:Rule
+    val destroyActivities = DestroyActivitiesRule()
 
     private fun NoEntryView.layOut(height: Int) {
         measure(makeMeasureSpec(400, EXACTLY), makeMeasureSpec(height, EXACTLY))
@@ -72,6 +81,24 @@ class NoEntryViewTest {
         view.lottieAnimationView.composition.shouldNotBeNull()
         view.lottieAnimationView.progress shouldBe (0.5f plusOrMinus 0.01f)
         view.lottieAnimationView.isAnimating shouldBe false
+    }
+
+    @Test
+    fun `pinLottieAnimations also stops a face that waits for its start`() {
+        val activity =
+            Robolectric
+                .buildActivity(NoActionBarTestActivity::class.java)
+                .setup()
+                .track(destroyActivities)
+                .get()
+        val view = NoEntryView(activity).also(activity::setContentView)
+        view.show()
+
+        view.pinLottieAnimations(progress = 0.5f)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(1))
+
+        view.lottieAnimationView.isAnimating shouldBe false
+        view.lottieAnimationView.progress shouldBe (0.5f plusOrMinus 0.01f)
     }
 
     @Test

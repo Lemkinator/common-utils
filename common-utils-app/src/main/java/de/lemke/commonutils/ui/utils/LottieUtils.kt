@@ -24,6 +24,7 @@ import com.airbnb.lottie.SimpleColorFilter
 import com.airbnb.lottie.model.KeyPath
 import com.airbnb.lottie.value.LottieValueCallback
 import de.lemke.commonutils.R.color.primary_color_themed
+import de.lemke.commonutils.android.InternalCommonUtilsApi
 import java.lang.ref.WeakReference
 import java.util.WeakHashMap
 import kotlin.time.Duration
@@ -48,7 +49,7 @@ public fun LottieAnimationView.play(
     cancelFirst: Boolean = true,
     delay: Duration = Duration.ZERO,
 ) {
-    pendingPlayJobs.remove(this)?.cancel()
+    cancelDelayedPlay()
     if (cancelFirst) {
         cancelAnimation()
         progress = 0f
@@ -66,6 +67,12 @@ public fun LottieAnimationView.play(
             pendingPlayJobs[this] = launchDelayedPlay(owner, WeakReference(this), delay)
         }
     }
+}
+
+/** Cancels a start that [play] planned with a delay. */
+@InternalCommonUtilsApi
+public fun LottieAnimationView.cancelDelayedPlay() {
+    pendingPlayJobs.remove(this)?.cancel()
 }
 
 internal fun launchDelayedPlay(

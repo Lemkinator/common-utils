@@ -19,6 +19,7 @@ import android.view.ViewGroup
 import androidx.core.view.descendants
 import com.airbnb.lottie.LottieAnimationView
 import com.airbnb.lottie.LottieTask
+import de.lemke.commonutils.ui.utils.cancelDelayedPlay
 import java.util.concurrent.Executor
 import org.junit.rules.ExternalResource
 
@@ -44,6 +45,7 @@ public class SynchronousLottieRule : ExternalResource() {
  */
 public fun ViewGroup.pinLottieAnimations(progress: Float = 0f) {
     descendants.filterIsInstance<LottieAnimationView>().forEach {
+        it.cancelDelayedPlay()
         it.pauseAnimation()
         it.progress = progress
     }
