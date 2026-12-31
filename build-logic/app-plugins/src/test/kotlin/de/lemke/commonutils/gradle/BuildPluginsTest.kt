@@ -216,6 +216,7 @@ class BuildPluginsTest :
                     "ParityFactory",
                     "ParityHiltModules",
                     "ParityImpl",
+                    "ParityInstanceHolder",
                     "ParityMembersInjector",
                     "ParityProvider",
                 )
