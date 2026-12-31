@@ -62,6 +62,7 @@ import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.fakes.RoboMenuItem
+import org.robolectric.shadows.ShadowLog
 import de.lemke.commonutils.test.R as testR
 import dev.oneuiproject.oneui.design.R as designR
 
@@ -273,7 +274,7 @@ class DrawerUtilsRobolectricTest {
     }
 
     @Test
-    fun `badgeOnAppUpdate leaves an entry of another menu implementation unchanged`() {
+    fun `badgeOnAppUpdate logs an entry of another menu implementation and does not crash`() {
         stubManager(FakeAppUpdateManager(ApplicationProvider.getApplicationContext()).apply { setUpdateAvailable(2) })
         val activity = themedActivity()
         val entry = RoboMenuItem(activity).apply { title = "About app" }
@@ -281,7 +282,8 @@ class DrawerUtilsRobolectricTest {
         entry.badgeOnAppUpdate(activity)
         idleMainLooper()
 
-        entry.title shouldBe "About app"
+        ShadowLog.getLogsForTag("MenuItem").map { it.msg } shouldBe
+            listOf("setBadge is invoked on a menu item that is not an implementation of SeslMenuItem")
     }
 
     private fun navDrawer(): NavDrawerLayout {
