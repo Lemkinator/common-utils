@@ -25,7 +25,6 @@ import androidx.core.graphics.toColorInt
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.google.android.material.color.MaterialColors
-import de.lemke.commonutils.R
 import dev.oneuiproject.oneui.ktx.getRoundedCornerColor
 import io.kotest.assertions.withClue
 import io.kotest.matchers.doubles.shouldBeGreaterThanOrEqual
@@ -33,6 +32,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import dev.oneuiproject.oneui.design.R as designR
 
 private const val WIDTH = 60
 private const val HEIGHT = 132
@@ -41,7 +41,7 @@ private const val HEIGHT = 132
 @Config(sdk = [36])
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 class HomeBackgroundContrastTest {
-    private val context: Context = ContextThemeWrapper(ApplicationProvider.getApplicationContext(), R.style.CommonUtils_AppTheme)
+    private val context: Context = ContextThemeWrapper(ApplicationProvider.getApplicationContext(), designR.style.OneUITheme)
 
     private val appColors =
         listOf(
@@ -70,7 +70,7 @@ class HomeBackgroundContrastTest {
         val textColors =
             listOf(
                 MaterialColors.getColor(context, android.R.attr.textColorPrimary, "no primary text color"),
-                context.getColor(R.color.commonutils_primary_text_icon_color_themed),
+                context.getColor(designR.color.oui_des_appinfolayout_app_label_text_color),
             )
         for ((name, primary) in appColors) {
             for (dayLight in DayLight.entries) {

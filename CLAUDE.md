@@ -17,7 +17,7 @@ See `gradle/libs.versions.toml` for SDK and language versions.
   without screens, Hilt, Lottie or Compose. It holds the helpers for page starts and the launch latch
   (`SingleLaunchUtils.kt`, `PopOverOrStartUtils.kt`, `ExpandAppBarOnBackCallback.kt`), the in-app review (`InAppReview`,
   `PlayInAppReview`, `InAppReviewCooldown`, the Play `review` dependency), sharing, export, clipboard, dialog, URL,
-  email, toast, color and lifecycle helpers, `SaveLocation`, `RecentColors`, and their strings and test fixtures. It
+  email, toast, color and lifecycle helpers, `HomeBackgroundView`, `SaveLocation`, `RecentColors`, and their strings and test fixtures. It
   depends on `oneui-design`, not on `:common-utils-app`.
   `WindowKind` (`WindowKind.kt`) is the one source for "this window is a One UI pop-over" (a device other than One UI is always `FullScreen`): every
   `popOverOrStartActivity` overload starts a pop-over page when the launching activity is itself a pop-over.
@@ -264,7 +264,8 @@ Code is organized into:
   `setupCommonUtilsAboutActivity`, `ActivityUtils.kt`): call each in `Application.onCreate`. A screen that the system recreates
   after process death reads the setup when it is created, so a later call misses it. The About Me share action reads
   its callback at tap time, so a later call applies there.
-- **UI Widgets** (`ui/widget/`): `NoEntryView`, `HomeBackgroundView`.
+- **UI Widgets** (`ui/widget/`): `NoEntryView`, `HomeBackgroundView` (`:common-utils-android`; its goldens stay in
+  `:common-utils-app`, because only that module has Roborazzi).
 - **Page parts**: `setupAdaptiveNavigation` and `badgeOnAppUpdate` (`DrawerUtils.kt`), `FloatingPreferenceFragment`.
 - **Text on the primary color** (`ColorOnPrimaryProvider.kt`): use `ButtonStyle.Colored` or `?attr/commonutilsColorOnPrimary`, never a
   fixed white. `ColorOnPrimaryProvider`, a content provider without data, starts a check in each activity: it compares the color of the

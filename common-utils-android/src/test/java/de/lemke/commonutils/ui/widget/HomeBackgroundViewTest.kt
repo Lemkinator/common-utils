@@ -35,7 +35,7 @@ import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.DestroyActivitiesRule
-import de.lemke.commonutils.NoActionBarTestActivity
+import de.lemke.commonutils.LatchTestActivity
 import de.lemke.commonutils.track
 import dev.oneuiproject.oneui.layout.ToolbarLayout
 import io.kotest.matchers.booleans.shouldBeFalse
@@ -60,7 +60,7 @@ import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowUiAutomation
-import de.lemke.commonutils.test.R as testR
+import de.lemke.commonutils.android.test.R as testR
 
 private const val WIDTH = 100
 private const val HEIGHT = 220
@@ -72,8 +72,8 @@ class HomeBackgroundViewTest {
     @get:Rule
     val destroyActivities = DestroyActivitiesRule()
 
-    private val controller: ActivityController<NoActionBarTestActivity> =
-        Robolectric.buildActivity(NoActionBarTestActivity::class.java)
+    private val controller: ActivityController<LatchTestActivity> =
+        Robolectric.buildActivity(LatchTestActivity::class.java)
 
     private fun showPage(clock: Clock = clockAt("12:00:00")): HomeBackgroundView {
         val activity: Activity = controller.setup().track(destroyActivities).get()

@@ -452,17 +452,6 @@ public final class de/lemke/commonutils/ui/utils/TappedFileKt {
 	public static final fun putTappedFile (Landroid/content/Intent;Landroid/content/Context;Landroid/net/Uri;)Landroid/content/Intent;
 }
 
-public final class de/lemke/commonutils/ui/widget/HomeBackgroundView : android/view/View {
-	public fun <init> (Landroid/content/Context;)V
-	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V
-	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;I)V
-	public synthetic fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;IILkotlin/jvm/internal/DefaultConstructorMarker;)V
-	public final fun getClock ()Ljava/time/Clock;
-	public fun layout (IIII)V
-	public fun onVisibilityAggregated (Z)V
-	public final fun setClock (Ljava/time/Clock;)V
-}
-
 public final class de/lemke/commonutils/ui/widget/NoEntryView : dev/oneuiproject/oneui/widget/RoundedLinearLayout {
 	public fun <init> (Landroid/content/Context;)V
 	public fun <init> (Landroid/content/Context;Landroid/util/AttributeSet;)V

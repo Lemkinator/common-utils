@@ -43,7 +43,7 @@ package keeps its name in every artifact that holds it.
 
 ## Pages in One UI 9 style
 
-- `HomeBackgroundView` in the `backdrop` slot of a `ToolbarLayout`: a pale light in the app's color that moves slowly and follows the
+- `HomeBackgroundView` (in `common-utils-android`) in the `backdrop` slot of a `ToolbarLayout`: a pale light in the app's color that moves slowly and follows the
   time of day. A test sets its `clock`.
 - `NavDrawerLayout.setupAdaptiveNavigation(navigationView)`: a large screen gets the drawer with its rail. A phone gets no drawer, so
   the page shows a menu if the function returns false. `MenuItem.badgeOnAppUpdate(context)` marks the "About app" entry of that menu.
