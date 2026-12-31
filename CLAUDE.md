@@ -17,7 +17,7 @@ See `gradle/libs.versions.toml` for SDK and language versions.
   without screens, Hilt, Lottie or Compose. It holds the helpers for page starts and the launch latch
   (`SingleLaunchUtils.kt`, `PopOverOrStartUtils.kt`, `ExpandAppBarOnBackCallback.kt`), the in-app review (`InAppReview`,
   `PlayInAppReview`, `InAppReviewCooldown`, the Play `review` dependency), sharing, export, clipboard, dialog, URL,
-  email, toast, color and lifecycle helpers, `HomeBackgroundView`, `SaveLocation`, `RecentColors`, and their strings and test fixtures. It
+  email, toast, color, search field and lifecycle helpers, `HomeBackgroundView`, `SaveLocation`, `RecentColors`, and their strings and test fixtures. It
   depends on `oneui-design`, not on `:common-utils-app`.
   `WindowKind` (`WindowKind.kt`) is the one source for "this window is a One UI pop-over" (a device other than One UI is always `FullScreen`): every
   `popOverOrStartActivity` overload starts a pop-over page when the launching activity is itself a pop-over.
