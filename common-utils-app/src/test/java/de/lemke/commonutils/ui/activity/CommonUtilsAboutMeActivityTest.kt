@@ -483,6 +483,32 @@ class CommonUtilsAboutMeActivityTest {
         activity.onBackPressedDispatcher.hasEnabledCallbacks().shouldBeFalse()
     }
 
+    @Test
+    @Config(sdk = [29], qualifiers = "w360dp-h616dp-port-hdpi")
+    fun `the header follows the app bar below a status bar`() {
+        val activity = launchActivity()
+        val page = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
+        val appBar = activity.findViewById<AppBarLayout>(R.id.aboutAppBar)
+        val icon = activity.findViewById<View>(R.id.aboutHeaderIcon)
+
+        // Idling would let the page ask for the real insets of the window again.
+        fun layOut() {
+            page.measure(makeMeasureSpec(page.width, EXACTLY), makeMeasureSpec(page.height, EXACTLY))
+            page.layout(0, 0, page.width, page.height)
+        }
+
+        activity.paddingAfter(legacySystemWindowInsets()) shouldBe listOf(11, 22, 33, 0)
+        layOut()
+        appBar.top shouldBe 22
+        appBar.seslIsCollapsed().shouldBeFalse()
+        icon.alphaOnPage() shouldBe 1f
+
+        appBar.setExpanded(false, false)
+        layOut()
+        appBar.seslIsCollapsed().shouldBeTrue()
+        icon.alphaOnPage() shouldBe 0f
+    }
+
     private fun View.alphaOnPage(): Float = generateSequence(this) { it.parent as? View }.fold(1f) { alpha, view -> alpha * view.alpha }
 
     @Test

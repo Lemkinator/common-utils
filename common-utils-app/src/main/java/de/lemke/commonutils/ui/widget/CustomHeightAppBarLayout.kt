@@ -24,9 +24,16 @@ internal class CustomHeightAppBarLayout(
     context: Context,
     attrs: AttributeSet?,
 ) : AppBarLayout(context, attrs) {
+    private var offset = 0
+
+    init {
+        // The first listener, so that CollapsingToolbarLayout already reads the new offset.
+        addOnOffsetChangedListener(OnOffsetChangedListener { _, verticalOffset -> offset = verticalOffset })
+    }
+
     /**
      * The stock answer is always true if the default height proportion of the screen is 0, which it is on low windows, also
      * when the page sets its own height. `CollapsingToolbarLayout` then hides the expanded header.
      */
-    override fun seslIsCollapsed(): Boolean = bottom <= seslGetCollapsedHeight()
+    override fun seslIsCollapsed(): Boolean = height + offset <= seslGetCollapsedHeight()
 }
