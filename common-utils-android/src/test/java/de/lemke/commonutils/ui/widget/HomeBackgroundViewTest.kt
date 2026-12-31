@@ -18,6 +18,7 @@ package de.lemke.commonutils.ui.widget
 import android.app.Activity
 import android.app.ActivityManager
 import android.content.Context
+import android.content.ContextWrapper
 import android.content.Intent
 import android.content.res.Configuration
 import android.graphics.Bitmap
@@ -48,6 +49,7 @@ import io.kotest.matchers.doubles.shouldBeGreaterThan
 import io.kotest.matchers.doubles.shouldBeLessThan
 import io.kotest.matchers.floats.shouldBeLessThan
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.shouldNotBe
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
@@ -281,6 +283,21 @@ class HomeBackgroundViewTest {
         shadowOf(controller.get().getSystemService(ActivityManager::class.java)).setIsLowRamDevice(true)
 
         showPage().moves().shouldBeFalse()
+    }
+
+    @Test
+    fun `the light stands still without an activity service`() {
+        val activity: Activity = controller.setup().track(destroyActivities).get()
+        val previewContext =
+            object : ContextWrapper(activity) {
+                override fun getSystemService(name: String): Any? = if (name == ACTIVITY_SERVICE) null else super.getSystemService(name)
+            }
+        val view = HomeBackgroundView(previewContext).also { it.clock = clockAt("12:00:00") }
+
+        activity.setContentView(view)
+
+        view.moves().shouldBeFalse()
+        view.picture().getPixel(WIDTH / 2, HEIGHT / 10) shouldNotBe Color.WHITE
     }
 
     @Test

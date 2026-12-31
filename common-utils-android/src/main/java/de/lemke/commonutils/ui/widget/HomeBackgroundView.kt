@@ -65,11 +65,14 @@ public class HomeBackgroundView @JvmOverloads constructor(
 
     private val powerManager = context.getSystemService(PowerManager::class.java)
 
-    private val activityManager = context.getSystemService(ActivityManager::class.java)
+    // A layout preview can lack this service.
+    private val activityManager: ActivityManager? = context.getSystemService(ActivityManager::class.java)
 
-    private val isLowRamDevice = activityManager.isLowRamDevice
+    private val isLowRamDevice = activityManager?.isLowRamDevice ?: true
 
-    private val frameMillis = if (activityManager.totalMemory() < WEAK_PHONE_BYTES) WEAK_PHONE_FRAME_MILLIS else FRAME_MILLIS
+    private val totalMemory = activityManager?.totalMemory() ?: 0
+
+    private val frameMillis = if (totalMemory < WEAK_PHONE_BYTES) WEAK_PHONE_FRAME_MILLIS else FRAME_MILLIS
 
     private var isShowing = false
 
