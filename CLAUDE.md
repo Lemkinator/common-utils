@@ -17,7 +17,7 @@ See `gradle/libs.versions.toml` for SDK and language versions.
   without screens, Hilt, Lottie or Compose. It holds the helpers for page starts and the launch latch
   (`SingleLaunchUtils.kt`, `PopOverOrStartUtils.kt`, `ExpandAppBarOnBackCallback.kt`), the in-app review (`InAppReview`,
   `PlayInAppReview`, `InAppReviewCooldown`, the Play `review` dependency), sharing, export, clipboard, dialog, URL,
-  email, toast, color and lifecycle helpers, `SaveLocation`, `RecentColors`, and their strings and test fixtures. It
+  email, toast, color and lifecycle helpers, `HomeBackgroundView`, `SaveLocation`, `RecentColors`, and their strings and test fixtures. It
   depends on `oneui-design`, not on `:common-utils-app`.
   `WindowKind` (`WindowKind.kt`) is the one source for "this window is a One UI pop-over" (a device other than One UI is always `FullScreen`): every
   `popOverOrStartActivity` overload starts a pop-over page when the launching activity is itself a pop-over.
@@ -71,8 +71,8 @@ See `gradle/libs.versions.toml` for SDK and language versions.
   testShared, androidTest and testFixtures, `:engine` main and test, `:benchmarks` main), the shared `detekt.yml`,
   Spotless (Kotlin, XML, build scripts), the Kover floor and the hand-written names next to its exclusions, the three
   failing severities of the dependency analysis and a red unit test. It expects the release signing key that the app
-  names, R8 and resource shrinking with both rule files in the release, and no camera or ML Kit dependency from
-  `oneui-design`. A new check or guarding setting gets a planted fault or a literal expectation there.
+  names, R8 and resource shrinking with both rule files in the release, and the SESL core in place of
+  `androidx.core:core-ktx`. A new check or guarding setting gets a planted fault or a literal expectation there.
 - Each published module has its own ABI dump (`common-utils-app/api`, `common-utils-android/api`, `common-utils-backup/api`) and Kover floor.
   `:common-utils-app` declares an internal `NoCoverage` annotation.
   `:common-utils-backup` checks its ABI with the validation of the Kotlin Gradle plugin, for jvm and klib.
@@ -174,6 +174,13 @@ boundaries. The KDoc lists the forms it detects and the inferred-type cases it m
   from an activity that is itself a pop-over (`WindowKind.PopOver`) starts a pop-over page, so `shouldBePopOverFromPopOverTo` holds there.
 - `idleMainLooper`, `awaitMainLooperUntil`, `ActivityScenario.read` and `returnFromLaunchedScreen` (Robolectric);
   `ActivityScenario.waitUntil` and `RecyclerView.isSettled` (instrumented).
+- `XmlPullParser.readPaletteMetadata()` — the entries of an app's `meta_<app>.xml`, from the built resource or from the source file
+  of another build type. Needs no test library.
+- `Context.startColorOnPrimaryCheck()` — starts the check of `ColorOnPrimaryProvider` in a Robolectric test. Call it in `@Before` of
+  each screenshot test, or a golden shows a text color that the app never shows.
+- `Activity.tapHomeSearchPill()` — taps the pill of `ToolbarLayout.showHomeSearchView`; it fails without a visible pill.
+- `SynchronousLottieRule` and `ViewGroup.pinLottieAnimations(progress)` — a screenshot always holds the same Lottie frame. The
+  face of `NoEntryView` is transparent at frame 0, so pin it at 0.5. The rule needs JUnit 4.
 - `ViewModel.clearForTest()` — cancels `viewModelScope` and calls `onCleared`.
 
 **Robolectric + JUnit 5**: See the shared Robolectric/JUnit 5 policy in
@@ -257,7 +264,14 @@ Code is organized into:
   `setupCommonUtilsAboutActivity`, `ActivityUtils.kt`): call each in `Application.onCreate`. A screen that the system recreates
   after process death reads the setup when it is created, so a later call misses it. The About Me share action reads
   its callback at tap time, so a later call applies there.
-- **UI Widgets** (`ui/widget/`): `NoEntryView`.
+- **UI Widgets** (`ui/widget/`): `NoEntryView`, `HomeBackgroundView` (`:common-utils-android`; its goldens stay in
+  `:common-utils-app`, because only that module has Roborazzi).
+- **Page parts**: `setupAdaptiveNavigation` and `badgeOnAppUpdate` (`DrawerUtils.kt`), `FloatingPreferenceFragment`.
+- **Text on the primary color** (`ColorOnPrimaryProvider.kt`): use `ButtonStyle.Colored` or `?attr/commonutilsColorOnPrimary`, never a
+  fixed white. `ColorOnPrimaryProvider`, a content provider without data, starts a check in each activity: it compares the color of the
+  theme with `colorPrimary`, which the color palette of One UI can replace, and sets black or white below 4.5:1. A theme set after
+  `super.onCreate` drops that choice. Robolectric does not start the provider: a
+  screenshot test calls `Context.startColorOnPrimaryCheck()` (testFixtures).
 - **Data layer** (`data/`): `SettingsRepository.kt`
   (SharedPreferences-backed app settings) and `DelegatesAdvanced.kt`
   (type-safe `ReadWriteProperty` delegates for preferences).
@@ -451,6 +465,11 @@ finish-then-start-next (`OnboardingUtils.kt`):
 A tapped file (`Intent.tappedFile`: a `VIEW` or a `SEND` of a `content` address) travels along the chain as the `data` of
 each step intent, with the right to read it (`Intent.putTappedFile`); from the first step on it is a `VIEW`. A `Uri` in an
 extra carries no right. The main activity gets it as from a tap.
+
+The OOBE page shows three points. An app overrides points 2 and 3 with what it can do: the strings `commonutils_oobe2_title`,
+`commonutils_oobe2_summary`, `commonutils_oobe3_title` and `commonutils_oobe3_summary` in each of its languages, and the
+icons with `<drawable name="commonutils_oobe2_icon">@drawable/…</drawable>` (and `3`) in a values file. No point names a price,
+ads, purchases or tracking. A language the library lacks needs the texts of all three points.
 
 Why: each step is task root ⇒ predictive back = app exit, no main behind. Redirect
 before building main ⇒ no leak on first start. Commit only past the last step ⇒

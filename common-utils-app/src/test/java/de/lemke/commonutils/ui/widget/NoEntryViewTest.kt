@@ -16,10 +16,21 @@
 package de.lemke.commonutils.ui.widget
 
 import android.view.View
+import android.view.View.MeasureSpec.EXACTLY
+import android.view.View.MeasureSpec.makeMeasureSpec
 import androidx.core.view.isVisible
+import androidx.core.widget.NestedScrollView
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import de.lemke.commonutils.SynchronousLottieRule
+import de.lemke.commonutils.pinLottieAnimations
+import io.kotest.matchers.floats.plusOrMinus
+import io.kotest.matchers.ints.shouldBeGreaterThan
+import io.kotest.matchers.ints.shouldBeLessThanOrEqual
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
+import kotlin.math.abs
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -29,6 +40,39 @@ import org.robolectric.annotation.Config
 @Config(sdk = [36])
 class NoEntryViewTest {
     private fun view() = NoEntryView(ApplicationProvider.getApplicationContext())
+
+    @get:Rule
+    val synchronousLottie = SynchronousLottieRule()
+
+    private fun NoEntryView.layOut(height: Int) {
+        measure(makeMeasureSpec(400, EXACTLY), makeMeasureSpec(height, EXACTLY))
+        layout(0, 0, 400, height)
+    }
+
+    @Test
+    fun `the face and its text stand in the middle of a tall page`() {
+        val view = view().apply { updateVisibility(true) }
+
+        view.layOut(height = 1000)
+
+        val scrollView = view.scrollingView as NestedScrollView
+        scrollView.height shouldBe 1000
+        val top = view.lottieAnimationView.top
+        val bottom = 1000 - view.textView.bottom
+        top shouldBeGreaterThan 100
+        abs(top - bottom) shouldBeLessThanOrEqual 1
+    }
+
+    @Test
+    fun `pinLottieAnimations stops the face at the given frame`() {
+        val view = view()
+
+        view.pinLottieAnimations(progress = 0.5f)
+
+        view.lottieAnimationView.composition.shouldNotBeNull()
+        view.lottieAnimationView.progress shouldBe (0.5f plusOrMinus 0.01f)
+        view.lottieAnimationView.isAnimating shouldBe false
+    }
 
     @Test
     fun `initially hidden`() {

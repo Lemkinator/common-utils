@@ -22,6 +22,8 @@ import android.os.Looper
 import android.view.MenuItem
 import android.view.View
 import androidx.appcompat.app.AppCompatActivity
+import androidx.appcompat.view.menu.MenuBuilder
+import androidx.appcompat.view.menu.SeslMenuItem
 import androidx.core.view.isVisible
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -33,12 +35,16 @@ import de.lemke.commonutils.ui.activity.CommonUtilsAboutActivity
 import de.lemke.commonutils.ui.utils.COMMONUTILS_KEY_IS_ACTION_MODE
 import de.lemke.commonutils.ui.utils.COMMONUTILS_KEY_IS_SEARCH_MODE
 import de.lemke.commonutils.ui.utils.COMMONUTILS_KEY_SELECTED_IDS
+import de.lemke.commonutils.ui.utils.badgeOnAppUpdate
 import de.lemke.commonutils.ui.utils.onSingleLaunchItemSelected
 import de.lemke.commonutils.ui.utils.restoreSearchAndActionMode
 import de.lemke.commonutils.ui.utils.saveSearchAndActionMode
+import de.lemke.commonutils.ui.utils.setupAdaptiveNavigation
 import de.lemke.commonutils.ui.utils.setupHeaderAndNavRail
 import de.lemke.commonutils.ui.utils.singleLaunchActivity
 import dev.oneuiproject.oneui.layout.NavDrawerLayout
+import dev.oneuiproject.oneui.layout.ToolbarLayout.SearchModeOnBackBehavior
+import dev.oneuiproject.oneui.layout.startSearchMode
 import dev.oneuiproject.oneui.navigation.widget.DrawerNavigationView
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
@@ -55,7 +61,12 @@ import org.junit.runner.RunWith
 import org.robolectric.Robolectric
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.fakes.RoboMenuItem
+import org.robolectric.shadows.ShadowLog
+import de.lemke.commonutils.test.R as testR
 import dev.oneuiproject.oneui.design.R as designR
+
+private const val TABLET = "sw800dp-w1280dp-h800dp-land"
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
@@ -183,6 +194,108 @@ class DrawerUtilsRobolectricTest {
 
         badge.isVisible.shouldBeTrue()
     }
+
+    @Test
+    fun `setupAdaptiveNavigation gives a phone no drawer`() {
+        val drawer = navDrawer()
+
+        drawer.setupAdaptiveNavigation(drawer.navigation).shouldBeFalse()
+        idleMainLooper()
+
+        drawer.showNavigationButton.shouldBeFalse()
+        drawer.isDrawerLocked().shouldBeTrue()
+    }
+
+    @Test
+    fun `setupAdaptiveNavigation closes a restored open drawer on a phone`() {
+        val drawer = navDrawer()
+        drawer.setDrawerOpen(true, animate = false)
+        idleMainLooper()
+        drawer.isOpen.shouldBeTrue()
+
+        drawer.setupAdaptiveNavigation(drawer.navigation)
+        idleMainLooper()
+
+        drawer.isOpen.shouldBeFalse()
+    }
+
+    @Test
+    @Config(qualifiers = TABLET)
+    fun `setupAdaptiveNavigation gives a tablet its drawer`() {
+        val drawer = navDrawer()
+
+        drawer.setupAdaptiveNavigation(drawer.navigation).shouldBeTrue()
+        idleMainLooper()
+
+        drawer.isDrawerLocked().shouldBeFalse()
+        drawer.entry.isEnabled.shouldBeTrue()
+    }
+
+    @Test
+    @Config(qualifiers = TABLET)
+    fun `search mode locks the rail and its entries until it ends`() {
+        val drawer = navDrawer()
+        drawer.setupAdaptiveNavigation(drawer.navigation)
+        idleMainLooper()
+
+        drawer.startSearchMode(SearchModeOnBackBehavior.DISMISS, onQuery = { _, _ -> true })
+        idleMainLooper()
+        drawer.isDrawerLocked().shouldBeTrue()
+        drawer.entry.isEnabled.shouldBeFalse()
+
+        drawer.endSearchMode()
+        idleMainLooper()
+        drawer.isDrawerLocked().shouldBeFalse()
+        drawer.entry.isEnabled.shouldBeTrue()
+    }
+
+    @Test
+    fun `badgeOnAppUpdate shows a dot on the menu entry when an update is available`() {
+        stubManager(FakeAppUpdateManager(ApplicationProvider.getApplicationContext()).apply { setUpdateAvailable(2) })
+        val activity = themedActivity()
+        val entry = MenuBuilder(activity).add("About app")
+
+        entry.badgeOnAppUpdate(activity)
+        idleMainLooper()
+
+        (entry as SeslMenuItem).badgeText shouldBe ""
+    }
+
+    @Test
+    fun `badgeOnAppUpdate leaves the menu entry plain without an update`() {
+        stubManager(FakeAppUpdateManager(ApplicationProvider.getApplicationContext()).apply { setUpdateNotAvailable() })
+        val activity = themedActivity()
+        val entry = MenuBuilder(activity).add("About app")
+
+        entry.badgeOnAppUpdate(activity)
+        idleMainLooper()
+
+        (entry as SeslMenuItem).badgeText shouldBe null
+    }
+
+    @Test
+    fun `badgeOnAppUpdate logs an entry of another menu implementation and does not crash`() {
+        stubManager(FakeAppUpdateManager(ApplicationProvider.getApplicationContext()).apply { setUpdateAvailable(2) })
+        val activity = themedActivity()
+        val entry = RoboMenuItem(activity).apply { title = "About app" }
+
+        entry.badgeOnAppUpdate(activity)
+        idleMainLooper()
+
+        ShadowLog.getLogsForTag("MenuItem").map { it.msg } shouldBe
+            listOf("setBadge is invoked on a menu item that is not an implementation of SeslMenuItem")
+    }
+
+    private fun navDrawer(): NavDrawerLayout {
+        val activity = themedActivity()
+        activity.setContentView(testR.layout.test_nav_drawer)
+        idleMainLooper()
+        return activity.findViewById(testR.id.test_drawer_layout)
+    }
+
+    private val NavDrawerLayout.navigation: DrawerNavigationView get() = findViewById(testR.id.test_navigation_view)
+
+    private val NavDrawerLayout.entry: View get() = navigation.findViewById(testR.id.test_navigation_settings)
 
     private fun themedActivity() =
         Robolectric

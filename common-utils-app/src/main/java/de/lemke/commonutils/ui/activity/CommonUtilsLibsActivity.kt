@@ -18,8 +18,8 @@ package de.lemke.commonutils.ui.activity
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.ViewGroup
-import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.isVisible
+import androidx.core.widget.SeslScrollable
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import com.mikepenz.aboutlibraries.Libs
@@ -29,12 +29,15 @@ import com.mikepenz.aboutlibraries.util.withContext
 import de.lemke.commonutils.databinding.ActivityLibsCommonUtilsBinding
 import de.lemke.commonutils.databinding.ItemLibraryCommonUtilsBinding
 import de.lemke.commonutils.ui.utils.onSingleLaunchClick
+import dev.oneuiproject.oneui.app.AbsFloatingScrollActivity
+import dev.oneuiproject.oneui.layout.ToolbarLayout
 import dev.oneuiproject.oneui.recyclerview.ktx.enableCoreSeslFeatures
 import dev.oneuiproject.oneui.utils.ItemDecorRule
 import dev.oneuiproject.oneui.utils.SemItemDecoration
 
 /** Pre-built open-source licenses screen over the list the AboutLibraries plugin writes. */
-public class CommonUtilsLibsActivity : AppCompatActivity() {
+public class CommonUtilsLibsActivity : AbsFloatingScrollActivity() {
+    private lateinit var binding: ActivityLibsCommonUtilsBinding
     internal val libraries: List<Library> by lazy {
         Libs
             .Builder()
@@ -45,7 +48,7 @@ public class CommonUtilsLibsActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        val binding = ActivityLibsCommonUtilsBinding.inflate(layoutInflater)
+        binding = ActivityLibsCommonUtilsBinding.inflate(layoutInflater)
         setContentView(binding.root)
         binding.libraries.apply {
             layoutManager = LinearLayoutManager(context)
@@ -54,6 +57,12 @@ public class CommonUtilsLibsActivity : AppCompatActivity() {
             enableCoreSeslFeatures()
         }
     }
+
+    override fun getLayout(): ToolbarLayout = binding.toolbarLayout
+
+    override fun getScrollingView(): SeslScrollable = binding.libraries
+
+    override fun autoApplyBottomPadding(): Boolean = true
 
     private fun showLibrary(library: Library) {
         LibraryDetailFragment.showOnce(supportFragmentManager, library.uniqueId)

@@ -46,33 +46,17 @@ fun Project.useSeslForks() {
     // enough conflicting real versions are in one graph, Gradle stops honoring the exclude rule for this pair.
     // Declaring the SESL fork as an alternate provider of the real capability, then selecting it, closes that gap.
     dependencies.components.withModule("sesl.androidx.core:core") {
-        allVariants { withCapabilities { addCapability("androidx.core", "core", id.version) } }
-    }
-    dependencies.components.withModule("sesl.androidx.core:core-ktx") {
-        allVariants { withCapabilities { addCapability("androidx.core", "core-ktx", id.version) } }
+        allVariants {
+            withCapabilities {
+                addCapability("androidx.core", "core", id.version)
+                addCapability("androidx.core", "core-ktx", id.version)
+            }
+        }
     }
     configurations.configureEach {
         resolutionStrategy.capabilitiesResolution {
             withCapability("androidx.core:core") { select(candidates.first { it.id.toString().startsWith("sesl.") }) }
             withCapability("androidx.core:core-ktx") { select(candidates.first { it.id.toString().startsWith("sesl.") }) }
-        }
-    }
-}
-
-/**
- * Drops the camera and ML Kit dependencies of `oneui-design`. ML Kit starts with the app, although the app never
- * scans. Without them, the library's QR scanner classes (`QrScanActivity`, `QrCodeScannerView`) cannot be used.
- */
-fun Project.removeBarcodeScanner() {
-    dependencies.components.withModule("io.github.tribalfs:oneui-design") {
-        allVariants {
-            withDependencies {
-                removeAll {
-                    it.group == "androidx.camera" ||
-                        it.group == "com.google.mlkit" ||
-                        (it.group == "com.google.android.gms" && it.name == "play-services-mlkit-barcode-scanning")
-                }
-            }
         }
     }
 }

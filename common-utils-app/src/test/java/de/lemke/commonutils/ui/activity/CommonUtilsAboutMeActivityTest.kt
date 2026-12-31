@@ -22,6 +22,8 @@ import android.content.res.Configuration
 import android.graphics.Insets
 import android.os.Looper
 import android.view.View
+import android.view.View.MeasureSpec.EXACTLY
+import android.view.View.MeasureSpec.makeMeasureSpec
 import android.view.ViewGroup
 import android.view.WindowInsets
 import androidx.activity.BackEventCompat
@@ -38,6 +40,7 @@ import de.lemke.commonutils.ui.utils.setupCommonUtilsAboutMeActivity
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
 import io.kotest.matchers.floats.plusOrMinus
+import io.kotest.matchers.ints.shouldBeGreaterThanOrEqual
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
@@ -471,6 +474,44 @@ class CommonUtilsAboutMeActivityTest {
     }
 
     @Test
+    @Config(sdk = [29], qualifiers = "w360dp-h616dp-port-hdpi")
+    fun `the header is visible on a low screen before Android 15`() {
+        val activity = launchActivity()
+
+        activity.findViewById<View>(R.id.aboutHeaderIcon).alphaOnPage() shouldBe 1f
+        activity.findViewById<View>(R.id.aboutBottomContainer).alpha shouldBe 0f
+        activity.onBackPressedDispatcher.hasEnabledCallbacks().shouldBeFalse()
+    }
+
+    @Test
+    @Config(sdk = [29], qualifiers = "w360dp-h616dp-port-hdpi")
+    fun `the header follows the app bar below a status bar`() {
+        val activity = launchActivity()
+        val page = activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0)
+        val appBar = activity.findViewById<AppBarLayout>(R.id.aboutAppBar)
+        val icon = activity.findViewById<View>(R.id.aboutHeaderIcon)
+
+        // Idling would let the page ask for the real insets of the window again.
+        fun layOut() {
+            page.measure(makeMeasureSpec(page.width, EXACTLY), makeMeasureSpec(page.height, EXACTLY))
+            page.layout(0, 0, page.width, page.height)
+        }
+
+        activity.paddingAfter(legacySystemWindowInsets()) shouldBe listOf(11, 22, 33, 0)
+        layOut()
+        appBar.top shouldBe 22
+        appBar.seslIsCollapsed().shouldBeFalse()
+        icon.alphaOnPage() shouldBe 1f
+
+        appBar.setExpanded(false, false)
+        layOut()
+        appBar.seslIsCollapsed().shouldBeTrue()
+        icon.alphaOnPage() shouldBe 0f
+    }
+
+    private fun View.alphaOnPage(): Float = generateSequence(this) { it.parent as? View }.fold(1f) { alpha, view -> alpha * view.alpha }
+
+    @Test
     fun `back press while expanded finishes the activity`() {
         val activity = launchActivity()
         activity.setAppBarOffset(0)
@@ -554,15 +595,15 @@ class CommonUtilsAboutMeActivityTest {
     }
 
     @Test
-    fun `entering multi-window disables the back callback before the app bar is laid out again`() {
+    fun `entering multi-window disables the back callback without a further layout`() {
         val activity = launchActivity()
         activity.collapseAppBar()
-        activity.totalScrollRange shouldBe 1022
+        activity.totalScrollRange shouldBe 1043
         shadowOf(activity).setInMultiWindowMode(true)
 
         activity.onConfigurationChanged(activity.portraitConfig())
 
-        activity.totalScrollRange shouldBe 1022
+        activity.totalScrollRange shouldBe 0
         activity.onBackPressedDispatcher.hasEnabledCallbacks() shouldBe false
     }
 
@@ -600,10 +641,11 @@ class CommonUtilsAboutMeActivityTest {
 private fun systemBarInsets(): WindowInsets =
     WindowInsets.Builder().setInsets(WindowInsets.Type.systemBars(), Insets.of(11, 22, 33, 44)).build()
 
+/** Before API 30 the bottom inset also depends on the stable insets of the window, which Robolectric keeps at 0. */
 private fun legacySystemWindowInsets(): WindowInsets =
     WindowInsetsCompat
         .Builder()
-        .setInsets(WindowInsetsCompat.Type.systemBars(), CompatInsets.of(11, 22, 33, 44))
+        .setInsets(WindowInsetsCompat.Type.systemBars(), CompatInsets.of(11, 22, 33, 0))
         .build()
         .toWindowInsets()
         .shouldNotBeNull()
@@ -615,8 +657,8 @@ private fun Activity.paddingAfter(insets: WindowInsets): List<Int> {
 }
 
 @RunWith(AndroidJUnit4::class)
-@Config(sdk = [29])
-class CommonUtilsAboutMeActivitySdk29Test {
+@Config(sdk = [28])
+class CommonUtilsAboutMeActivitySdk28Test {
     @get:Rule
     val destroyActivities = DestroyActivitiesRule()
 
@@ -625,10 +667,28 @@ class CommonUtilsAboutMeActivitySdk29Test {
         setupCommonUtilsAboutMeActivity()
     }
 
-    @Test
-    fun `applyInsetIfNeeded SDK_INT less than R skips listener setup`() {
+    private fun launchActivity(): CommonUtilsAboutMeActivity {
         val controller = Robolectric.buildActivity(CommonUtilsAboutMeActivity::class.java).setup().track(destroyActivities)
         shadowOf(Looper.getMainLooper()).idle()
-        controller.get().paddingAfter(legacySystemWindowInsets()) shouldBe listOf(0, 0, 0, 0)
+        return controller.get()
+    }
+
+    @Test
+    fun `content stays inside the system bars`() {
+        launchActivity().paddingAfter(legacySystemWindowInsets()) shouldBe listOf(11, 22, 33, 0)
+    }
+
+    @Test
+    fun `toolbar starts below the status bar`() {
+        val activity = launchActivity()
+
+        activity.paddingAfter(legacySystemWindowInsets())
+        activity.findViewById<ViewGroup>(android.R.id.content).getChildAt(0).run {
+            measure(makeMeasureSpec(width, EXACTLY), makeMeasureSpec(height, EXACTLY))
+            layout(left, top, right, bottom)
+        }
+
+        val location = IntArray(2).also { activity.findViewById<View>(R.id.aboutToolbar).getLocationInWindow(it) }
+        location[1] shouldBeGreaterThanOrEqual 22
     }
 }

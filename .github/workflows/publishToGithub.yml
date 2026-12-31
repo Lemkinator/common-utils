@@ -2,7 +2,7 @@ name: Publish Common Utils Package
 
 on:
   push:
-    branches: [ main ]
+    branches: [ main, '1.12.x' ]
     paths: [ 'gradle/libs.versions.toml' ]
 
 concurrency:
@@ -43,7 +43,7 @@ jobs:
       - name: Check if version changed
         id: check_version
         run: |
-          # Get the previous commit hash on main
+          # Get the previous commit hash on this branch
           PREV_COMMIT=$(git rev-parse HEAD^)
           # Extract the line from both versions, Use xargs to trim whitespace
           OLD_LINE=$(git show $PREV_COMMIT:gradle/libs.versions.toml | grep '^common-utils =' | xargs)

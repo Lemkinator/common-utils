@@ -14,6 +14,10 @@ public final class de/lemke/commonutils/ClassBodyOrderKt {
 	public static final fun assertClassBodyOrder (Lcom/lemonappdev/konsist/api/container/KoScope;)V
 }
 
+public final class de/lemke/commonutils/ColorOnPrimaryCheckKt {
+	public static final fun startColorOnPrimaryCheck (Landroid/content/Context;)V
+}
+
 public final class de/lemke/commonutils/CommonUtilsTypeExtensionsKt {
 	public static final fun assertNoCommonUtilsTypeExtensions (Lcom/lemonappdev/konsist/api/container/KoScope;)V
 }
@@ -35,6 +39,10 @@ public final class de/lemke/commonutils/HiltTestRule$Companion {
 public final class de/lemke/commonutils/HiltTestRuleConventionsKt {
 	public static final fun assertHiltTestRuleConventions (Lcom/lemonappdev/konsist/api/container/KoScope;Z)V
 	public static synthetic fun assertHiltTestRuleConventions$default (Lcom/lemonappdev/konsist/api/container/KoScope;ZILjava/lang/Object;)V
+}
+
+public final class de/lemke/commonutils/HomeSearchPillKt {
+	public static final fun tapHomeSearchPill (Landroid/app/Activity;)V
 }
 
 public final class de/lemke/commonutils/LaunchLatchConventions {
@@ -67,8 +75,49 @@ public final class de/lemke/commonutils/MockingConventionsKt {
 	public static synthetic fun assertNoMockedOwnTypes$default (Lcom/lemonappdev/konsist/api/container/KoScope;Lcom/lemonappdev/konsist/api/container/KoScope;ILjava/lang/Object;)V
 }
 
+public final class de/lemke/commonutils/PaletteEntry {
+	public fun <init> (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/lang/String;
+	public final fun component3 ()Ljava/lang/String;
+	public final fun copy (Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)Lde/lemke/commonutils/PaletteEntry;
+	public static synthetic fun copy$default (Lde/lemke/commonutils/PaletteEntry;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)Lde/lemke/commonutils/PaletteEntry;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getColorName ()Ljava/lang/String;
+	public final fun getUid ()Ljava/lang/String;
+	public final fun getValueRef ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/lemke/commonutils/PaletteMetadata {
+	public fun <init> (Ljava/lang/String;Ljava/util/List;)V
+	public final fun component1 ()Ljava/lang/String;
+	public final fun component2 ()Ljava/util/List;
+	public final fun copy (Ljava/lang/String;Ljava/util/List;)Lde/lemke/commonutils/PaletteMetadata;
+	public static synthetic fun copy$default (Lde/lemke/commonutils/PaletteMetadata;Ljava/lang/String;Ljava/util/List;ILjava/lang/Object;)Lde/lemke/commonutils/PaletteMetadata;
+	public fun equals (Ljava/lang/Object;)Z
+	public final fun getEntries ()Ljava/util/List;
+	public final fun getTargetPackage ()Ljava/lang/String;
+	public fun hashCode ()I
+	public fun toString ()Ljava/lang/String;
+}
+
+public final class de/lemke/commonutils/PaletteMetadataKt {
+	public static final fun readPaletteMetadata (Lorg/xmlpull/v1/XmlPullParser;)Lde/lemke/commonutils/PaletteMetadata;
+}
+
 public final class de/lemke/commonutils/StorageConventionsKt {
 	public static final fun assertStorageCalls (Lcom/lemonappdev/konsist/api/container/KoScope;Ljava/util/Map;)V
+}
+
+public final class de/lemke/commonutils/SynchronousLottieRule : org/junit/rules/ExternalResource {
+	public fun <init> ()V
+}
+
+public final class de/lemke/commonutils/SynchronousLottieRuleKt {
+	public static final fun pinLottieAnimations (Landroid/view/ViewGroup;F)V
+	public static synthetic fun pinLottieAnimations$default (Landroid/view/ViewGroup;FILjava/lang/Object;)V
 }
 
 public final class de/lemke/commonutils/TestOnboardingKt {

@@ -24,14 +24,16 @@
     app:showNavButtonAsBack="true"
     app:title="@string/commonutils_open_source_licenses">
 
-    <androidx.recyclerview.widget.RecyclerView
+    <dev.oneuiproject.oneui.widget.RoundedRecyclerView
         android:id="@+id/libraries"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:background="?android:colorBackground"
+        android:clipToPadding="false"
         android:paddingHorizontal="10dp"
         android:scrollbarStyle="outsideOverlay"
         android:scrollbars="vertical"
+        app:fillHorizontalPadding="true"
         app:layout_behavior="@string/appbar_scrolling_view_behavior"
         tools:listitem="@layout/item_library_common_utils" />
 

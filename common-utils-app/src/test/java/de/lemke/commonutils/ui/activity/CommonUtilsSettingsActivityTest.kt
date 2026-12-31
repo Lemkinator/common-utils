@@ -19,6 +19,7 @@ import android.content.Context
 import android.os.Looper
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode
+import androidx.lifecycle.Lifecycle
 import androidx.preference.DropDownPreference
 import androidx.preference.Preference
 import androidx.preference.PreferenceFragmentCompat
@@ -31,11 +32,15 @@ import dagger.hilt.android.testing.HiltAndroidTest
 import dagger.hilt.android.testing.HiltTestApplication
 import de.lemke.commonutils.DrainMainLooperRule
 import de.lemke.commonutils.R
+import de.lemke.commonutils.assertLastRowAboveNavigationBar
 import de.lemke.commonutils.data.SettingsRepository
 import de.lemke.commonutils.freshTestPreferences
+import de.lemke.commonutils.idleMainLooper
+import de.lemke.commonutils.showNavigationBar
 import de.lemke.commonutils.ui.utils.setupCommonUtilsSettingsActivity
 import dev.oneuiproject.oneui.ktx.getRelativeLinksCard
 import dev.oneuiproject.oneui.preference.HorizontalRadioPreference
+import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import org.junit.After
@@ -45,6 +50,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.shadows.ShadowUiAutomation
 import de.lemke.commonutils.test.R as TestR
 
 /**
@@ -118,6 +124,94 @@ class CommonUtilsSettingsActivityTest {
     // Mirrors HorizontalRadioPreference's real onClickListener.
     private fun HorizontalRadioPreference.triggerRadioClick(newValue: String) {
         if (triggerChange(newValue)) value = newValue
+    }
+
+    private fun ActivityScenario<CommonUtilsSettingsActivity>.assertLastPreferenceAboveNavigationBar() {
+        onActivity { activity ->
+            idleMainLooper()
+            activity.showNavigationBar()
+            activity.assertLastRowAboveNavigationBar(getSettingsFragment(activity).listView)
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h480dp")
+    fun `the last preference ends above the navigation bar`() {
+        ActivityScenario.launch(CommonUtilsSettingsActivity::class.java).use { it.assertLastPreferenceAboveNavigationBar() }
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h480dp")
+    fun `the last preference ends above the navigation bar after a recreation`() {
+        ActivityScenario.launch(CommonUtilsSettingsActivity::class.java).use {
+            it.assertLastPreferenceAboveNavigationBar()
+
+            it.recreate()
+
+            it.assertLastPreferenceAboveNavigationBar()
+        }
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h480dp")
+    fun `the last preference ends above the navigation bar after the return from another page`() {
+        ActivityScenario.launch(CommonUtilsSettingsActivity::class.java).use {
+            it.assertLastPreferenceAboveNavigationBar()
+
+            it.moveToState(Lifecycle.State.CREATED)
+            it.moveToState(Lifecycle.State.RESUMED)
+
+            it.assertLastPreferenceAboveNavigationBar()
+        }
+    }
+
+    private fun CommonUtilsSettingsActivity.startSettingsFragment(): CommonUtilsSettingsActivity.SettingsFragment {
+        val fragment = CommonUtilsSettingsActivity.SettingsFragment()
+        supportFragmentManager
+            .beginTransaction()
+            .replace(R.id.settingsLayout, fragment)
+            .setMaxLifecycle(fragment, Lifecycle.State.STARTED)
+            .commitNow()
+        idleMainLooper()
+        return fragment
+    }
+
+    @Test
+    fun `a list that is paused before its first message gets its padding with the next resume`() {
+        launchWithDefaultPrefs { activity ->
+            idleMainLooper()
+            activity.showNavigationBar()
+            val fragment = activity.startSettingsFragment()
+            val manager = activity.supportFragmentManager
+            manager.beginTransaction().setMaxLifecycle(fragment, Lifecycle.State.RESUMED).commitNow()
+            fragment.isResumed shouldBe true
+            manager.beginTransaction().setMaxLifecycle(fragment, Lifecycle.State.STARTED).commitNow()
+            idleMainLooper()
+            fragment.listView.paddingBottom shouldBe 0
+
+            manager.beginTransaction().setMaxLifecycle(fragment, Lifecycle.State.RESUMED).commitNow()
+            idleMainLooper()
+
+            fragment.listView.paddingBottom shouldBeGreaterThan 0
+        }
+    }
+
+    @Test
+    fun `a list that is gone before its first message stays untouched`() {
+        launchWithDefaultPrefs { activity ->
+            idleMainLooper()
+            activity.showNavigationBar()
+            val fragment = activity.startSettingsFragment()
+            val manager = activity.supportFragmentManager
+            manager.beginTransaction().setMaxLifecycle(fragment, Lifecycle.State.RESUMED).commitNow()
+            fragment.isResumed shouldBe true
+            val list = fragment.listView
+            manager.beginTransaction().remove(fragment).commitNow()
+
+            idleMainLooper()
+
+            list.paddingBottom shouldBe 0
+        }
     }
 
     @Test
@@ -374,6 +468,9 @@ class CommonUtilsSettingsActivitySdk29Test {
     @Before
     fun setUp() {
         hiltRule.inject()
+        // On this API level an AnimatorSet never ends once the garbage collector took a target of it, and the launch waits for
+        // its last frame. Without animations each set ends in its first frame.
+        ShadowUiAutomation.setAnimationScaleCompat(0f)
     }
 
     @After

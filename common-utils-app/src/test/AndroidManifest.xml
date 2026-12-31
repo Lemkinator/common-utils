@@ -22,5 +22,14 @@
         android:dataExtractionRules="@xml/commonutils_data_extraction_rules"
         android:fullBackupContent="@xml/commonutils_backup_rules"
         android:label="@string/app_name"
-        android:theme="@style/CommonUtils.AppTheme" />
+        android:theme="@style/CommonUtils.AppTheme">
+        <activity
+            android:name="de.lemke.commonutils.ui.utils.DesignLibraryThemeTestActivity"
+            android:exported="false"
+            android:theme="@style/OneUITheme" />
+        <activity
+            android:name="de.lemke.commonutils.ui.utils.PlatformThemeTestActivity"
+            android:exported="false"
+            android:theme="@android:style/Theme.Material" />
+    </application>
 </manifest>

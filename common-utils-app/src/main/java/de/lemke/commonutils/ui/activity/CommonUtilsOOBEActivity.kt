@@ -26,7 +26,11 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.LinearLayout.LayoutParams
 import androidx.appcompat.app.AppCompatActivity
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat.Type.displayCutout
+import androidx.core.view.WindowInsetsCompat.Type.systemBars
 import androidx.core.view.isVisible
+import androidx.core.view.updatePadding
 import de.lemke.commonutils.R
 import de.lemke.commonutils.databinding.ActivityOobeBinding
 import de.lemke.commonutils.ui.utils.LaunchOutcome
@@ -34,6 +38,7 @@ import de.lemke.commonutils.ui.utils.advanceOnboarding
 import de.lemke.commonutils.ui.utils.onboardingContext
 import de.lemke.commonutils.ui.utils.showTosDialogOnce
 import de.lemke.commonutils.ui.utils.singleLaunchSuspending
+import de.lemke.commonutils.ui.utils.toSquircleBitmap
 import dev.oneuiproject.oneui.widget.OnboardingTipsItemView
 import kotlin.time.Duration.Companion.milliseconds
 import kotlinx.coroutines.delay
@@ -46,10 +51,27 @@ public class CommonUtilsOOBEActivity : AppCompatActivity() {
         super.onCreate(savedInstanceState)
         binding = ActivityOobeBinding.inflate(layoutInflater)
         setContentView(binding.root)
-        binding.root.setTitle(applicationInfo.loadLabel(packageManager).toString())
+        applyInsets()
+        initHeader()
         initTipsItems()
         initToSView()
         initFooterButton()
+    }
+
+    private fun applyInsets() {
+        if (window.decorView.fitsSystemWindows) return
+        ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, windowInsets ->
+            val insets = windowInsets.getInsets(systemBars() or displayCutout())
+            root.updatePadding(insets.left, insets.top, insets.right, insets.bottom)
+            windowInsets
+        }
+    }
+
+    private fun initHeader() {
+        val iconSize = resources.getDimensionPixelSize(R.dimen.commonutils_oobe_icon_size)
+        binding.oobeIcon.setImageBitmap(applicationInfo.loadIcon(packageManager).toSquircleBitmap(iconSize))
+        binding.oobeTitle.text = applicationInfo.loadLabel(packageManager)
+        ViewCompat.setAccessibilityHeading(binding.oobeTitle, true)
     }
 
     private fun initTipsItems() {

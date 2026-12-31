@@ -35,8 +35,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.DestroyActivitiesRule
 import de.lemke.commonutils.DrainMainLooperRule
 import de.lemke.commonutils.R
+import de.lemke.commonutils.assertLastRowAboveNavigationBar
 import de.lemke.commonutils.databinding.ItemLibraryCommonUtilsBinding
 import de.lemke.commonutils.idleMainLooper
+import de.lemke.commonutils.showNavigationBar
 import de.lemke.commonutils.track
 import io.kotest.matchers.booleans.shouldBeFalse
 import io.kotest.matchers.booleans.shouldBeTrue
@@ -117,6 +119,16 @@ class CommonUtilsLibsActivityTest {
             .first()
             .libraryName.text
             .toString() shouldBe "Fixture Annotations"
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h480dp")
+    fun `the last library ends above the navigation bar`() {
+        val activity = launch().get()
+
+        activity.showNavigationBar()
+
+        activity.assertLastRowAboveNavigationBar(activity.list)
     }
 
     @Test

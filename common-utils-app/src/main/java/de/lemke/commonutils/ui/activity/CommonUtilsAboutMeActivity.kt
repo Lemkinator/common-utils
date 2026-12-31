@@ -19,13 +19,12 @@ import android.annotation.SuppressLint
 import android.app.Activity
 import android.content.res.Configuration
 import android.content.res.Configuration.ORIENTATION_LANDSCAPE
-import android.os.Build
-import android.os.Build.VERSION.SDK_INT
 import android.os.Bundle
-import android.view.WindowInsets.Type.systemBars
 import androidx.appcompat.app.AlertDialog
 import androidx.appcompat.app.AppCompatActivity
 import androidx.appcompat.content.res.AppCompatResources
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat.Type.systemBars
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import com.google.android.material.appbar.AppBarLayout
@@ -40,11 +39,10 @@ import de.lemke.commonutils.ui.utils.requireSupportActionBar
 import de.lemke.commonutils.ui.utils.sendEmailAboutMe
 import de.lemke.commonutils.ui.utils.shareApp
 import de.lemke.commonutils.ui.utils.showOnce
-import dev.oneuiproject.oneui.ktx.isInMultiWindowModeCompat
 import dev.oneuiproject.oneui.ktx.semSetToolTipText
 import dev.oneuiproject.oneui.ktx.setEnableRecursive
 import dev.oneuiproject.oneui.utils.DeviceLayoutUtil.isPortrait
-import dev.oneuiproject.oneui.widget.AdaptiveCoordinatorLayout.Companion.MARGIN_PROVIDER_ADP_DEFAULT
+import dev.oneuiproject.oneui.widget.AdaptiveCoordinatorLayout.Companion.DEFAULT_SIDE_INSET_STRATEGY
 import kotlin.math.abs
 import dev.oneuiproject.oneui.design.R as designR
 
@@ -57,7 +55,7 @@ public class CommonUtilsAboutMeActivity : AppCompatActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         binding = ActivityAboutMeBinding.inflate(layoutInflater)
-        binding.root.configureAdaptiveMargin(MARGIN_PROVIDER_ADP_DEFAULT, binding.aboutBottomContainer)
+        binding.root.setSideInsetStrategy(DEFAULT_SIDE_INSET_STRATEGY, binding.aboutBottomContainer)
         setContentView(binding.root)
         applyInsetIfNeeded()
         setupToolbar()
@@ -77,10 +75,10 @@ public class CommonUtilsAboutMeActivity : AppCompatActivity() {
     }
 
     private fun applyInsetIfNeeded() {
-        if (SDK_INT >= Build.VERSION_CODES.R && !window.decorView.fitsSystemWindows) {
-            binding.root.setOnApplyWindowInsetsListener { _, insets ->
+        if (!window.decorView.fitsSystemWindows) {
+            ViewCompat.setOnApplyWindowInsetsListener(binding.root) { root, insets ->
                 val systemBarsInsets = insets.getInsets(systemBars())
-                binding.root.setPadding(systemBarsInsets.left, systemBarsInsets.top, systemBarsInsets.right, systemBarsInsets.bottom)
+                root.setPadding(systemBarsInsets.left, systemBarsInsets.top, systemBarsInsets.right, systemBarsInsets.bottom)
                 insets
             }
         }
@@ -98,7 +96,7 @@ public class CommonUtilsAboutMeActivity : AppCompatActivity() {
 
     @SuppressLint("RestrictedApi")
     private fun refreshAppBar(config: Configuration) {
-        if (config.orientation != ORIENTATION_LANDSCAPE && !isInMultiWindowModeCompat) {
+        if (config.orientation != ORIENTATION_LANDSCAPE && !isInMultiWindowMode) {
             binding.aboutAppBar.apply {
                 seslSetCustomHeightProportion(true, EXPANDED_HEIGHT_PROPORTION)
                 addOnOffsetChangedListener(appBarListener)
@@ -205,7 +203,7 @@ public class CommonUtilsAboutMeActivity : AppCompatActivity() {
     }
 
     private fun updateBackEligibility() {
-        backCallback.isEligible = isPortrait(resources.configuration) && !isInMultiWindowModeCompat
+        backCallback.isEligible = isPortrait(resources.configuration) && !isInMultiWindowMode
     }
 
     public companion object {

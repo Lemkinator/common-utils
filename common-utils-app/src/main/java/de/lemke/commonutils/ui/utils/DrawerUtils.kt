@@ -15,18 +15,20 @@
  */
 package de.lemke.commonutils.ui.utils
 
+import android.content.Context
 import android.os.Bundle
+import android.view.MenuItem
 import android.view.View
 import androidx.appcompat.content.res.AppCompatResources
 import com.google.android.material.navigation.NavigationView
 import de.lemke.commonutils.NoCoverage
 import de.lemke.commonutils.ui.activity.CommonUtilsAboutActivity
+import dev.oneuiproject.oneui.ktx.setBadge
 import dev.oneuiproject.oneui.layout.Badge
 import dev.oneuiproject.oneui.layout.NavDrawerLayout
 import dev.oneuiproject.oneui.navigation.widget.DrawerNavigationView
+import dev.oneuiproject.oneui.widget.AdaptiveCoordinatorLayout.Companion.ZERO_SIDE_INSET_STRATEGY
 import dev.oneuiproject.oneui.R as iconsR
-
-private const val NAV_RAIL_MIN_SIDE_MARGIN_DP = 14
 
 /** Bundle key for persisting search mode state. */
 public const val COMMONUTILS_KEY_IS_SEARCH_MODE: String = "commonutils_isSearchMode"
@@ -79,9 +81,36 @@ public fun NavDrawerLayout.setupHeaderAndNavRail(aboutApp: String) {
     setHeaderButtonIcon(AppCompatResources.getDrawable(context, iconsR.drawable.ic_oui_info_outline))
     setHeaderButtonTooltip(aboutApp)
     setHeaderButtonOnClickListener(View::openAboutActivity)
-    setNavRailContentMinSideMargin(NAV_RAIL_MIN_SIDE_MARGIN_DP)
+    setSideInsetStrategy(ZERO_SIDE_INSET_STRATEGY)
     closeNavRailOnBack = true
     context.onAppUpdateAvailable { setButtonBadges(Badge.DOT, Badge.DOT) }
+}
+
+/**
+ * Gives a large screen the drawer with its rail and a phone no drawer, where a menu holds the entries instead.
+ *
+ * While search or action mode is active, the rail stays closed and the entries of [navigationView] take no taps. Call it
+ * after the menu of [navigationView] is inflated.
+ * @return [NavDrawerLayout.isLargeScreenMode], so that the page shows its menu by the same value.
+ */
+public fun NavDrawerLayout.setupAdaptiveNavigation(navigationView: DrawerNavigationView): Boolean {
+    lockNavRailOnSearchMode = true
+    lockNavRailOnActionMode = true
+    setDrawerLockListener { navigationView.updateLock(it) }
+    if (isLargeScreenMode) {
+        setDrawerEnabled(true)
+    } else {
+        post {
+            setDrawerOpen(false, animate = false)
+            setDrawerEnabled(false)
+        }
+    }
+    return isLargeScreenMode
+}
+
+/** Shows a dot on this "About app" entry of an options menu if [onAppUpdateAvailable] finds an update. */
+public fun MenuItem.badgeOnAppUpdate(context: Context) {
+    context.onAppUpdateAvailable { setBadge(Badge.DOT) }
 }
 
 private fun View.openAboutActivity() {

@@ -15,13 +15,16 @@
  */
 package de.lemke.commonutils.ui.activity
 
+import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode
 import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
+import de.lemke.commonutils.R
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -38,7 +41,10 @@ class CommonUtilsOOBEActivityScreenshotTest {
     // "+night" qualifier renders here (a non-FOLLOW_SYSTEM mode pins day/night regardless of the
     // resource qualifier).
     @Before
-    fun setUp() = setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+    fun setUp() {
+        setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
+        ApplicationProvider.getApplicationContext<Context>().applicationInfo.icon = R.drawable.ic_launcher
+    }
 
     @After
     fun tearDown() = setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)

@@ -21,14 +21,31 @@ import android.os.Looper
 import android.text.Spanned
 import android.text.style.ClickableSpan
 import android.view.View
+import android.view.ViewGroup
+import android.widget.ImageView
 import android.widget.TextView
+import androidx.core.graphics.Insets
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.children
+import androidx.core.view.descendants
 import androidx.core.view.isVisible
+import androidx.core.widget.NestedScrollView
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import de.lemke.commonutils.DestroyActivitiesRule
+import de.lemke.commonutils.NAVIGATION_BAR_HEIGHT
 import de.lemke.commonutils.R
+import de.lemke.commonutils.bottomInWindow
+import de.lemke.commonutils.idleMainLooper
+import de.lemke.commonutils.page
+import de.lemke.commonutils.showNavigationBar
+import de.lemke.commonutils.topInWindow
 import de.lemke.commonutils.track
 import de.lemke.commonutils.ui.utils.OnboardingContext
 import de.lemke.commonutils.ui.utils.singleLaunchActivity
+import dev.oneuiproject.oneui.widget.OnboardingTipsItemView
+import io.kotest.matchers.ints.shouldBeGreaterThan
+import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import java.time.Duration
@@ -36,6 +53,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
@@ -56,6 +74,134 @@ class CommonUtilsOOBEActivityTest {
     @Test
     fun `activity launches and inflates tips items without crashing`() {
         launchActivity() shouldNotBe null
+    }
+
+    @Test
+    @Config(qualifiers = "w320dp-h480dp")
+    fun `the tips end above the terms and the button on a small screen`() = launchActivity().assertFooterBelowTips()
+
+    @Test
+    @Config(qualifiers = "w480dp-h320dp-land")
+    fun `the tips end above the terms and the button in landscape`() = launchActivity().assertFooterBelowTips()
+
+    @Test
+    @Config(qualifiers = "w320dp-h640dp")
+    fun `the tips end above the terms and the button at the largest font`() {
+        RuntimeEnvironment.setFontScale(2f)
+
+        launchActivity().assertFooterBelowTips()
+    }
+
+    @Test
+    fun `the button ends above the navigation bar`() {
+        val activity = launchActivity()
+
+        activity.showNavigationBar()
+
+        val button = activity.findViewById<View>(R.id.oobeIntroFooterButton)
+        button.bottomInWindow() shouldBeLessThanOrEqual activity.page.bottomInWindow() - NAVIGATION_BAR_HEIGHT
+        activity.assertFooterBelowTips()
+    }
+
+    @Test
+    @Config(qualifiers = "w891dp-h411dp-land")
+    fun `the page stays clear of a camera cutout at the side`() {
+        val activity = launchActivity()
+        val cutout = Insets.of(80, 0, 0, 0)
+
+        ViewCompat.dispatchApplyWindowInsets(
+            activity.page,
+            WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.displayCutout(), cutout).build(),
+        )
+
+        activity.page.paddingLeft shouldBe 80
+    }
+
+    @Test
+    fun `the page adds no padding in a window that fits the system bars itself`() {
+        val controller = Robolectric.buildActivity(CommonUtilsOOBEActivity::class.java).track(destroyActivities)
+        controller
+            .get()
+            .window.decorView.fitsSystemWindows = true
+        controller.setup()
+        shadowOf(Looper.getMainLooper()).idle()
+        val activity = controller.get()
+
+        ViewCompat.dispatchApplyWindowInsets(
+            activity.page,
+            WindowInsetsCompat.Builder().setInsets(WindowInsetsCompat.Type.systemBars(), Insets.of(11, 22, 33, 44)).build(),
+        )
+
+        activity.page.paddingBottom shouldBe 0
+    }
+
+    @Test
+    fun `the header shows the icon, the name and the description of the app`() {
+        val activity = launchActivity()
+
+        activity.findViewById<ImageView>(R.id.oobeIcon).drawable shouldNotBe null
+        activity.findViewById<TextView>(R.id.oobeTitle).text shouldBe "CommonUtils"
+        activity.findViewById<TextView>(R.id.oobeSubtitle).text shouldBe "App description"
+        ViewCompat.isAccessibilityHeading(activity.findViewById(R.id.oobeTitle)) shouldBe true
+    }
+
+    private fun CommonUtilsOOBEActivity.points(): List<String> =
+        findViewById<ViewGroup>(R.id.oobeIntroTipsContainer)
+            .children
+            .filterIsInstance<OnboardingTipsItemView>()
+            .map { "${it.title}: ${it.summary}" }
+            .toList()
+
+    @Test
+    fun `the points name what every app can do`() {
+        launchActivity().points() shouldBe
+            listOf(
+                "Beautiful design: Clear, calm and easy to read.",
+                "Your colors: Follows light and dark mode.",
+                "Phone and tablet: Fits every screen size.",
+            )
+    }
+
+    @Test
+    @Config(qualifiers = "de")
+    fun `the points name what every app can do in German`() {
+        launchActivity().points() shouldBe
+            listOf(
+                "Schönes Design: Klar, ruhig und gut lesbar.",
+                "Ihre Farben: Folgt dem hellen und dunklen Modus.",
+                "Smartphone und Tablet: Passt auf jede Bildschirmgröße.",
+            )
+    }
+
+    @Test
+    fun `no sentence stands on the page twice`() {
+        val texts =
+            launchActivity()
+                .page
+                .let { it as ViewGroup }
+                .descendants
+                .filterIsInstance<TextView>()
+                .map { it.text.toString() }
+                .toList()
+
+        texts.count { it == "App description" } shouldBe 1
+        texts.distinct() shouldBe texts
+    }
+
+    /** The footer takes its room from the scrolling tips instead of covering them. */
+    private fun CommonUtilsOOBEActivity.assertFooterBelowTips() {
+        val scrollView = findViewById<NestedScrollView>(R.id.oobeIntroScrollView)
+        scrollView.scrollTo(0, Int.MAX_VALUE)
+        idleMainLooper()
+
+        val lastTip = findViewById<ViewGroup>(R.id.oobeIntroTipsContainer).children.last()
+        val terms = findViewById<View>(R.id.oobeIntroFooterTosText)
+        val button = findViewById<View>(R.id.oobeIntroFooterButton)
+        scrollView.height shouldBeGreaterThan 0
+        lastTip.bottomInWindow() shouldBeLessThanOrEqual scrollView.bottomInWindow()
+        scrollView.bottomInWindow() shouldBeLessThanOrEqual terms.topInWindow()
+        terms.bottomInWindow() shouldBeLessThanOrEqual button.topInWindow()
+        button.bottomInWindow() shouldBeLessThanOrEqual page.bottomInWindow()
     }
 
     @Test

@@ -15,18 +15,18 @@
  */
 package de.lemke.commonutils.ui.utils
 
-import android.annotation.SuppressLint
 import android.content.Context
 import android.content.res.ColorStateList
 import android.graphics.Color
 import android.widget.Button
 import androidx.annotation.ColorInt
 import androidx.annotation.MainThread
-import androidx.appcompat.R.color.sesl_show_button_shapes_color_disabled
+import androidx.appcompat.content.res.AppCompatResources
 import androidx.core.graphics.toColor
 import androidx.picker3.app.SeslColorPickerDialog
 import de.lemke.commonutils.android.R
 import kotlin.math.roundToInt
+import androidx.appcompat.R as appcompatR
 
 private const val MAX_CHANNEL_VALUE = 255
 
@@ -75,23 +75,31 @@ private fun Context.resolveWindowBackground(): Int {
     return background
 }
 
+/** The background colors of a normal button in this theme, one per state. */
+private fun Context.resolveButtonColors(): ColorStateList? {
+    val attributes = obtainStyledAttributes(intArrayOf(appcompatR.attr.colorButtonNormal))
+    val colors = attributes.getColorStateList(0)
+    attributes.recycle()
+    return colors
+}
+
 /**
  * Fills this button with [color] as a swatch preview: sets [isEnabled], tints the background, and sets a
- * readable text color. When [enabled] is `false`, the tint and text color are replaced by the OneUI disabled
- * button-shape presentation instead of [color].
+ * readable text color. A thin gray outline, set as [foreground], keeps a color visible that equals the surface behind
+ * it; its corners fit a button with the `OneUI.ContainedButtonTheme`. When [enabled] is `false`, the button looks like
+ * a normal disabled button of its theme instead of showing [color].
  */
 public fun Button.bindColorSwatch(
     @ColorInt color: Int,
     enabled: Boolean = true,
 ) {
     isEnabled = enabled
+    foreground = AppCompatResources.getDrawable(context, R.drawable.commonutils_color_swatch_outline)
     if (enabled) {
         backgroundTintList = ColorStateList.valueOf(color)
         setTextColor(contrastingTextColor(color, context.resolveWindowBackground()))
     } else {
-        @SuppressLint("PrivateResource")
-        val disabledTint = ColorStateList.valueOf(context.getColor(sesl_show_button_shapes_color_disabled))
-        backgroundTintList = disabledTint
+        backgroundTintList = context.resolveButtonColors()
         setTextColor(context.getColor(R.color.commonutils_secondary_text_icon_color))
     }
 }

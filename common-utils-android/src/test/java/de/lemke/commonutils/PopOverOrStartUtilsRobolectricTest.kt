@@ -52,7 +52,7 @@ import org.robolectric.shadows.ShadowActivity.IntentForResult
 
 private const val TABLET = "sw600dp-w600dp-h1024dp"
 private const val LARGE_PHONE = "sw599dp-w599dp-h1024dp"
-private const val POP_OVER = "sw360dp-w360dp-h731dp"
+private const val POP_OVER = "sw400dp-w400dp-h909dp"
 private const val NARROW_SMALLEST_WIDTH_DP = 500
 
 /** An activity whose own resources report a phone width while the application stays at a tablet width. */
