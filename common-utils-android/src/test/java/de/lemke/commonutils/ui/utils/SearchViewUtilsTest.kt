@@ -58,6 +58,8 @@ class SearchViewUtilsTest {
 
     private lateinit var opened: SearchView
 
+    private var onOpen: (SearchView) -> Unit = {}
+
     private val listener =
         object : ToolbarLayout.SearchModeListener {
             override fun onSearchModeToggle(
@@ -65,6 +67,7 @@ class SearchViewUtilsTest {
                 isActive: Boolean,
             ) {
                 opened = searchView
+                if (isActive) onOpen(searchView)
             }
 
             override fun onQueryTextSubmit(query: String?): Boolean = true
@@ -94,6 +97,16 @@ class SearchViewUtilsTest {
         searchView.plateColor() shouldBe "fffcfcfc"
 
         searchView.useSolidSearchPlate()
+
+        searchView.plateColor() shouldBe "ff3a3a3d"
+    }
+
+    @Test
+    @Config(qualifiers = "desk-night")
+    fun `the search field stays dark gray when set as the search opens`() {
+        onOpen = { it.useSolidSearchPlate() }
+
+        val searchView = openSearch()
 
         searchView.plateColor() shouldBe "ff3a3a3d"
     }
