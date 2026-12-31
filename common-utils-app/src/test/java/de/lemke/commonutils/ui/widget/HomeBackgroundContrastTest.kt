@@ -44,7 +44,18 @@ class HomeBackgroundContrastTest {
     private val context: Context = ContextThemeWrapper(ApplicationProvider.getApplicationContext(), R.style.CommonUtils_AppTheme)
 
     private val appColors =
-        listOf("#F48FB1", "#8766C5", "#BF5B36", "#E58A63", "#808080").associateWith { it.toColorInt() } +
+        listOf(
+            "#94517F", // berry
+            "#D49BC4",
+            "#2F7F7A", // teal
+            "#7CC4BC",
+            "#6455B5", // violet
+            "#B0A5F0",
+            "#B4603F", // peach
+            "#F6BB9C",
+            "#0074D4", // the default of the library
+            "#808080",
+        ).associateWith { it.toColorInt() } +
             (0 until 360 step 15).associate { "hue $it" to ColorUtils.HSLToColor(floatArrayOf(it.toFloat(), 0.7f, 0.5f)) }
 
     @Test
