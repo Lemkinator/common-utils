@@ -65,7 +65,11 @@ public class HomeBackgroundView @JvmOverloads constructor(
 
     private val powerManager = context.getSystemService(PowerManager::class.java)
 
-    private val isLowRamDevice = context.getSystemService(ActivityManager::class.java).isLowRamDevice
+    private val activityManager = context.getSystemService(ActivityManager::class.java)
+
+    private val isLowRamDevice = activityManager.isLowRamDevice
+
+    private val frameMillis = if (activityManager.totalMemory() < WEAK_PHONE_BYTES) WEAK_PHONE_FRAME_MILLIS else FRAME_MILLIS
 
     private var isShowing = false
 
@@ -138,7 +142,7 @@ public class HomeBackgroundView @JvmOverloads constructor(
 
     private fun scheduleNextFrame() {
         removeCallbacks(nextFrame)
-        if (isShowing && moves()) postDelayed(nextFrame, FRAME_MILLIS)
+        if (isShowing && moves()) postDelayed(nextFrame, frameMillis)
     }
 
     private fun moves(): Boolean = ValueAnimator.areAnimatorsEnabled() && !powerManager.isPowerSaveMode && !isLowRamDevice
@@ -150,3 +154,5 @@ public class HomeBackgroundView @JvmOverloads constructor(
             night = resources.configuration.uiMode and UI_MODE_NIGHT_MASK == UI_MODE_NIGHT_YES,
         )
 }
+
+private fun ActivityManager.totalMemory(): Long = ActivityManager.MemoryInfo().also(::getMemoryInfo).totalMem

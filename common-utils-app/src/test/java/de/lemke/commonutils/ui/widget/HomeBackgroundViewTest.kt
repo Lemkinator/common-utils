@@ -204,17 +204,17 @@ class HomeBackgroundViewTest {
     }
 
     @Test
-    fun `a visible page draws ten pictures in a second`() {
-        val view = showPage()
-        view.picture()
+    fun `a phone with 3 GB of memory draws thirty pictures in a second`() {
+        setTotalMemory(3_221_225_472)
 
-        val pictures =
-            (1..100).count {
-                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(10))
-                view.isDirty.also { isDue -> if (isDue) view.picture() }
-            }
+        showPage().picturesInASecond() shouldBe 30
+    }
 
-        pictures shouldBe 10
+    @Test
+    fun `a phone with less than 3 GB of memory draws ten pictures in a second`() {
+        setTotalMemory(3_221_225_471)
+
+        showPage().picturesInASecond() shouldBe 10
     }
 
     @Test
@@ -303,6 +303,18 @@ class HomeBackgroundViewTest {
     @Test
     fun `a screen reader skips the light`() {
         showPage().importantForAccessibility shouldBe View.IMPORTANT_FOR_ACCESSIBILITY_NO
+    }
+
+    private fun setTotalMemory(bytes: Long) =
+        shadowOf(controller.get().getSystemService(ActivityManager::class.java))
+            .setMemoryInfo(ActivityManager.MemoryInfo().apply { totalMem = bytes })
+
+    private fun HomeBackgroundView.picturesInASecond(): Int {
+        picture()
+        return (1..1000).count {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(1))
+            isDirty.also { isDue -> if (isDue) picture() }
+        }
     }
 
     private fun View.bounds() = Rect(left, top, right, bottom)
