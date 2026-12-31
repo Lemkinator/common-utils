@@ -25,6 +25,7 @@ import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import de.lemke.commonutils.R
+import de.lemke.commonutils.startColorOnPrimaryCheck
 import org.junit.After
 import org.junit.Before
 import org.junit.Test
@@ -43,7 +44,9 @@ class CommonUtilsOOBEActivityScreenshotTest {
     @Before
     fun setUp() {
         setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
-        ApplicationProvider.getApplicationContext<Context>().applicationInfo.icon = R.drawable.ic_launcher
+        val context = ApplicationProvider.getApplicationContext<Context>()
+        context.startColorOnPrimaryCheck()
+        context.applicationInfo.icon = R.drawable.ic_launcher
     }
 
     @After

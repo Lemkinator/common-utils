@@ -15,9 +15,11 @@
  */
 package de.lemke.commonutils.ui.activity
 
+import android.content.Context
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode
 import androidx.test.core.app.ActivityScenario
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.espresso.Espresso.onView
 import androidx.test.espresso.matcher.ViewMatchers.isRoot
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -36,6 +38,7 @@ import de.lemke.commonutils.backup.core.BackupTransaction
 import de.lemke.commonutils.backup.testsupport.MemorySection
 import de.lemke.commonutils.data.SettingsRepository
 import de.lemke.commonutils.freshTestPreferences
+import de.lemke.commonutils.startColorOnPrimaryCheck
 import de.lemke.commonutils.ui.utils.setupCommonUtilsSettingsActivity
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import org.junit.After
@@ -88,6 +91,7 @@ class CommonUtilsSettingsActivityScreenshotTest {
         // of the resource qualifier).
         setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
         hiltRule.inject()
+        ApplicationProvider.getApplicationContext<Context>().startColorOnPrimaryCheck()
         setupCommonUtilsSettingsActivity(
             R.xml.preferences_design,
             R.xml.preferences_general_language_and_image_save_location,

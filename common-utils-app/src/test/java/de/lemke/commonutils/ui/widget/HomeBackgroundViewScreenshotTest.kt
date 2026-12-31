@@ -15,18 +15,22 @@
  */
 package de.lemke.commonutils.ui.widget
 
+import android.content.Context
 import android.view.ContextThemeWrapper
 import android.widget.FrameLayout
+import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.captureRoboImage
 import de.lemke.commonutils.DestroyActivitiesRule
 import de.lemke.commonutils.NoActionBarTestActivity
 import de.lemke.commonutils.idleMainLooper
+import de.lemke.commonutils.startColorOnPrimaryCheck
 import de.lemke.commonutils.track
 import dev.oneuiproject.oneui.ktx.getRoundedCornerColor
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -41,6 +45,9 @@ import de.lemke.commonutils.test.R as testR
 class HomeBackgroundViewScreenshotTest {
     @get:Rule
     val destroyActivities = DestroyActivitiesRule()
+
+    @Before
+    fun setUp() = ApplicationProvider.getApplicationContext<Context>().startColorOnPrimaryCheck()
 
     @Test
     fun homeBackground_morning() = capture("07:00", "morning")
