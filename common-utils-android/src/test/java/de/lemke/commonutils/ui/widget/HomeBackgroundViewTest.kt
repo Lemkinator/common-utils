@@ -297,9 +297,13 @@ class HomeBackgroundViewTest {
         val view = showPage(clock)
         val before = view.picture()
 
+        setPowerSaveMode(true)
         clock.now = Instant.parse("2026-12-30T12:00:02Z")
         shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+        view.picture().sameAs(before).shouldBeTrue()
 
+        setPowerSaveMode(false)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
         view.picture().sameAs(before).shouldBeFalse()
     }
 
