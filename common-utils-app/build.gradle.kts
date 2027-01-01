@@ -113,6 +113,9 @@ dependencies {
     testFixturesCompileOnly(libs.kotlinx.coroutines.test)
     testFixturesCompileOnly(libs.hilt.android.testing)
     testFixturesCompileOnly(libs.junit4)
+    testFixturesCompileOnly(libs.androidx.test.espresso.core)
+    testFixturesCompileOnly(libs.roborazzi)
+    testFixturesCompileOnly(libs.roborazzi.core)
 
     // JUnit4 island: Robolectric has no native JUnit5 support, and HiltAndroidRule/@HiltAndroidTest
     // are JUnit4-only. junit-vintage-engine lets the JUnit Platform (useJUnitPlatform() above)
