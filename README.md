@@ -87,3 +87,15 @@ I make this library for my own apps, so a new minor version can change or remove
 ## License
 
 [Apache License 2.0](LICENSE)
+
+## Stats
+
+![Activity of the last 30 days](https://repobeats.axiom.co/api/embed/61dfa06aca8ff95627bc7f603a2b01e5cab49252.svg)
+
+<a href="https://codecov.io/gh/Lemkinator/common-utils"><img src="https://codecov.io/gh/Lemkinator/common-utils/graphs/sunburst.svg" width="260" alt="Coverage per file"></a>&nbsp;
+<a href="https://www.star-history.com/?repos=Lemkinator%2Fcommon-utils&type=date&legend=top-left">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=Lemkinator/common-utils&type=date&theme=dark&legend=top-left">
+    <img src="https://api.star-history.com/chart?repos=Lemkinator/common-utils&type=date&legend=top-left" width="480" alt="Star history">
+  </picture>
+</a>
