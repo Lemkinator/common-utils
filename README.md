@@ -1,129 +1,89 @@
-<!--suppress HtmlDeprecatedAttribute CheckImageSize-->
-<div align="center">
-
-[![Website](https://img.shields.io/website?down_color=red&down_message=offline&up_color=blue&up_message=online&url=https%3A%2F%2Fwww.leonard-lemke.com)](https://www.leonard-lemke.com/rr)
-[![License](https://badgen.net/badge/license/Apache%202.0/blue)](https://opensource.org/licenses/Apache-2.0)
-[![API Level](https://badgen.net/badge/API/26%2B/green)](https://android-arsenal.com/api?level=26)
-[![Kotlin](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2FLemkinator%2Fcommon-utils%2Fmain%2Fgradle%2Flibs.versions.toml&query=%24.versions.kotlin&label=kotlin&color=7F52FF&logo=kotlin)](https://kotlinlang.org/)
-
-[![Last Commit](https://badgen.net/github/last-commit/Lemkinator/common-utils)](https://github.com/Lemkinator/common-utils/commits/)
-[![Issues](https://badgen.net/github/open-issues/Lemkinator/common-utils)](https://github.com/Lemkinator/common-utils/issues)
-[![Pull Requests](https://badgen.net/github/open-prs/Lemkinator/common-utils)](https://github.com/Lemkinator/common-utils/pulls)
-[![Contributors](https://badgen.net/github/contributors/Lemkinator/common-utils)](https://github.com/Lemkinator/common-utils/graphs/contributors)
-
-[![Repo Size](https://img.shields.io/github/repo-size/Lemkinator/common-utils)](https://github.com/Lemkinator/common-utils)
-[![Lines of Code](https://sloc.xyz/github/Lemkinator/common-utils)](https://github.com/Lemkinator/common-utils)
-[![CodeFactor](https://www.codefactor.io/repository/github/lemkinator/common-utils/badge/main)](https://www.codefactor.io/repository/github/lemkinator/common-utils/overview/main)
-[![codecov](https://codecov.io/gh/Lemkinator/common-utils/graph/badge.svg)](https://codecov.io/gh/Lemkinator/common-utils)
-
 # Common utils
 
-This lib consists of common utils that I use in my Android Apps.
+The shared parts of my Android apps: ready-made screens in One UI style, helpers for everyday Android tasks, and a backup engine. The screens use the [One UI design library](https://github.com/tribalfs/oneui-design) by tribalfs.
 
-<img loading="lazy" src="common-utils-app/src/test/screenshots/about_default_dark.png" height="350" alt="About"/>
-<img loading="lazy" src="common-utils-app/src/test/screenshots/about_me_default_dark.png" height="350" alt="About me"/>
-<img loading="lazy" src="common-utils-app/src/test/screenshots/libs_default_dark.png" height="350" alt="Open source libraries"/>
-<img loading="lazy" src="common-utils-app/src/test/screenshots/oobe_default_dark.png" height="350" alt="Onboarding"/>
-<img loading="lazy" src="common-utils-app/src/test/screenshots/settings_default_dark.png" height="350" alt="Settings"/>
+[![Version](https://img.shields.io/badge/dynamic/toml?url=https%3A%2F%2Fraw.githubusercontent.com%2FLemkinator%2Fcommon-utils%2Fmain%2Fgradle%2Flibs.versions.toml&query=%24.versions%5B%27common-utils%27%5D&label=version&color=0969da)](https://github.com/Lemkinator/common-utils/packages) [![CI](https://img.shields.io/github/actions/workflow/status/Lemkinator/common-utils/ci.yml?branch=main&label=CI)](https://github.com/Lemkinator/common-utils/actions/workflows/ci.yml) [![Coverage](https://img.shields.io/codecov/c/github/Lemkinator/common-utils?label=coverage)](https://codecov.io/gh/Lemkinator/common-utils)
 
-<br><br>
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="common-utils-app/src/test/screenshots/oobe_default_dark.png">
+  <img src="common-utils-app/src/test/screenshots/oobe_default.png" width="150" alt="Onboarding">
+</picture>&nbsp;
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="common-utils-app/src/test/screenshots/settings_default_dark.png">
+  <img src="common-utils-app/src/test/screenshots/settings_default.png" width="150" alt="Settings">
+</picture>&nbsp;
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="common-utils-app/src/test/screenshots/about_default_dark.png">
+  <img src="common-utils-app/src/test/screenshots/about_default.png" width="150" alt="About the app">
+</picture>&nbsp;
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="common-utils-app/src/test/screenshots/about_me_default_dark.png">
+  <img src="common-utils-app/src/test/screenshots/about_me_default.png" width="150" alt="About me">
+</picture>&nbsp;
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="common-utils-app/src/test/screenshots/libs_default_dark.png">
+  <img src="common-utils-app/src/test/screenshots/libs_default.png" width="150" alt="Open source licenses">
+</picture>
 
-## Modules
+## Apps that use it
+
+<table>
+  <tr>
+    <td><a href="https://github.com/Lemkinator/OneUrl"><img src="https://raw.githubusercontent.com/Lemkinator/OneUrl/main/img/OneURL_squircle.png" width="40" alt=""></a></td>
+    <td><a href="https://github.com/Lemkinator/OneUrl"><b>OneURL</b></a><br>Shortens links and makes QR codes.</td>
+  </tr>
+  <tr>
+    <td><a href="https://github.com/Lemkinator/Sudoku"><img src="https://raw.githubusercontent.com/Lemkinator/Sudoku/main/img/Sudoku_squircle.png" width="40" alt=""></a></td>
+    <td><a href="https://github.com/Lemkinator/Sudoku"><b>Sudoku</b></a><br>Sudoku with levels and a daily puzzle.</td>
+  </tr>
+  <tr>
+    <td><a href="https://github.com/Lemkinator/GetIcon"><img src="https://raw.githubusercontent.com/Lemkinator/GetIcon/main/img/GetIcon_squircle.png" width="40" alt=""></a></td>
+    <td><a href="https://github.com/Lemkinator/GetIcon"><b>Get Icon</b></a><br>Shows and saves the icon of any installed app.</td>
+  </tr>
+</table>
+
+## Add it to an app
 
 | Artifact | Content |
 | --- | --- |
-| `io.github.lemkinator:common-utils-app` | Screens, settings, backup screens, onboarding and the rest. Depends on `common-utils-android` and `common-utils-backup` with `api`. |
-| `io.github.lemkinator:common-utils-android` | The base for every Android app: the gated page start (`singleLaunchActivity`, `popOverOrStartActivity`), the Play in-app review, sharing, export, clipboard, dialog, URL and lifecycle helpers. It needs `oneui-design`, nothing else of this library. |
-| `io.github.lemkinator:common-utils-backup` | Backup export and import engine for Kotlin Multiplatform (JVM, Android and wasmJs): sections, merge rules and signature. The zip container runs on JVM and Android. |
-
-An app without screens of this library depends on `common-utils-android`. All artifacts share one version, and each
-package keeps its name in every artifact that holds it.
-
-<br><br>
-
-## Pages in One UI 9 style
-
-- `HomeBackgroundView` (in `common-utils-android`) in the `backdrop` slot of a `ToolbarLayout`: a pale light in the app's color that moves slowly and follows the
-  time of day. A test sets its `clock`.
-- `NavDrawerLayout.setupAdaptiveNavigation(navigationView)`: a large screen gets the drawer with its rail. A phone gets no drawer, so
-  the page shows a menu if the function returns false. `MenuItem.badgeOnAppUpdate(context)` marks the "About app" entry of that menu.
-- `FloatingPreferenceFragment`: a preference list that scrolls behind the floating bars and ends above them.
-- `?attr/commonutilsColorOnPrimary`: readable text and icons on `colorPrimary`, black or white below 4.5:1. An app needs no setup; a
-  Robolectric screenshot test calls `Context.startColorOnPrimaryCheck()` first.
-- `SearchView.useSolidSearchPlate()` (in `common-utils-android`): keeps the search field at the bottom dark in dark mode while the color
-  palette of One UI is on. Call it in `SearchModeListener.onSearchModeToggle`.
-- First start page: an app overrides points 2 and 3 through `commonutils_oobe2_title`, `commonutils_oobe2_summary` and the drawable
-  `commonutils_oobe2_icon`, and the same names with `3`.
-
-<br><br>
-
-## Hilt coroutine bindings
-
-The library ships the qualifiers `@IoDispatcher`, `@DefaultDispatcher`, `@MainDispatcher` and `@ApplicationScope`.
-`CommonUtilsCoroutinesModule` provides them and installs itself nowhere. An app opts in by including it:
+| `common-utils-app` | The screens above and the backup pages. Includes the other two. |
+| `common-utils-android` | Only the helpers: sharing, export, clipboard, dialogs, links, in-app review. |
+| `common-utils-backup` | Only the backup engine, for Kotlin Multiplatform (Android, JVM and Wasm). |
 
 ```kotlin
-@Module(includes = [CommonUtilsCoroutinesModule::class])
-@InstallIn(SingletonComponent::class)
-interface AppCoroutinesModule
+implementation("io.github.lemkinator:common-utils-app:<version>")
 ```
 
-An app that includes it must drop its own bindings for `@IoDispatcher`, `@DefaultDispatcher`, `@MainDispatcher` and
-`@ApplicationScope` (a duplicate binding is a Dagger compile error), and its Dagger/Hilt version must be at least the
-library's.
+All artifacts share the version in the badge above. An app needs Android 8.0 (API 26) or newer.
 
-`CommonUtilsInAppReviewModule` provides `InAppReview` as `PlayInAppReview(settings)` the same way; it needs a
-`SettingsRepository` binding:
+The artifacts are on GitHub Packages, which asks for a GitHub user name and a [token](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-gradle-registry) with the scope `read:packages`. Keep both in the `gradle.properties` of your user folder, not in the project.
+
+<details>
+<summary>Repositories for <code>settings.gradle.kts</code></summary>
 
 ```kotlin
-@Module(includes = [CommonUtilsInAppReviewModule::class])
-@InstallIn(SingletonComponent::class)
-interface InAppReviewModule
+dependencyResolutionManagement {
+    repositories {
+        google()
+        mavenCentral()
+        listOf("lemkinator/common-utils", "tribalfs/oneui-design").forEach { repository ->
+            maven("https://maven.pkg.github.com/$repository") {
+                credentials {
+                    username = providers.gradleProperty("ghUsername").get()
+                    password = providers.gradleProperty("ghAccessToken").get()
+                }
+            }
+        }
+    }
+}
 ```
 
-The app keeps its own `@InstallIn` wrapper module that includes `CommonUtilsInAppReviewModule`; tests replace that wrapper
-with `@TestInstallIn(replaces = [InAppReviewModule::class])` and bind `FakeInAppReview`. The app must drop its own
-binding for `InAppReview` (a duplicate binding fails compilation). An app without `common-utils-app` builds
-`PlayInAppReview(cooldown)` over its own `InAppReviewCooldown`.
+</details>
 
-<br><br>
+The design library replaces some AndroidX modules, so an app must [exclude the originals](build-logic/app-plugins/src/main/kotlin/de/lemke/commonutils/gradle/SeslForks.kt). The setup of the screens, the Hilt modules and the backup is in [CLAUDE.md](CLAUDE.md).
 
-## Konsist test fixtures
+I make this library for my own apps, so a new minor version can change or remove functions.
 
-The testFixtures Konsist rules (`assertArchitecture`, `assertClassBodyOrder`, `assertNoCommonUtilsTypeExtensions`,
-`assertLaunchLatchConventions`, `assertHiltTestRuleConventions`) are built and tested against the Konsist version in
-`gradle/libs.versions.toml` only. A consuming app must use that Konsist version.
+## License
 
-<br><br>
-
-## Apps using Common utils
-
-[OneURL](https://github.com/Lemkinator/oneurl): A URL-Shortener with OneUI-Design.
-
-[Sudoku](https://github.com/Lemkinator/sudoku): A Sudoku app with OneUI-Design.
-
-[GetIcon](https://github.com/Lemkinator/geticon): An app to extract and save app icons.
-
-<br><br>
-
-## Stats
-
-![Alt](https://repobeats.axiom.co/api/embed/61dfa06aca8ff95627bc7f603a2b01e5cab49252.svg "Repobeats analytics image")
-
-<br>
-
-## Code Coverage
-
-[![Coverage Sunburst](https://codecov.io/gh/Lemkinator/common-utils/graphs/sunburst.svg)](https://codecov.io/gh/Lemkinator/common-utils)
-
-<br>
-
-<a href="https://www.star-history.com/?repos=Lemkinator%2Fcommon-utils&type=date&legend=top-left">
- <picture>
-   <source media="(prefers-color-scheme: dark)" srcset="https://api.star-history.com/chart?repos=Lemkinator/common-utils&type=date&theme=dark&legend=top-left" />
-   <source media="(prefers-color-scheme: light)" srcset="https://api.star-history.com/chart?repos=Lemkinator/common-utils&type=date&legend=top-left" />
-   <img alt="Star History Chart" src="https://api.star-history.com/chart?repos=Lemkinator/common-utils&type=date&legend=top-left" />
- </picture>
-</a>
-
-</div>
+[Apache License 2.0](LICENSE)
