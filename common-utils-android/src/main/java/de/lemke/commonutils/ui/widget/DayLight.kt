@@ -151,18 +151,14 @@ internal const val MAIN_WIDTH = 1.15f
 internal const val MAIN_HEIGHT = 1.05f
 
 /** The time in which the main light runs once around its anchor. */
-internal const val ROUND_MILLIS = 14_000L
-
-/** The pause between two pictures. */
-internal const val FRAME_MILLIS = 33L
+internal const val ROUND_MILLIS = 70_000L
 
 /**
- * The pause on a phone with less than [WEAK_PHONE_BYTES] of memory. Each picture makes the system draw the whole page again: at
- * [FRAME_MILLIS] an app on a Galaxy S4 mini took 44 % of one core, with this pause 20 to 25 %.
+ * The pause after a picture. The next one waits for the next refresh of the screen, which makes six pictures a second at 60,
+ * 90 and 120 Hz. Each picture makes the system draw the whole page again, so the cost follows their number. A faster light
+ * needs more of them, or its steps become visible.
  */
-internal const val WEAK_PHONE_FRAME_MILLIS = 100L
-
-internal const val WEAK_PHONE_BYTES = 3L * 1024 * 1024 * 1024
+internal const val PICTURE_DELAY_MILLIS = 160L
 
 /** The share of [DayLight.opacity] that the dark theme keeps. */
 internal const val DARK_OPACITY = 0.62f

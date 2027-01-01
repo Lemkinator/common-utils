@@ -75,7 +75,7 @@ class HomeBackgroundContrastTest {
         for ((name, primary) in appColors) {
             for (dayLight in DayLight.entries) {
                 val painter = DayLightPainter(primary, dayLight, night)
-                val colors = (0 until 8).flatMap { bitmap.colorsOf(painter, millis = it * 1_750L) }.distinct()
+                val colors = (0 until 8).flatMap { bitmap.colorsOf(painter, millis = it * 8_750L) }.distinct()
                 val worst = textColors.minOf { text -> colors.minOf { ColorUtils.calculateContrast(text, it) } }
                 withClue("$name, $dayLight, night=$night") { worst shouldBeGreaterThanOrEqual 4.5 }
             }

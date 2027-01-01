@@ -26,7 +26,9 @@ import android.graphics.Canvas
 import android.graphics.Color
 import android.graphics.Rect
 import android.os.Looper
+import android.os.Parcelable
 import android.os.PowerManager
+import android.util.SparseArray
 import android.view.ContextThemeWrapper
 import android.view.View
 import android.view.View.MeasureSpec.EXACTLY
@@ -48,6 +50,8 @@ import io.kotest.matchers.doubles.shouldBeBetween
 import io.kotest.matchers.doubles.shouldBeGreaterThan
 import io.kotest.matchers.doubles.shouldBeLessThan
 import io.kotest.matchers.floats.shouldBeLessThan
+import io.kotest.matchers.ints.shouldBeGreaterThan
+import io.kotest.matchers.ints.shouldBeLessThanOrEqual
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import java.time.Clock
@@ -113,20 +117,20 @@ class HomeBackgroundViewTest {
         shadowOf(Looper.getMainLooper()).idle()
     }
 
-    /** True if the view asks for a new picture on its own within 100 ms. */
+    /** True if the view asks for a new picture on its own within 200 ms. */
     private fun HomeBackgroundView.moves(): Boolean {
         shadowOf(Looper.getMainLooper()).idle()
         picture()
         isDirty.shouldBeFalse()
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200))
         return isDirty
     }
 
     /** The middle of the strongest pixel over one round, as shares of width and height. */
     private fun HomeBackgroundView.lightAt(hour: String): Pair<Double, Double> {
         val brightest =
-            (0 until 14).map { second ->
-                clock = clockAt("$hour:00:${second.toString().padStart(2, '0')}")
+            (0 until 70 step 5).map { second ->
+                clock = Clock.offset(clockAt("$hour:00:00"), Duration.ofSeconds(second.toLong()))
                 val picture = picture()
                 (0 until WIDTH * HEIGHT).maxBy { abs(Color.luminance(picture.getPixel(it % WIDTH, it / WIDTH)) - 1f) }
             }
@@ -197,11 +201,11 @@ class HomeBackgroundViewTest {
     }
 
     @Test
-    fun `the light moves with the clock and draws the same picture at the same time`() {
+    fun `a new clock places the light and the same time gives the same picture`() {
         val view = showPage(clockAt("12:00:00"))
         val first = view.picture()
 
-        view.clock = clockAt("12:00:02")
+        view.clock = clockAt("12:00:10")
         view.picture().sameAs(first).shouldBeFalse()
         view.clock = clockAt("12:00:00")
         view.picture().sameAs(first).shouldBeTrue()
@@ -212,13 +216,12 @@ class HomeBackgroundViewTest {
         val clock = SettableClock(Instant.parse("2026-12-30T12:00:00Z"))
         val view = showPage(clock)
         clock.now = Instant.parse("2026-12-30T23:00:00Z")
-        val night = HomeBackgroundView(controller.get()).also { it.clock = clockAt("23:00:00") }.picture()
-        view.picture().sameAs(night).shouldBeFalse()
+        view.picture().getPixel(0, 0) shouldNotBe Color.WHITE
 
         hidePage()
         showPageAgain()
 
-        view.picture().sameAs(night).shouldBeTrue()
+        view.picture().getPixel(0, 0) shouldBe Color.WHITE
     }
 
     @Test
@@ -227,17 +230,50 @@ class HomeBackgroundViewTest {
     }
 
     @Test
-    fun `a phone with 3 GB of memory draws thirty pictures in a second`() {
-        setTotalMemory(3_221_225_472)
-
-        showPage().picturesInASecond() shouldBe 30
+    fun `the light draws six pictures in a second`() {
+        showPage().picturesInASecond() shouldBe 6
     }
 
     @Test
-    fun `a phone with less than 3 GB of memory draws ten pictures in a second`() {
-        setTotalMemory(3_221_225_471)
+    fun `the light is at the same place again after the page was in the background`() {
+        val clock = SettableClock(Instant.parse("2026-12-30T12:00:00Z"))
+        val view = showPage(clock)
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5))
+        val before = view.picture()
 
-        showPage().picturesInASecond() shouldBe 10
+        hidePage()
+        clock.now = Instant.parse("2026-12-30T12:00:30Z")
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(30))
+        showPageAgain()
+
+        view.picture().sameAs(before).shouldBeTrue()
+    }
+
+    @Test
+    fun `the light goes on from its place after the page was in the background`() {
+        val view = showPage()
+        hidePage()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(30))
+        showPageAgain()
+
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5))
+
+        view.picture().strongestDifferenceTo(showLightAt("12:00:05")) shouldBeLessThanOrEqual 2
+        view.picture().strongestDifferenceTo(showLightAt("12:00:35")) shouldBeGreaterThan 5
+    }
+
+    @Test
+    fun `a page that is built again takes over the place of the light`() {
+        val saved = SparseArray<Parcelable>()
+        val before = showPage(clockAt("12:00:00")).apply { id = testR.id.homeBackground }
+        val rebuilt = HomeBackgroundView(controller.get()).apply { id = testR.id.homeBackground }
+        rebuilt.clock = clockAt("12:00:30")
+        rebuilt.picture().sameAs(before.picture()).shouldBeFalse()
+
+        before.saveHierarchyState(saved)
+        rebuilt.restoreHierarchyState(saved)
+
+        rebuilt.picture().sameAs(before.picture()).shouldBeTrue()
     }
 
     @Test
@@ -292,19 +328,18 @@ class HomeBackgroundViewTest {
     }
 
     @Test
-    fun `the light moves on after the power saving mode`() {
-        val clock = SettableClock(Instant.parse("2026-12-30T12:00:00Z"))
-        val view = showPage(clock)
+    fun `the light goes on from its place after the power saving mode`() {
+        val view = showPage()
         val before = view.picture()
 
         setPowerSaveMode(true)
-        clock.now = Instant.parse("2026-12-30T12:00:02Z")
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(30))
         view.picture().sameAs(before).shouldBeTrue()
 
         setPowerSaveMode(false)
-        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(100))
-        view.picture().sameAs(before).shouldBeFalse()
+        view.picture().sameAs(before).shouldBeTrue()
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(5))
+        view.picture().strongestDifferenceTo(showLightAt("12:00:05")) shouldBeLessThanOrEqual 2
     }
 
     @Test
@@ -372,9 +407,19 @@ class HomeBackgroundViewTest {
         showPage().importantForAccessibility shouldBe View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
-    private fun setTotalMemory(bytes: Long) =
-        shadowOf(controller.get().getSystemService(ActivityManager::class.java))
-            .setMemoryInfo(ActivityManager.MemoryInfo().apply { totalMem = bytes })
+    private fun showLightAt(time: String): Bitmap = HomeBackgroundView(controller.get()).also { it.clock = clockAt(time) }.picture()
+
+    /** The largest difference of one color channel of one pixel, in steps of 255. */
+    private fun Bitmap.strongestDifferenceTo(other: Bitmap): Int =
+        (0 until WIDTH * HEIGHT).maxOf {
+            val mine = getPixel(it % WIDTH, it / WIDTH)
+            val theirs = other.getPixel(it % WIDTH, it / WIDTH)
+            maxOf(
+                abs(Color.red(mine) - Color.red(theirs)),
+                abs(Color.green(mine) - Color.green(theirs)),
+                abs(Color.blue(mine) - Color.blue(theirs)),
+            )
+        }
 
     private fun HomeBackgroundView.picturesInASecond(): Int {
         picture()
