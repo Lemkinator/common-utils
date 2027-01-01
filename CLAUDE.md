@@ -431,6 +431,10 @@ Hilt modules need no ProGuard/R8 keep rules.
 - Build plugin: `io.github.lemkinator:common-utils-gradle-plugin` and one marker per plugin id, at the same version
 - Package namespace: `de.lemke.commonutils`; the R class of `:common-utils-android` is `de.lemke.commonutils.android.R`
 
+## README
+
+If a change makes a statement in `README.md` wrong or adds a main feature, update the README in the same branch.
+
 ## Releases
 
 A push to main that changes the `common-utils` version in `gradle/libs.versions.toml` publishes, after the build plugin
