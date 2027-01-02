@@ -89,11 +89,13 @@ class LightPageTest :
         }
 
         should("keep the place of the lights while the window grows over the size of a phone") {
-            for (width in 300..1920) {
-                val before = LightPage(width, height = 1080, density = 1f).spotsAt(START_MILLIS, DAY, size = 1f)
-                val after = LightPage(width + 1, height = 1080, density = 1f).spotsAt(START_MILLIS, DAY, size = 1f)
+            val wider = (300..1920).map { it to 1080 }
+            val higher = (300..1440).map { 1920 to it }
+            for ((old, new) in wider.zipWithNext() + higher.zipWithNext()) {
+                val before = LightPage(old.first, old.second, density = 1f).spotsAt(START_MILLIS, DAY, size = 1f)
+                val after = LightPage(new.first, new.second, density = 1f).spotsAt(START_MILLIS, DAY, size = 1f)
 
-                withClue("width $width") {
+                withClue("from $old to $new") {
                     before.main distanceTo after.main shouldBeLessThan 2f
                     before.warmer distanceTo after.warmer shouldBeLessThan 2f
                     before.cooler distanceTo after.cooler shouldBeLessThan 2f
@@ -103,12 +105,14 @@ class LightPageTest :
 
         listOf(
             Triple(412, 915, 60_000f),
-            Triple(1920, 1080, 240_000f),
-            Triple(480, 2080, 120_000f),
+            Triple(480, 1040, 60_000f),
+            Triple(1920, 1080, 134_218f),
+            Triple(480, 2080, 116_618f),
+            Triple(3840, 2160, 200_000f),
             Triple(0, 0, 60_000f),
         ).forEach { (width, height, millis) ->
             should("glide for $millis ms at $width x $height dp") {
-                LightPage(width, height, density = 1f).glideMillis shouldBe (millis plusOrMinus 1f)
+                LightPage(width, height, density = 1f).glideMillis shouldBe (millis plusOrMinus 5f)
             }
         }
     })

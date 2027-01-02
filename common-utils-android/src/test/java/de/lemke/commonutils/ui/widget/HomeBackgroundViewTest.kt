@@ -36,11 +36,13 @@ import android.view.View.MeasureSpec.EXACTLY
 import android.view.View.MeasureSpec.makeMeasureSpec
 import android.widget.FrameLayout
 import androidx.core.graphics.Insets
+import androidx.core.graphics.applyCanvas
 import androidx.core.graphics.createBitmap
 import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.isVisible
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import com.google.android.material.color.MaterialColors
 import de.lemke.commonutils.DestroyActivitiesRule
 import de.lemke.commonutils.LatchTestActivity
 import de.lemke.commonutils.track
@@ -71,11 +73,15 @@ import org.robolectric.android.controller.ActivityController
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowUiAutomation
+import androidx.appcompat.R as appcompatR
 import de.lemke.commonutils.android.test.R as testR
 import dev.oneuiproject.oneui.design.R as designR
 
 private const val WIDTH = 100
 private const val HEIGHT = 220
+
+/** A window of 1920 x 1080 dp, 1440 pixels wide. */
+private const val MONITOR = "+w1920dp-h1080dp-land-ldpi"
 
 /** The light is at the same place again after 7000 seconds, so this is the place of 15:20:00. */
 private const val EVENING_AT_SAME_PLACE = "17:16:40"
@@ -304,6 +310,32 @@ class HomeBackgroundViewTest {
     }
 
     @Test
+    @Config(qualifiers = MONITOR)
+    fun `a page on a monitor limits the ways of the lights in dp`() {
+        setPowerSaveMode(true)
+        val view = showPage(clockAt("12:00:10"))
+
+        view.width shouldBe 1440
+        view.smallPicture().sameAs(view.smallPictureOf(DayLight.Day, "12:00:10")).shouldBeTrue()
+    }
+
+    @Test
+    @Config(qualifiers = MONITOR)
+    fun `a glide on a monitor takes longer than on a phone`() {
+        val clock = SettableClock(Instant.parse("2026-12-30T16:00:00Z"))
+        val view = showPage(clock)
+        hidePage()
+        clock.now = Instant.parse("2026-12-30T17:01:00Z")
+        showPageAgain()
+
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(70))
+        view.smallPicture().strongestDifferenceTo(view.smallPictureOf(DayLight.Evening, "16:01:10")) shouldBeGreaterThan 10
+
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(66))
+        view.smallPicture().strongestDifferenceTo(view.smallPictureOf(DayLight.Evening, "16:02:16")) shouldBeLessThanOrEqual 3
+    }
+
+    @Test
     fun `a visible page asks for the next picture`() {
         showPage().moves().shouldBeTrue()
     }
@@ -501,13 +533,32 @@ class HomeBackgroundViewTest {
         showPage().importantForAccessibility shouldBe View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
+    private fun View.smallPicture(): Bitmap = smallPicture { draw(it) }
+
+    /** The light of [dayLight] alone at [time], on the page of this view at the density of [MONITOR]. */
+    private fun View.smallPictureOf(
+        dayLight: DayLight,
+        time: String,
+    ): Bitmap {
+        val primary = MaterialColors.getColor(this, appcompatR.attr.colorPrimary)
+        val painter = DayLightPainter(primary, dayLight.alone(), night = false)
+        return smallPicture { painter.draw(it, LightPage(width, height, density = 0.75f), clockAt(time).millis()) }
+    }
+
+    private fun View.smallPicture(drawLight: (Canvas) -> Unit): Bitmap =
+        createBitmap(width / 10, height / 10).applyCanvas {
+            drawColor(Color.WHITE)
+            scale(0.1f, 0.1f)
+            drawLight(this)
+        }
+
     private fun showLightAt(time: String): Bitmap = HomeBackgroundView(controller.get()).also { it.clock = clockAt(time) }.picture()
 
     /** The largest difference of one color channel of one pixel, in steps of 255. */
     private fun Bitmap.strongestDifferenceTo(other: Bitmap): Int =
-        (0 until WIDTH * HEIGHT).maxOf {
-            val mine = getPixel(it % WIDTH, it / WIDTH)
-            val theirs = other.getPixel(it % WIDTH, it / WIDTH)
+        (0 until width * height).maxOf {
+            val mine = getPixel(it % width, it / width)
+            val theirs = other.getPixel(it % width, it / width)
             maxOf(
                 abs(Color.red(mine) - Color.red(theirs)),
                 abs(Color.green(mine) - Color.green(theirs)),
