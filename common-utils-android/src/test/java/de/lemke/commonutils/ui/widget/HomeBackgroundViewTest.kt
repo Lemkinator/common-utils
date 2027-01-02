@@ -28,6 +28,7 @@ import android.graphics.Rect
 import android.os.Looper
 import android.os.Parcelable
 import android.os.PowerManager
+import android.os.SystemClock
 import android.util.SparseArray
 import android.view.ContextThemeWrapper
 import android.view.View
@@ -238,7 +239,7 @@ class HomeBackgroundViewTest {
         showPageAgain()
 
         view.picture().sameAs(before).shouldBeTrue()
-        view.strongestStepIn(seconds = 61) shouldBeLessThanOrEqual 6
+        view.strongestStepIn(seconds = 61) shouldBeLessThanOrEqual 3
         view.picture().differenceToLightAround("17:17:41") shouldBeLessThanOrEqual 2
         view.picture().strongestDifferenceTo(before) shouldBeGreaterThan 20
     }
@@ -259,8 +260,29 @@ class HomeBackgroundViewTest {
         showPageAgain()
 
         view.picture().sameAs(halfway).shouldBeTrue()
-        view.strongestStepIn(seconds = 61) shouldBeLessThanOrEqual 6
+        view.strongestStepIn(seconds = 61) shouldBeLessThanOrEqual 3
         view.picture().differenceToLightAround("21:11:11") shouldBeLessThanOrEqual 2
+    }
+
+    @Test
+    fun `a third glide after two unfinished ones is as slow as the first`() {
+        val clock = SettableClock(Instant.parse("2026-12-30T09:00:00Z"))
+        val view = showPage(clock)
+        for (time in listOf("10:05:00", "17:05:00")) {
+            hidePage()
+            clock.now = Instant.parse("2026-12-30T${time}Z")
+            showPageAgain()
+            view.strongestStepIn(seconds = 20)
+        }
+
+        hidePage()
+        clock.now = Instant.parse("2026-12-30T21:05:00Z")
+        showPageAgain()
+
+        view.strongestStepIn(seconds = 21) shouldBeLessThanOrEqual 3
+        view.picture().differenceToLightAround("22:37:41") shouldBeGreaterThan 10
+        view.strongestStepIn(seconds = 41) shouldBeLessThanOrEqual 3
+        view.picture().differenceToLightAround("22:38:22") shouldBeLessThanOrEqual 2
     }
 
     @Test
@@ -277,7 +299,7 @@ class HomeBackgroundViewTest {
         shadowOf(Looper.getMainLooper()).idle()
 
         rebuilt.picture().sameAs(old).shouldBeTrue()
-        rebuilt.strongestStepIn(seconds = 61) shouldBeLessThanOrEqual 6
+        rebuilt.strongestStepIn(seconds = 61) shouldBeLessThanOrEqual 3
         rebuilt.picture().differenceToLightAround("17:17:41") shouldBeLessThanOrEqual 2
     }
 
@@ -487,12 +509,18 @@ class HomeBackgroundViewTest {
 
     /** The strongest difference between two pictures that follow each other. */
     private fun HomeBackgroundView.strongestStepIn(seconds: Int): Int {
+        val end = SystemClock.uptimeMillis() + seconds * 1000
         var last = picture()
-        return (1..seconds * 5).maxOf {
-            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(200))
-            val next = picture()
-            next.strongestDifferenceTo(last).also { last = next }
+        var strongest = 0
+        while (SystemClock.uptimeMillis() < end) {
+            shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50))
+            if (isDirty) {
+                val next = picture()
+                strongest = maxOf(strongest, next.strongestDifferenceTo(last))
+                last = next
+            }
         }
+        return strongest
     }
 
     private fun HomeBackgroundView.picturesInASecond(): Int {

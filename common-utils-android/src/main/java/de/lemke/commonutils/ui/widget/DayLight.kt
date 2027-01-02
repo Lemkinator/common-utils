@@ -96,13 +96,15 @@ internal fun dayLight(time: LocalTime): DayLight =
 /** The shares of the times of day in a light, in the order of [DayLight], if only this one counts. */
 internal fun DayLight.alone(): FloatArray = FloatArray(DayLight.entries.size) { if (it == ordinal) 1f else 0f }
 
-/** These shares, each at most one [step] closer to those of [target] alone. */
+/** These shares on the straight way to those of [target] alone, which itself grows by [step]. Their sum stays 1. */
 internal fun FloatArray.towards(
     target: DayLight,
     step: Float,
 ): FloatArray {
     val goal = target.alone()
-    return FloatArray(size) { this[it] + (goal[it] - this[it]).coerceIn(-step, step) }
+    val rest = 1 - this[target.ordinal]
+    val part = if (step < rest) step / rest else 1f
+    return FloatArray(size) { this[it] + (goal[it] - this[it]) * part }
 }
 
 private val MORNING_START = LocalTime.parse("05:00")

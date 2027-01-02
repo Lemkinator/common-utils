@@ -77,7 +77,7 @@ internal class DayLightPainter(
     }
 
     private fun mix(value: (DayLight) -> Float): Float =
-        DayLight.entries.fold(0f) { sum, dayLight -> sum + shares[dayLight.ordinal] * value(dayLight) } / shares.sum()
+        DayLight.entries.fold(0f) { sum, dayLight -> sum + shares[dayLight.ordinal] * value(dayLight) }
 
     @ColorInt
     private fun mixColor(color: (LightColors) -> Int): Int {
