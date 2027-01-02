@@ -47,7 +47,7 @@ import androidx.appcompat.R as appcompatR
  * The color comes from the theme's `colorPrimary`, which the color palette of One UI replaces. The light moves only while
  * the page is visible and then goes on from its place, also in a page that is built again if the view has an id. After a
  * change of the time of day it glides to its new place. It stands still if animations are off, in power saving mode and on a
- * device with little memory, and then takes its new place at once.
+ * device with little memory. A glide then rests too, and the light takes its new place when the page becomes visible again.
  */
 public class HomeBackgroundView @JvmOverloads constructor(
     context: Context,
@@ -170,7 +170,7 @@ public class HomeBackgroundView @JvmOverloads constructor(
         val saved = state as Bundle
         super.onRestoreInstanceState(BundleCompat.getParcelable(saved, KEY_VIEW_STATE, Parcelable::class.java))
         lightMillis = saved.getLong(KEY_LIGHT_MILLIS)
-        shares = saved.getFloatArray(KEY_SHARES) as FloatArray
+        shares = if (moves()) saved.getFloatArray(KEY_SHARES) as FloatArray else dayLight.alone()
         painter = createPainter()
         invalidate()
     }

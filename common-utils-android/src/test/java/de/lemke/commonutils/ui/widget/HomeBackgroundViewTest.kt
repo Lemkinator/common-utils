@@ -356,6 +356,21 @@ class HomeBackgroundViewTest {
     }
 
     @Test
+    fun `a still light takes its new place if a visible page gets its saved state`() {
+        setPowerSaveMode(true)
+        val saved = SparseArray<Parcelable>()
+        showPage(clockAt("15:20:00")).apply { id = testR.id.homeBackground }.saveHierarchyState(saved)
+        val rebuilt = HomeBackgroundView(controller.get()).apply { id = testR.id.homeBackground }
+        rebuilt.clock = clockAt("17:01:00")
+        controller.get().setContentView(rebuilt)
+        shadowOf(Looper.getMainLooper()).idle()
+
+        rebuilt.restoreHierarchyState(saved)
+
+        rebuilt.picture().sameAs(showLightAt(EVENING_AT_SAME_PLACE)).shouldBeTrue()
+    }
+
+    @Test
     fun `a hidden view rests until it is shown again`() {
         val view = showPage()
 
