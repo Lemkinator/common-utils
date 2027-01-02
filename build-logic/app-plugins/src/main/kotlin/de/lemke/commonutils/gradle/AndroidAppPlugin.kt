@@ -60,6 +60,7 @@ class AndroidAppPlugin : Plugin<Project> {
             analyzeEachSourceSetOnce()
             configureBaselineProfile()
             configureScreenshots()
+            configureStorePictures()
             configureCoverage()
         }
     }

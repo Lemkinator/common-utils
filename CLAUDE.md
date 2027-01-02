@@ -71,8 +71,8 @@ See `gradle/libs.versions.toml` for SDK and language versions.
   testShared, androidTest and testFixtures, `:engine` main and test, `:benchmarks` main), the shared `detekt.yml`,
   Spotless (Kotlin, XML, build scripts), the Kover floor and the hand-written names next to its exclusions, the three
   failing severities of the dependency analysis and a red unit test. It expects the release signing key that the app
-  names, R8 and resource shrinking with both rule files in the release, and the SESL core in place of
-  `androidx.core:core-ktx`. A new check or guarding setting gets a planted fault or a literal expectation there.
+  names, R8 and resource shrinking with both rule files in the release, the SESL core in place of
+  `androidx.core:core-ktx`, and the class `StoreScreenshots` on no test task but `testReleaseUnitTest -PstorePictures`. A new check or guarding setting gets a planted fault or a literal expectation there.
 - Each published module has its own ABI dump (`common-utils-app/api`, `common-utils-android/api`, `common-utils-backup/api`) and Kover floor.
   `:common-utils-app` declares an internal `NoCoverage` annotation.
   `:common-utils-backup` checks its ABI with the validation of the Kotlin Gradle plugin, for jvm and klib.
@@ -179,6 +179,8 @@ boundaries. The KDoc lists the forms it detects and the inferred-type cases it m
 - `Context.startColorOnPrimaryCheck()` — starts the check of `ColorOnPrimaryProvider` in a Robolectric test. Call it in `@Before` of
   each screenshot test, or a golden shows a text color that the app never shows.
 - `Activity.tapHomeSearchPill()` — taps the pill of `ToolbarLayout.showHomeSearchView`; it fails without a visible pill.
+- `captureEachLanguage(picture, languages)` and the qualifiers in `StoreScreen` — write the Google Play pictures of an app's
+  `StoreScreenshots` class. `testReleaseUnitTest -PstorePictures` runs it (`android-app` plugin). Needs Robolectric, Roborazzi and Espresso.
 - `SynchronousLottieRule` and `ViewGroup.pinLottieAnimations(progress)` — a screenshot always holds the same Lottie frame. The
   face of `NoEntryView` is transparent at frame 0, so pin it at 0.5. The rule needs JUnit 4.
 - `ViewModel.clearForTest()` — cancels `viewModelScope` and calls `onCleared`.

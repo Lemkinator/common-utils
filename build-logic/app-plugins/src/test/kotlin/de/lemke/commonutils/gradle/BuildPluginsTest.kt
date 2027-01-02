@@ -344,6 +344,41 @@ class BuildPluginsTest :
             result.output shouldContain "planted red test"
         }
 
+        should("draw the store pictures only on the release build and only on request") {
+            val directory = fixture()
+            val parity = directory.resolve("app/src/test/kotlin/de/lemke/fixture/ParityTest.kt")
+            val pictures =
+                "import java.io.File\nimport org.junit.Test\n\n" +
+                    "class StoreScreenshots {\n    @Test\n    fun picture() {\n" +
+                    "        File(\"build/store\").mkdirs()\n" +
+                    "        File(\"build/store/picture.txt\").writeText(BuildConfig.BUILD_TYPE)\n    }\n}\n"
+            parity.resolveSibling("StoreScreenshots.kt").writeText(parity.readText().substringBefore("import ") + pictures)
+            val picture = directory.resolve("app/build/store/picture.txt")
+            val release = arrayOf(":app:testReleaseUnitTest", "-PstorePictures")
+
+            runner(directory, ":app:testDebugUnitTest").build()
+            picture.exists() shouldBe false
+            runner(directory, ":app:testReleaseUnitTest").buildAndFail().output shouldContain "testReleaseUnitTest"
+
+            runner(directory, ":app:testDebugUnitTest", "-PstorePictures").build()
+            picture.exists() shouldBe false
+
+            runner(directory, *release).build()
+            picture.readText() shouldBe "release"
+            val results = directory.resolve("app/build/test-results")
+            results
+                .resolve("testReleaseUnitTest")
+                .list { _, name -> name.endsWith(".xml") }
+                .orEmpty()
+                .toList() shouldBe
+                listOf("TEST-de.lemke.fixture.StoreScreenshots.xml")
+
+            // Gradle brings a deleted picture back only because the task declares the folder.
+            picture.delete()
+            runner(directory, *release).build()
+            picture.readText() shouldBe "release"
+        }
+
         should("take the coverage floor that the app sets") {
             val directory = fixture()
             directory.resolve("app/build.gradle.kts").appendText("\nandroidApp {\n    coverageFloor = 101\n}\n")
