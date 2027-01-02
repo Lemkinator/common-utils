@@ -15,6 +15,7 @@
  */
 package de.lemke.commonutils.ui.activity
 
+import android.app.Activity
 import android.os.Bundle
 import android.view.View
 import androidx.core.widget.SeslScrollable
@@ -31,6 +32,7 @@ import de.lemke.commonutils.databinding.ActivitySettingsCommonUtilsBinding
 import de.lemke.commonutils.ui.utils.addShareAppAndRateRelativeLinksCard
 import de.lemke.commonutils.ui.utils.bindBackupPreferences
 import de.lemke.commonutils.ui.utils.initCommonUtilsPreferences
+import de.lemke.commonutils.ui.utils.openPrivacyWebsite
 import de.lemke.commonutils.ui.utils.tappedFile
 import dev.oneuiproject.oneui.app.AbsFloatingScrollActivity
 import dev.oneuiproject.oneui.layout.ToolbarLayout
@@ -66,6 +68,8 @@ public class CommonUtilsSettingsActivity : AbsFloatingScrollActivity() {
 
         /** Whether the share and rate card is added; configure via [setupCommonUtilsSettingsActivity]. */
         public var relativeLinksCard: Boolean = true
+
+        internal var onPrivacyPolicy: (activity: Activity) -> Unit = ::openPrivacyWebsite
     }
 
     /** [FloatingPreferenceFragment] that inflates the configured preference XML resources. */
@@ -92,7 +96,7 @@ public class CommonUtilsSettingsActivity : AbsFloatingScrollActivity() {
 
         override fun onCreate(bundle: Bundle?) {
             super.onCreate(bundle)
-            initCommonUtilsPreferences(settings)
+            initCommonUtilsPreferences(settings, onPrivacyPolicy)
             backupScreen.orElse(null)?.let { screen ->
                 val factory = viewModelFactory { initializer { BackupViewModel(screen) } }
                 val viewModel = ViewModelProvider(this, factory)[BackupViewModel::class.java]

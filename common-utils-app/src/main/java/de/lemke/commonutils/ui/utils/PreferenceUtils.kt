@@ -15,6 +15,7 @@
  */
 package de.lemke.commonutils.ui.utils
 
+import android.app.Activity
 import android.app.ActivityManager
 import android.content.DialogInterface.BUTTON_POSITIVE
 import android.content.res.Configuration.UI_MODE_NIGHT_MASK
@@ -59,11 +60,19 @@ public fun PreferenceFragmentCompat.addShareAppAndRateRelativeLinksCard() {
     )
 }
 
-/** Initializes the standard common-utils preferences (dark mode, save location, language, dev options, more info). */
-public fun PreferenceFragmentCompat.initCommonUtilsPreferences(settings: SettingsRepository) {
+/**
+ * Initializes the standard common-utils preferences (dark mode, save location, language, dev options, more info).
+ * A tap on the privacy policy preference runs [onPrivacyPolicy], which opens the website by default. Start a screen
+ * there with a gated launch, such as `popOverOrStartActivity`, so that a double tap starts it once.
+ */
+@JvmOverloads
+public fun PreferenceFragmentCompat.initCommonUtilsPreferences(
+    settings: SettingsRepository,
+    onPrivacyPolicy: (activity: Activity) -> Unit = ::openPrivacyWebsite,
+) {
     initDarkMode()
     initImageSaveLocation()
-    initMoreInfo()
+    initMoreInfo(onPrivacyPolicy)
     findPreference<PreferenceCategory>(getString(R.string.commonutils_preference_key_dev_options))?.apply {
         isVisible = settings.devModeEnabled
     } ?: Log.w(TAG, "dev options preference category is null, skipping initialization")
@@ -80,9 +89,13 @@ public fun PreferenceFragmentCompat.initCommonUtilsPreferences(settings: Setting
     } ?: Log.w(TAG, "language preference is null, skipping initialization")
 }
 
-private fun PreferenceFragmentCompat.initMoreInfo() {
+internal fun openPrivacyWebsite(activity: Activity) {
+    activity.openURL(activity.getString(R.string.commonutils_privacy_website))
+}
+
+private fun PreferenceFragmentCompat.initMoreInfo(onPrivacyPolicy: (activity: Activity) -> Unit) {
     findPreference<PreferenceScreen>(getString(R.string.commonutils_preference_key_privacy_policy))?.apply {
-        onSingleLaunchClick { openURL(getString(R.string.commonutils_privacy_website)) }
+        onSingleLaunchClick { onPrivacyPolicy(requireActivity()) }
     } ?: Log.w(TAG, "privacy preference is null, skipping initialization")
     findPreference<PreferenceScreen>(getString(R.string.commonutils_preference_key_tos))?.apply {
         onSingleLaunchClick { requireContext().showTosDialogOnce() }

@@ -24,28 +24,33 @@ import de.lemke.commonutils.ui.activity.CommonUtilsSettingsActivity
 /**
  * Configures the settings activity with the given preference XML resources.
  * [relativeLinksCard] adds the share and rate card; it needs a preference screen, so it stays off without [preferences].
+ * [onPrivacyPolicy] runs on a tap on the privacy policy preference; see [initCommonUtilsPreferences].
  * Call it in `Application.onCreate`: a screen that the system recreates after process death reads this setup.
  */
 @JvmOverloads
 public fun setupCommonUtilsSettingsActivity(
     vararg preferences: Int,
     relativeLinksCard: Boolean = true,
+    onPrivacyPolicy: (activity: Activity) -> Unit = ::openPrivacyWebsite,
 ) {
-    setupCommonUtilsSettingsActivity(preferences.toList(), relativeLinksCard)
+    setupCommonUtilsSettingsActivity(preferences.toList(), relativeLinksCard, onPrivacyPolicy)
 }
 
 /**
  * Configures the settings activity with the given preference XML resource list.
  * [relativeLinksCard] adds the share and rate card; it needs a preference screen, so it stays off without [preferences].
+ * [onPrivacyPolicy] runs on a tap on the privacy policy preference; see [initCommonUtilsPreferences].
  * Call it in `Application.onCreate`: a screen that the system recreates after process death reads this setup.
  */
 @JvmOverloads
 public fun setupCommonUtilsSettingsActivity(
     preferences: List<Int>,
     relativeLinksCard: Boolean = true,
+    onPrivacyPolicy: (activity: Activity) -> Unit = ::openPrivacyWebsite,
 ) {
     CommonUtilsSettingsActivity.preferences = preferences
     CommonUtilsSettingsActivity.relativeLinksCard = relativeLinksCard
+    CommonUtilsSettingsActivity.onPrivacyPolicy = onPrivacyPolicy
 }
 
 /**
