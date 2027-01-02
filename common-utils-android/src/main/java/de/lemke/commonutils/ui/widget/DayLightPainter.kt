@@ -16,6 +16,7 @@
 package de.lemke.commonutils.ui.widget
 
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RadialGradient
 import android.graphics.Shader
@@ -32,19 +33,22 @@ private const val EDGE_STEPS = 8
 private const val OPAQUE = 255
 
 /**
- * Draws the lights of [dayLight] and nothing outside them. Their place depends on the time alone, so the same time gives
- * the same picture.
+ * Draws the lights and nothing outside them. The [shares] of the times of day, in the order of [DayLight], mix their place,
+ * size and colors. The movement depends on the time alone, so the same time gives the same picture.
  */
 internal class DayLightPainter(
     @ColorInt primary: Int,
-    private val dayLight: DayLight,
+    private val shares: FloatArray,
     night: Boolean,
 ) {
-    private val opacity = dayLight.opacity * if (night) DARK_OPACITY else 1f
-    private val colors = lightColors(primary, dayLight, night)
-    private val main = lightPaint(colors.main, opacity)
-    private val warmer = lightPaint(colors.warmer, opacity * SideLight.Warmer.opacity)
-    private val cooler = lightPaint(colors.cooler, opacity * SideLight.Cooler.opacity)
+    private val anchorX = mix { it.anchor.x }
+    private val anchorY = mix { it.anchor.y }
+    private val size = mix { it.radius }
+    private val opacity = mix { it.opacity } * if (night) DARK_OPACITY else 1f
+    private val colors = DayLight.entries.map { lightColors(primary, it, night) }
+    private val main = lightPaint(mixColor { it.main }, opacity)
+    private val warmer = lightPaint(mixColor { it.warmer }, opacity * SideLight.Warmer.opacity)
+    private val cooler = lightPaint(mixColor { it.cooler }, opacity * SideLight.Cooler.opacity)
 
     fun draw(
         canvas: Canvas,
@@ -53,9 +57,9 @@ internal class DayLightPainter(
         millis: Long,
     ) {
         val angle = millis * 2 * PI / ROUND_MILLIS
-        val x = width * (dayLight.anchor.x + MAIN_DRIFT.x.at(angle) + SLOW_DRIFT.x.at(angle))
-        val y = height * (dayLight.anchor.y + MAIN_DRIFT.y.at(angle) + SLOW_DRIFT.y.at(angle))
-        val radius = min(width, height) * dayLight.radius * (1 + PULSE.at(angle))
+        val x = width * (anchorX + MAIN_DRIFT.x.at(angle) + SLOW_DRIFT.x.at(angle))
+        val y = height * (anchorY + MAIN_DRIFT.y.at(angle) + SLOW_DRIFT.y.at(angle))
+        val radius = min(width, height) * size * (1 + PULSE.at(angle))
 
         fun drawSideLight(
             light: SideLight,
@@ -70,6 +74,15 @@ internal class DayLightPainter(
         canvas.drawLight(main, x, y, radius * MAIN_WIDTH, radius * MAIN_HEIGHT)
         drawSideLight(SideLight.Warmer, warmer)
         drawSideLight(SideLight.Cooler, cooler)
+    }
+
+    private fun mix(value: (DayLight) -> Float): Float =
+        DayLight.entries.fold(0f) { sum, dayLight -> sum + shares[dayLight.ordinal] * value(dayLight) }
+
+    @ColorInt
+    private fun mixColor(color: (LightColors) -> Int): Int {
+        fun part(part: (Int) -> Int) = mix { part(color(colors[it.ordinal])).toFloat() }.roundToInt()
+        return Color.rgb(part(Color::red), part(Color::green), part(Color::blue))
     }
 }
 

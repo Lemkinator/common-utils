@@ -93,6 +93,20 @@ internal fun dayLight(time: LocalTime): DayLight =
         else -> DayLight.Night
     }
 
+/** The shares of the times of day in a light, in the order of [DayLight], if only this one counts. */
+internal fun DayLight.alone(): FloatArray = FloatArray(DayLight.entries.size) { if (it == ordinal) 1f else 0f }
+
+/** These shares on the straight way to those of [target] alone, which itself grows by [step]. Their sum stays 1. */
+internal fun FloatArray.towards(
+    target: DayLight,
+    step: Float,
+): FloatArray {
+    val goal = target.alone()
+    val rest = 1 - this[target.ordinal]
+    val part = if (step < rest) step / rest else 1f
+    return FloatArray(size) { this[it] + (goal[it] - this[it]) * part }
+}
+
 private val MORNING_START = LocalTime.parse("05:00")
 private val DAY_START = LocalTime.parse("10:00")
 private val EVENING_START = LocalTime.parse("17:00")
@@ -151,18 +165,17 @@ internal const val MAIN_WIDTH = 1.15f
 internal const val MAIN_HEIGHT = 1.05f
 
 /** The time in which the main light runs once around its anchor. */
-internal const val ROUND_MILLIS = 14_000L
+internal const val ROUND_MILLIS = 70_000L
 
-/** The pause between two pictures. */
-internal const val FRAME_MILLIS = 33L
+/** The time in which the light glides to another time of day. Even the longest way is then slower than its own movement. */
+internal const val GLIDE_MILLIS = 60_000f
 
 /**
- * The pause on a phone with less than [WEAK_PHONE_BYTES] of memory. Each picture makes the system draw the whole page again: at
- * [FRAME_MILLIS] an app on a Galaxy S4 mini took 44 % of one core, with this pause 20 to 25 %.
+ * The pause after a picture. The next one waits for the next refresh of the screen, which makes six pictures a second. Each
+ * picture makes the system draw the whole page again, so the cost follows their number. A faster light needs more of them, or
+ * its steps become visible.
  */
-internal const val WEAK_PHONE_FRAME_MILLIS = 100L
-
-internal const val WEAK_PHONE_BYTES = 3L * 1024 * 1024 * 1024
+internal const val PICTURE_DELAY_MILLIS = 160L
 
 /** The share of [DayLight.opacity] that the dark theme keeps. */
 internal const val DARK_OPACITY = 0.62f
