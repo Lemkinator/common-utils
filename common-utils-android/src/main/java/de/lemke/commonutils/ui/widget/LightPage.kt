@@ -96,10 +96,11 @@ private fun shareOfWay(
 private fun longestGlide(
     width: Float,
     height: Float,
-): Float =
-    DayLight.entries.maxOf { from ->
-        DayLight.entries.maxOf { to -> hypot((to.anchor.x - from.anchor.x) * width, (to.anchor.y - from.anchor.y) * height) }
-    }
+): Float {
+    val anchors = DayLight.entries.map { it.anchor }
+    val ways = anchors.flatMap { from -> anchors.map { to -> hypot((to.x - from.x) * width, (to.y - from.y) * height) } }
+    return ways.max()
+}
 
 /** The size of a large phone. */
 private const val PHONE_WIDTH_DP = 480f
