@@ -57,11 +57,13 @@ internal fun ApplicationExtension.configureSigningAndBuildTypes(project: Project
 }
 
 /**
- * `-PreleaseSigning` or the variable `RELEASE_STORE_FILE` asks for a real release. The variable counts even when it is empty,
- * as GitHub passes a missing secret. The `releaseStoreFile` property alone does not count: it can sit in a user's Gradle home.
+ * `-PreleaseSigning`, with any value but `false`, or the variable `RELEASE_STORE_FILE` asks for a real release. The variable
+ * counts even when it is empty, as GitHub passes a missing secret. The `releaseStoreFile` property alone does not
+ * count: it can sit in a user's Gradle home.
  */
 private fun Project.isRealRelease(): Boolean =
-    providers.gradleProperty("releaseSigning").isPresent || providers.environmentVariable("RELEASE_STORE_FILE").isPresent
+    providers.gradleProperty("releaseSigning").getOrElse("false") != "false" ||
+        providers.environmentVariable("RELEASE_STORE_FILE").isPresent
 
 private fun ApkSigningConfig.useReleaseKey(project: Project) {
     storeFile =

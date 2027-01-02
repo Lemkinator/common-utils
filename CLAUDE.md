@@ -58,9 +58,10 @@ See `gradle/libs.versions.toml` for SDK and language versions.
     Kover, Roborazzi and code quality, with SDK levels, signing, build types, lint, tests, SESL exclusions and Spotless
     XML. `androidApp { coverageFloor = 99 }` sets a Kover floor other than 100. The app script runs after the plugin, so
     it can override each value.
-    Every build type signs with the debug key, and a release says so. Only a real release signs `release` with the release
-    key: with `-PreleaseSigning` or the variable `RELEASE_STORE_FILE`. It takes `releaseStoreFile`, `releaseStorePassword`,
-    `releaseKeyAlias` and `releaseKeyPassword`, or the variables of these names (`RELEASE_STORE_FILE`), and fails if one is missing.
+    Every build type signs with the debug key, and `validateSigningRelease` warns when a release carries it. Only a real
+    release signs `release` with the release key: with `-PreleaseSigning` (any value but `false`) or the variable
+    `RELEASE_STORE_FILE`. It takes `releaseStoreFile`, `releaseStorePassword`, `releaseKeyAlias` and
+    `releaseKeyPassword`, or the variables of these names (`RELEASE_STORE_FILE`), and fails if one is missing.
   - `io.github.lemkinator.android-benchmarks` (`:benchmarks`): SDK levels, target `:app`, profile device and code
     quality.
   - `io.github.lemkinator.code-quality` (a plain module; the two above apply it): Spotless Kotlin, detekt over `src` with

@@ -105,6 +105,7 @@ class BuildPluginsTest :
         context("signing") {
             val storeFile = "-PreleaseStoreFile=missing.jks"
             val credentials = listOf("StorePassword=any", "KeyAlias=any", "KeyPassword=any").map { "-Prelease$it" }.toTypedArray()
+            val variables = setOf("RELEASE_STORE_FILE", "RELEASE_STORE_PASSWORD", "RELEASE_KEY_ALIAS", "RELEASE_KEY_PASSWORD")
             val debugSigned = "This release is signed with the debug key. A real release needs -PreleaseSigning."
 
             // AGP creates the debug keystore in ANDROID_USER_HOME.
@@ -114,7 +115,7 @@ class BuildPluginsTest :
                 environment: Map<String, String> = emptyMap(),
             ) = runner(directory, *arguments)
                 .withEnvironment(
-                    System.getenv() - "RELEASE_STORE_FILE" + ("ANDROID_USER_HOME" to directory.resolve("android").path) + environment,
+                    System.getenv() - variables + ("ANDROID_USER_HOME" to directory.resolve("android").path) + environment,
                 )
 
             fun signingKeys(vararg arguments: String): Map<String, String> {
@@ -135,6 +136,10 @@ class BuildPluginsTest :
             should("use the debug key for every build type while a release key is only set up") {
                 signingKeys(storeFile, *credentials) shouldBe
                     mapOf("debug" to "debug", "release" to "debug", "nonMinifiedRelease" to "debug", "benchmarkRelease" to "debug")
+            }
+
+            should("use the debug key for the release when release signing is switched off") {
+                signingKeys("-PreleaseSigning=false", storeFile, *credentials)["release"] shouldBe "debug"
             }
 
             should("use the release key only for the release of a real release") {
