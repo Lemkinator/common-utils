@@ -15,30 +15,31 @@
  */
 package de.lemke.commonutils.gradle
 
+import com.android.build.api.dsl.ApkSigningConfig
 import com.android.build.api.dsl.ApplicationExtension
+import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import org.gradle.api.Project
+import org.gradle.kotlin.dsl.configure
 
 /**
- * The build types of an app. Every build type signs with the release key that the `releaseStoreFile`,
- * `releaseStorePassword`, `releaseKeyAlias` and `releaseKeyPassword` properties name, or with the debug key without it.
+ * The build types of an app. Each one signs with the debug key. Only the `release` of a real release signs with the release
+ * key, which the `releaseStoreFile`, `releaseStorePassword`, `releaseKeyAlias` and `releaseKeyPassword` properties name.
  */
 internal fun ApplicationExtension.configureSigningAndBuildTypes(project: Project) {
-    val storeFilePath = project.signingProperty("releaseStoreFile")
-    val releaseKey = signingConfigs.create("release")
-    if (storeFilePath.isNullOrEmpty()) {
-        project.logger.warn("Release signing configuration not found. Using debug signing config.")
+    val debugKey = signingConfigs.getByName("debug")
+    buildTypes.all { signingConfig = debugKey }
+    if (project.isRealRelease()) {
+        val releaseKey = signingConfigs.create("release") { useReleaseKey(project) }
+        buildTypes.getByName("release") { signingConfig = releaseKey }
+        // The baseline profile plugin copies the signing of the release into its own build types.
+        project.extensions.configure<ApplicationAndroidComponentsExtension> {
+            finalizeDsl { app ->
+                app.buildTypes.filter { it.name != "release" }.forEach { it.signingConfig = debugKey }
+            }
+        }
     } else {
-        project.logger.lifecycle("Using release signing configuration from: $storeFilePath")
-        releaseKey.storeFile =
-            project.isolated.rootProject.projectDirectory
-                .file(storeFilePath)
-                .asFile
-        releaseKey.storePassword = project.signingProperty("releaseStorePassword")
-        releaseKey.keyAlias = project.signingProperty("releaseKeyAlias")
-        releaseKey.keyPassword = project.signingProperty("releaseKeyPassword")
+        project.warnAboutDebugSignedRelease()
     }
-    val signingKey = signingConfigs.getByName(if (storeFilePath.isNullOrEmpty()) "debug" else "release")
-    buildTypes.all { signingConfig = signingKey }
     buildTypes.getByName("release") {
         isDebuggable = false
         isMinifyEnabled = true
@@ -55,8 +56,34 @@ internal fun ApplicationExtension.configureSigningAndBuildTypes(project: Project
     }
 }
 
-/** A Gradle property, or the environment variable of its name in UPPER_SNAKE_CASE. */
-private fun Project.signingProperty(name: String): String? {
+/**
+ * `-PreleaseSigning` or the variable `RELEASE_STORE_FILE` asks for a real release. The variable counts even when it is empty,
+ * as GitHub passes a missing secret. The `releaseStoreFile` property alone does not count: it can sit in a user's Gradle home.
+ */
+private fun Project.isRealRelease(): Boolean =
+    providers.gradleProperty("releaseSigning").isPresent || providers.environmentVariable("RELEASE_STORE_FILE").isPresent
+
+private fun ApkSigningConfig.useReleaseKey(project: Project) {
+    storeFile =
+        project.isolated.rootProject.projectDirectory
+            .file(project.signingProperty("releaseStoreFile"))
+            .asFile
+    storePassword = project.signingProperty("releaseStorePassword")
+    keyAlias = project.signingProperty("releaseKeyAlias")
+    keyPassword = project.signingProperty("releaseKeyPassword")
+}
+
+private fun Project.warnAboutDebugSignedRelease() {
+    tasks.named { it == "validateSigningRelease" }.configureEach {
+        outputs.upToDateWhen { false }
+        doLast { logger.warn("This release is signed with the debug key. A real release needs -PreleaseSigning.") }
+    }
+}
+
+/** A Gradle property, or the environment variable of its name in UPPER_SNAKE_CASE. Without a value the build fails. */
+private fun Project.signingProperty(name: String): String {
     val variable = name.replace(Regex("([a-z])([A-Z])"), "$1_$2").uppercase()
-    return providers.gradleProperty(name).orElse(providers.environmentVariable(variable)).orNull
+    val value = providers.gradleProperty(name).orElse(providers.environmentVariable(variable)).orNull
+    require(!value.isNullOrBlank()) { "A real release needs the property $name or the variable $variable." }
+    return value
 }
