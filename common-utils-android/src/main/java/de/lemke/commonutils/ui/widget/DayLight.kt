@@ -167,7 +167,7 @@ internal const val MAIN_HEIGHT = 1.05f
 /** The time in which the main light runs once around its anchor. */
 internal const val ROUND_MILLIS = 70_000L
 
-/** The time in which the light glides to another time of day. Even the longest way is then slower than its own movement. */
+/** The time in which the light glides to another time of day on a phone. Even the longest way is then slower than its own movement. */
 internal const val GLIDE_MILLIS = 60_000f
 
 /**

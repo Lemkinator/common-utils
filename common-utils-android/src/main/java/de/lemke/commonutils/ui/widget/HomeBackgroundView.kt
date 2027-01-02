@@ -46,8 +46,10 @@ import androidx.appcompat.R as appcompatR
  *
  * The color comes from the theme's `colorPrimary`, which the color palette of One UI replaces. The light moves only while
  * the page is visible and then goes on from its place, also in a page that is built again if the view has an id. After a
- * change of the time of day it glides to its new place. It stands still if animations are off, in power saving mode and on a
- * device with little memory. A glide then rests too, and the light takes its new place when the page becomes visible again.
+ * change of the time of day it glides to its new place. On a tablet or a monitor it is as slow as on a phone.
+ *
+ * It stands still if animations are off, in power saving mode and on a device with little memory. A glide then rests too, and
+ * the light takes its new place when the page becomes visible again.
  */
 public class HomeBackgroundView @JvmOverloads constructor(
     context: Context,
@@ -92,13 +94,16 @@ public class HomeBackgroundView @JvmOverloads constructor(
 
     private var isShowing = false
 
+    private val lightPage: LightPage
+        get() = LightPage(width, height, resources.displayMetrics.density)
+
     private val nextPicture =
         Runnable {
             val now = SystemClock.uptimeMillis()
             val elapsed = now - pictureUptime
             lightMillis += elapsed
             if (!shares.contentEquals(dayLight.alone())) {
-                shares = shares.towards(dayLight, step = elapsed / GLIDE_MILLIS)
+                shares = shares.towards(dayLight, step = elapsed / lightPage.glideMillis)
                 painter = createPainter()
             }
             invalidate()
@@ -177,7 +182,7 @@ public class HomeBackgroundView @JvmOverloads constructor(
 
     override fun onDraw(canvas: Canvas) {
         super.onDraw(canvas)
-        painter.draw(canvas, width, height, lightMillis)
+        painter.draw(canvas, lightPage, lightMillis)
     }
 
     private fun scheduleNextPicture(now: Long = SystemClock.uptimeMillis()) {
