@@ -52,6 +52,7 @@ public fun captureEachLanguage(
 private fun View.hideScrollBars() {
     (this as ViewGroup).descendants.forEach {
         it.isVerticalScrollBarEnabled = false
+        it.isHorizontalScrollBarEnabled = false
         if (it is RecyclerView) it.seslSetFastScrollerEnabled(false)
     }
 }

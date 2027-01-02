@@ -354,13 +354,16 @@ class BuildPluginsTest :
                     "        File(\"build/store/picture.txt\").writeText(BuildConfig.BUILD_TYPE)\n    }\n}\n"
             parity.resolveSibling("StoreScreenshots.kt").writeText(parity.readText().substringBefore("import ") + pictures)
             val picture = directory.resolve("app/build/store/picture.txt")
-            val both = arrayOf(":app:testDebugUnitTest", ":app:testReleaseUnitTest", "-PstorePictures")
+            val release = arrayOf(":app:testReleaseUnitTest", "-PstorePictures")
 
             runner(directory, ":app:testDebugUnitTest").build()
             picture.exists() shouldBe false
             runner(directory, ":app:testReleaseUnitTest").buildAndFail().output shouldContain "testReleaseUnitTest"
 
-            runner(directory, *both).build()
+            runner(directory, ":app:testDebugUnitTest", "-PstorePictures").build()
+            picture.exists() shouldBe false
+
+            runner(directory, *release).build()
             picture.readText() shouldBe "release"
             val results = directory.resolve("app/build/test-results")
             results
@@ -372,7 +375,7 @@ class BuildPluginsTest :
 
             // Gradle brings a deleted picture back only because the task declares the folder.
             picture.delete()
-            runner(directory, *both).build()
+            runner(directory, *release).build()
             picture.readText() shouldBe "release"
         }
 

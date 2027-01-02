@@ -18,6 +18,7 @@ package de.lemke.commonutils
 import android.content.ComponentName
 import android.content.Context
 import android.graphics.BitmapFactory
+import android.widget.HorizontalScrollView
 import android.widget.ScrollView
 import androidx.recyclerview.widget.RecyclerView
 import androidx.test.core.app.ActivityScenario
@@ -42,7 +43,8 @@ class StorePicturesTest {
     val folder = TemporaryFolder()
 
     private val started = mutableListOf<Pair<String, String>>()
-    private val scrollViews = mutableListOf<ScrollView>()
+    private val pages = mutableListOf<ScrollView>()
+    private val rows = mutableListOf<HorizontalScrollView>()
 
     @Before
     fun addActivity() {
@@ -57,8 +59,11 @@ class StorePicturesTest {
                     activity.resources.configuration.locales[0]
                         .language
                 val page = ScrollView(activity)
-                page.addView(RecyclerView(activity))
-                scrollViews += page
+                val row = HorizontalScrollView(activity)
+                row.addView(RecyclerView(activity))
+                page.addView(row)
+                pages += page
+                rows += row
                 activity.setContentView(page)
             }
         }
@@ -75,7 +80,8 @@ class StorePicturesTest {
 
         started shouldBe listOf("en" to "en", "de" to "de")
         listOf("en", "de").map(::sizeOf) shouldBe listOf(1080 to 1920, 1080 to 1920)
-        scrollViews.map { it.isVerticalScrollBarEnabled } shouldBe listOf(false, false)
+        pages.map { it.isVerticalScrollBarEnabled } shouldBe listOf(false, false)
+        rows.map { it.isHorizontalScrollBarEnabled } shouldBe listOf(false, false)
     }
 
     @Test
