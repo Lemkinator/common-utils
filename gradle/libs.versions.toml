@@ -1,7 +1,7 @@
 [versions]
 #lib version
 #noinspection UnusedVersionCatalogEntry
-common-utils = "1.13.1"
+common-utils = "1.13.2"
 
 #noinspection UnusedVersionCatalogEntry
 compileSdk = "37"
