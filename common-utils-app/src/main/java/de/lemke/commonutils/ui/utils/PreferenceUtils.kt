@@ -62,17 +62,16 @@ public fun PreferenceFragmentCompat.addShareAppAndRateRelativeLinksCard() {
 
 /**
  * Initializes the standard common-utils preferences (dark mode, save location, language, dev options, more info).
- * A tap on the privacy policy preference runs [onPrivacyPolicy], which opens the website by default. Start a screen
- * there with a gated launch, such as `popOverOrStartActivity`, so that a double tap starts it once.
+ * The privacy policy preference opens [privacyActivity] with [popOverOrStartActivity], or the website if it is null.
  */
 @JvmOverloads
 public fun PreferenceFragmentCompat.initCommonUtilsPreferences(
     settings: SettingsRepository,
-    onPrivacyPolicy: (activity: Activity) -> Unit = ::openPrivacyWebsite,
+    privacyActivity: Class<out Activity>? = null,
 ) {
     initDarkMode()
     initImageSaveLocation()
-    initMoreInfo(onPrivacyPolicy)
+    initMoreInfo(privacyActivity)
     findPreference<PreferenceCategory>(getString(R.string.commonutils_preference_key_dev_options))?.apply {
         isVisible = settings.devModeEnabled
     } ?: Log.w(TAG, "dev options preference category is null, skipping initialization")
@@ -89,13 +88,15 @@ public fun PreferenceFragmentCompat.initCommonUtilsPreferences(
     } ?: Log.w(TAG, "language preference is null, skipping initialization")
 }
 
-internal fun openPrivacyWebsite(activity: Activity) {
-    activity.openURL(activity.getString(R.string.commonutils_privacy_website))
-}
-
-private fun PreferenceFragmentCompat.initMoreInfo(onPrivacyPolicy: (activity: Activity) -> Unit) {
+private fun PreferenceFragmentCompat.initMoreInfo(privacyActivity: Class<out Activity>?) {
     findPreference<PreferenceScreen>(getString(R.string.commonutils_preference_key_privacy_policy))?.apply {
-        onSingleLaunchClick { onPrivacyPolicy(requireActivity()) }
+        onSingleLaunchClick {
+            if (privacyActivity == null) {
+                openURL(getString(R.string.commonutils_privacy_website))
+            } else {
+                requireActivity().popOverOrStartActivity(privacyActivity)
+            }
+        }
     } ?: Log.w(TAG, "privacy preference is null, skipping initialization")
     findPreference<PreferenceScreen>(getString(R.string.commonutils_preference_key_tos))?.apply {
         onSingleLaunchClick { requireContext().showTosDialogOnce() }

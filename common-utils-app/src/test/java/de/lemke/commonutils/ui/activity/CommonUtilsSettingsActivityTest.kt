@@ -40,7 +40,6 @@ import de.lemke.commonutils.freshTestPreferences
 import de.lemke.commonutils.idleMainLooper
 import de.lemke.commonutils.showNavigationBar
 import de.lemke.commonutils.ui.utils.setupCommonUtilsSettingsActivity
-import de.lemke.commonutils.ui.utils.singleLaunchActivity
 import dev.oneuiproject.oneui.ktx.getRelativeLinksCard
 import dev.oneuiproject.oneui.preference.HorizontalRadioPreference
 import io.kotest.matchers.ints.shouldBeGreaterThan
@@ -98,7 +97,7 @@ class CommonUtilsSettingsActivityTest {
     }
 
     private fun launchWithDefaultPrefs(
-        onPrivacyPolicy: ((Activity) -> Unit)? = null,
+        privacyActivity: Class<out Activity>? = null,
         block: (CommonUtilsSettingsActivity) -> Unit,
     ) {
         // Full preference XML list → onCreatePreferences inflates design + general + dev + more-info,
@@ -110,11 +109,7 @@ class CommonUtilsSettingsActivityTest {
                 R.xml.preferences_dev_options_delete_app_data,
                 R.xml.preferences_more_info,
             )
-        if (onPrivacyPolicy == null) {
-            setupCommonUtilsSettingsActivity(preferences)
-        } else {
-            setupCommonUtilsSettingsActivity(preferences, onPrivacyPolicy = onPrivacyPolicy)
-        }
+        setupCommonUtilsSettingsActivity(preferences, privacyActivity = privacyActivity)
         ActivityScenario.launch(CommonUtilsSettingsActivity::class.java).use { it.onActivity(block) }
     }
 
@@ -439,20 +434,31 @@ class CommonUtilsSettingsActivityTest {
         }
     }
 
-    @Test
-    fun `a double tap on the privacy policy preference runs a passed action once instead of the website`() {
-        val tappedOn = mutableListOf<Activity>()
-        val onPrivacyPolicy: (Activity) -> Unit = {
-            tappedOn += it
-            it.singleLaunchActivity(Intent(it, Activity::class.java))
-        }
+    private fun CommonUtilsSettingsActivity.assertOnlyStartedScreen(screen: Class<out Activity>) {
+        shadowOf(this).nextStartedActivity.component?.className shouldBe screen.name
+        shadowOf(this).nextStartedActivity shouldBe null
+    }
 
-        launchWithDefaultPrefs(onPrivacyPolicy) { activity ->
+    @Test
+    fun `a double tap on the privacy policy preference opens the passed screen once instead of the website`() {
+        launchWithDefaultPrefs(privacyActivity = CommonUtilsAboutActivity::class.java) { activity ->
             activity.doubleTapPrivacyPolicy()
 
-            tappedOn shouldBe listOf(activity)
-            shadowOf(activity).nextStartedActivity.component?.className shouldBe "android.app.Activity"
-            shadowOf(activity).nextStartedActivity shouldBe null
+            activity.assertOnlyStartedScreen(CommonUtilsAboutActivity::class.java)
+        }
+    }
+
+    @Test
+    fun `the privacy policy preference still opens the passed screen after a recreation`() {
+        setupCommonUtilsSettingsActivity(R.xml.preferences_more_info, privacyActivity = CommonUtilsAboutActivity::class.java)
+
+        ActivityScenario.launch(CommonUtilsSettingsActivity::class.java).use { scenario ->
+            scenario.recreate()
+            scenario.onActivity { activity ->
+                activity.doubleTapPrivacyPolicy()
+
+                activity.assertOnlyStartedScreen(CommonUtilsAboutActivity::class.java)
+            }
         }
     }
 
