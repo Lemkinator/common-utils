@@ -102,13 +102,100 @@ class BuildPluginsTest :
             names shouldContainExactlyInAnyOrder listOf("proguard-android-optimize", "proguard-rules.pro")
         }
 
-        should("sign the release with the key that the app names") {
-            // AGP reads the keystore only once all four values are set.
-            val signing = listOf("StoreFile=missing.jks", "StorePassword=any", "KeyAlias=any", "KeyPassword=any").map { "-Prelease$it" }
+        context("signing") {
+            val storeFile = "-PreleaseStoreFile=missing.jks"
+            val credentials = listOf("StorePassword=any", "KeyAlias=any", "KeyPassword=any").map { "-Prelease$it" }.toTypedArray()
+            val variables = setOf("RELEASE_STORE_FILE", "RELEASE_STORE_PASSWORD", "RELEASE_KEY_ALIAS", "RELEASE_KEY_PASSWORD")
+            val debugSigned = "This release is signed with the debug key. A real release needs -PreleaseSigning."
 
-            val result = runner(fixture(), ":app:validateSigningRelease", *signing.toTypedArray()).buildAndFail()
+            // AGP creates the debug keystore in ANDROID_USER_HOME.
+            fun signingRunner(
+                directory: File,
+                vararg arguments: String,
+                environment: Map<String, String> = emptyMap(),
+            ) = runner(directory, *arguments)
+                .withEnvironment(
+                    System.getenv() - variables + ("ANDROID_USER_HOME" to directory.resolve("android").path) + environment,
+                )
 
-            result.output shouldContain "missing.jks' not found for signing config 'release'"
+            fun signingKeys(vararg arguments: String): Map<String, String> {
+                val directory = fixture()
+                directory.resolve("app/build.gradle.kts").appendText(
+                    "\nafterEvaluate { android.buildTypes.forEach { println(\"key of ${'$'}{it.name}: ${'$'}{it.signingConfig?.name}\") } }\n",
+                )
+                val lines =
+                    signingRunner(directory, ":app:help", *arguments)
+                        .build()
+                        .output
+                        .lines()
+                return lines
+                    .filter { it.startsWith("key of ") }
+                    .associate { it.removePrefix("key of ").substringBefore(": ") to it.substringAfter(": ") }
+            }
+
+            should("use the debug key for every build type while a release key is only set up") {
+                signingKeys(storeFile, *credentials) shouldBe
+                    mapOf("debug" to "debug", "release" to "debug", "nonMinifiedRelease" to "debug", "benchmarkRelease" to "debug")
+            }
+
+            should("use the debug key for the release when release signing is switched off") {
+                signingKeys("-PreleaseSigning=false", storeFile, *credentials)["release"] shouldBe "debug"
+            }
+
+            should("use the release key only for the release of a real release") {
+                signingKeys("-PreleaseSigning", storeFile, *credentials) shouldBe
+                    mapOf("debug" to "debug", "release" to "release", "nonMinifiedRelease" to "debug", "benchmarkRelease" to "debug")
+            }
+
+            should("say on each build that a release carries the debug key") {
+                val directory = fixture()
+
+                repeat(2) {
+                    val result = signingRunner(directory, ":app:validateSigningRelease", storeFile, *credentials).build()
+
+                    result.output.lines().count { it == debugSigned } shouldBe 1
+                }
+            }
+
+            should("check the signing of a release package and a release bundle") {
+                listOf(":app:assembleRelease", ":app:bundleRelease").forEach { task ->
+                    signingRunner(fixture(), task, "--dry-run").build().output shouldContain ":app:validateSigningRelease SKIPPED"
+                }
+            }
+
+            should("fail a real release whose keystore is missing") {
+                val byProperty =
+                    signingRunner(fixture(), ":app:validateSigningRelease", "-PreleaseSigning", storeFile, *credentials).buildAndFail()
+                val byVariable =
+                    signingRunner(
+                        fixture(),
+                        ":app:validateSigningRelease",
+                        environment =
+                            mapOf(
+                                "RELEASE_STORE_FILE" to "missing.jks",
+                                "RELEASE_STORE_PASSWORD" to "any",
+                                "RELEASE_KEY_ALIAS" to "any",
+                                "RELEASE_KEY_PASSWORD" to "any",
+                            ),
+                    ).buildAndFail()
+
+                byProperty.output shouldContain "missing.jks' not found for signing config 'release'"
+                byVariable.output shouldContain "missing.jks' not found for signing config 'release'"
+            }
+
+            should("fail a real release without the key or one of its values") {
+                val withoutKey = signingRunner(fixture(), ":app:validateSigningRelease", "-PreleaseSigning").buildAndFail()
+                val emptySecret =
+                    signingRunner(fixture(), ":app:validateSigningRelease", environment = mapOf("RELEASE_STORE_FILE" to "")).buildAndFail()
+                val withoutPassword =
+                    signingRunner(fixture(), ":app:validateSigningRelease", "-PreleaseSigning", storeFile).buildAndFail()
+
+                val noStore = "A real release needs the property releaseStoreFile or the variable RELEASE_STORE_FILE."
+                withoutKey.output shouldContain noStore
+                emptySecret.output shouldContain noStore
+                withoutPassword.output shouldContain
+                    "A real release needs the property releaseStorePassword or the variable RELEASE_STORE_PASSWORD."
+            }
         }
 
         should("take the SESL core for the core-ktx that a library asks for") {
