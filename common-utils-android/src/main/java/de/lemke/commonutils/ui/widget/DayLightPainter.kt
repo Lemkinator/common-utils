@@ -25,7 +25,6 @@ import androidx.core.graphics.ColorUtils
 import androidx.core.graphics.withTranslation
 import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.min
 import kotlin.math.roundToInt
 
 private const val UNIT_RADIUS = 100f
@@ -41,8 +40,7 @@ internal class DayLightPainter(
     private val shares: FloatArray,
     night: Boolean,
 ) {
-    private val anchorX = mix { it.anchor.x }
-    private val anchorY = mix { it.anchor.y }
+    private val anchor = PageShare(x = mix { it.anchor.x }, y = mix { it.anchor.y })
     private val size = mix { it.radius }
     private val opacity = mix { it.opacity } * if (night) DARK_OPACITY else 1f
     private val colors = DayLight.entries.map { lightColors(primary, it, night) }
@@ -52,28 +50,13 @@ internal class DayLightPainter(
 
     fun draw(
         canvas: Canvas,
-        width: Int,
-        height: Int,
+        page: LightPage,
         millis: Long,
     ) {
-        val angle = millis * 2 * PI / ROUND_MILLIS
-        val x = width * (anchorX + MAIN_DRIFT.x.at(angle) + SLOW_DRIFT.x.at(angle))
-        val y = height * (anchorY + MAIN_DRIFT.y.at(angle) + SLOW_DRIFT.y.at(angle))
-        val radius = min(width, height) * size * (1 + PULSE.at(angle))
-
-        fun drawSideLight(
-            light: SideLight,
-            paint: Paint,
-        ) = canvas.drawLight(
-            paint,
-            x + radius * light.orbit.x.at(angle),
-            y + radius * light.orbit.y.at(angle),
-            radius * light.radius,
-            radius * light.radius,
-        )
-        canvas.drawLight(main, x, y, radius * MAIN_WIDTH, radius * MAIN_HEIGHT)
-        drawSideLight(SideLight.Warmer, warmer)
-        drawSideLight(SideLight.Cooler, cooler)
+        val spots = page.spotsAt(millis, anchor, size)
+        canvas.drawLight(main, spots.main)
+        canvas.drawLight(warmer, spots.warmer)
+        canvas.drawLight(cooler, spots.cooler)
     }
 
     private fun mix(value: (DayLight) -> Float): Float =
@@ -89,12 +72,9 @@ internal class DayLightPainter(
 /** Movement and size only move and scale the canvas, so a picture creates no gradient. */
 private fun Canvas.drawLight(
     paint: Paint,
-    x: Float,
-    y: Float,
-    halfWidth: Float,
-    halfHeight: Float,
-) = withTranslation(x, y) {
-    scale(halfWidth / UNIT_RADIUS, halfHeight / UNIT_RADIUS)
+    spot: LightSpot,
+) = withTranslation(spot.x, spot.y) {
+    scale(spot.halfWidth / UNIT_RADIUS, spot.halfHeight / UNIT_RADIUS)
     drawCircle(0f, 0f, UNIT_RADIUS, paint)
 }
 

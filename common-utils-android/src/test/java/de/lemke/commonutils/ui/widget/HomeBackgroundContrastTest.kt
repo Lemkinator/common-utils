@@ -34,8 +34,9 @@ import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import dev.oneuiproject.oneui.design.R as designR
 
-private const val WIDTH = 60
-private const val HEIGHT = 132
+/** A phone and a monitor, at ten dp per pixel. */
+private val PAGES = listOf(41 to 92, 192 to 108)
+private const val DENSITY = 0.1f
 
 @RunWith(AndroidJUnit4::class)
 @Config(sdk = [36])
@@ -66,7 +67,7 @@ class HomeBackgroundContrastTest {
     fun `text on the dark theme is readable at every time of day`() = assertReadable(night = true)
 
     private fun assertReadable(night: Boolean) {
-        val bitmap = createBitmap(WIDTH, HEIGHT)
+        val bitmaps = PAGES.map { (width, height) -> createBitmap(width, height) }
         val textColors =
             listOf(
                 MaterialColors.getColor(context, android.R.attr.textColorPrimary, "no primary text color"),
@@ -80,7 +81,7 @@ class HomeBackgroundContrastTest {
         for ((name, primary) in appColors) {
             for ((dayLight, shares) in lights) {
                 val painter = DayLightPainter(primary, shares, night)
-                val colors = (0 until 8).flatMap { bitmap.colorsOf(painter, millis = it * 8_750L) }.distinct()
+                val colors = bitmaps.flatMap { page -> (0 until 8).flatMap { page.colorsOf(painter, millis = it * 8_750L) } }.distinct()
                 val worst = textColors.minOf { text -> colors.minOf { ColorUtils.calculateContrast(text, it) } }
                 withClue("$name, $dayLight, night=$night") { worst shouldBeGreaterThanOrEqual 4.5 }
             }
@@ -92,7 +93,7 @@ class HomeBackgroundContrastTest {
         millis: Long,
     ): List<Int> {
         eraseColor(context.getRoundedCornerColor())
-        painter.draw(Canvas(this), width, height, millis)
+        painter.draw(Canvas(this), LightPage(width, height, DENSITY), millis)
         return IntArray(width * height).also { getPixels(it, 0, width, 0, 0, width, height) }.distinct()
     }
 }
