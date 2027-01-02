@@ -29,6 +29,17 @@
                 android:name="android.support.FILE_PROVIDER_PATHS"
                 android:resource="@xml/test_file_provider_paths" />
         </provider>
+        <activity
+            android:name="de.lemke.commonutils.SearchableTestActivity"
+            android:exported="false">
+            <meta-data
+                android:name="android.app.searchable"
+                android:resource="@xml/commonutils_searchable" />
+
+            <intent-filter>
+                <action android:name="android.intent.action.SEARCH" />
+            </intent-filter>
+        </activity>
     </application>
 
 </manifest>
