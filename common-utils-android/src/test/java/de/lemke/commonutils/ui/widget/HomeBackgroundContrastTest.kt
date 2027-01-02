@@ -72,9 +72,14 @@ class HomeBackgroundContrastTest {
                 MaterialColors.getColor(context, android.R.attr.textColorPrimary, "no primary text color"),
                 context.getColor(designR.color.oui_des_appinfolayout_app_label_text_color),
             )
+        val halfGlides =
+            DayLight.entries.flatMap { from ->
+                (DayLight.entries - from).map { to -> "$from to $to" to from.alone().towards(to, step = 0.5f) }
+            }
+        val lights = DayLight.entries.map { it.name to it.alone() } + halfGlides
         for ((name, primary) in appColors) {
-            for (dayLight in DayLight.entries) {
-                val painter = DayLightPainter(primary, dayLight, night)
+            for ((dayLight, shares) in lights) {
+                val painter = DayLightPainter(primary, shares, night)
                 val colors = (0 until 8).flatMap { bitmap.colorsOf(painter, millis = it * 8_750L) }.distinct()
                 val worst = textColors.minOf { text -> colors.minOf { ColorUtils.calculateContrast(text, it) } }
                 withClue("$name, $dayLight, night=$night") { worst shouldBeGreaterThanOrEqual 4.5 }

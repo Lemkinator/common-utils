@@ -93,6 +93,18 @@ internal fun dayLight(time: LocalTime): DayLight =
         else -> DayLight.Night
     }
 
+/** The shares of the times of day in a light, in the order of [DayLight], if only this one counts. */
+internal fun DayLight.alone(): FloatArray = FloatArray(DayLight.entries.size) { if (it == ordinal) 1f else 0f }
+
+/** These shares, each at most one [step] closer to those of [target] alone. */
+internal fun FloatArray.towards(
+    target: DayLight,
+    step: Float,
+): FloatArray {
+    val goal = target.alone()
+    return FloatArray(size) { this[it] + (goal[it] - this[it]).coerceIn(-step, step) }
+}
+
 private val MORNING_START = LocalTime.parse("05:00")
 private val DAY_START = LocalTime.parse("10:00")
 private val EVENING_START = LocalTime.parse("17:00")
@@ -153,10 +165,13 @@ internal const val MAIN_HEIGHT = 1.05f
 /** The time in which the main light runs once around its anchor. */
 internal const val ROUND_MILLIS = 70_000L
 
+/** The time in which the light glides to another time of day. Even the longest way is then slower than its own movement. */
+internal const val GLIDE_MILLIS = 60_000f
+
 /**
- * The pause after a picture. The next one waits for the next refresh of the screen, which makes six pictures a second at 60,
- * 90 and 120 Hz. Each picture makes the system draw the whole page again, so the cost follows their number. A faster light
- * needs more of them, or its steps become visible.
+ * The pause after a picture. The next one waits for the next refresh of the screen, which makes six pictures a second. Each
+ * picture makes the system draw the whole page again, so the cost follows their number. A faster light needs more of them, or
+ * its steps become visible.
  */
 internal const val PICTURE_DELAY_MILLIS = 160L
 

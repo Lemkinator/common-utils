@@ -45,8 +45,9 @@ import androidx.appcompat.R as appcompatR
  * bars and the keyboard. It paints nothing outside the light, so the page keeps its normal background.
  *
  * The color comes from the theme's `colorPrimary`, which the color palette of One UI replaces. The light moves only while
- * the page is visible and then goes on from its place, also in a page that is built again if the view has an id. It stands
- * still if animations are off, in power saving mode and on a device with little memory.
+ * the page is visible and then goes on from its place, also in a page that is built again if the view has an id. After a
+ * change of the time of day it glides to its new place. It stands still if animations are off, in power saving mode and on a
+ * device with little memory, and then takes its new place at once.
  */
 public class HomeBackgroundView @JvmOverloads constructor(
     context: Context,
@@ -63,10 +64,17 @@ public class HomeBackgroundView @JvmOverloads constructor(
         get() = ownClock ?: Clock.systemDefaultZone()
         set(value) {
             ownClock = value
+            dayLight = currentDayLight()
+            shares = dayLight.alone()
             painter = createPainter()
             lightMillis = value.millis()
             invalidate()
         }
+
+    private var dayLight = currentDayLight()
+
+    /** The shares of the times of day in the light. They glide to those of [dayLight] alone. */
+    private var shares = dayLight.alone()
 
     private var painter = createPainter()
 
@@ -86,9 +94,15 @@ public class HomeBackgroundView @JvmOverloads constructor(
 
     private val nextPicture =
         Runnable {
-            lightMillis += SystemClock.uptimeMillis() - pictureUptime
+            val now = SystemClock.uptimeMillis()
+            val elapsed = now - pictureUptime
+            lightMillis += elapsed
+            if (!shares.contentEquals(dayLight.alone())) {
+                shares = shares.towards(dayLight, step = elapsed / GLIDE_MILLIS)
+                painter = createPainter()
+            }
             invalidate()
-            scheduleNextPicture()
+            scheduleNextPicture(now)
         }
 
     private val powerSaveReceiver =
@@ -134,6 +148,8 @@ public class HomeBackgroundView @JvmOverloads constructor(
         if (isVisible == isShowing) return
         isShowing = isVisible
         if (isVisible) {
+            dayLight = currentDayLight()
+            if (!moves()) shares = dayLight.alone()
             painter = createPainter()
             ContextCompat.registerReceiver(
                 context,
@@ -148,12 +164,14 @@ public class HomeBackgroundView @JvmOverloads constructor(
     }
 
     override fun onSaveInstanceState(): Parcelable =
-        bundleOf(KEY_VIEW_STATE to super.onSaveInstanceState(), KEY_LIGHT_MILLIS to lightMillis)
+        bundleOf(KEY_VIEW_STATE to super.onSaveInstanceState(), KEY_LIGHT_MILLIS to lightMillis, KEY_SHARES to shares)
 
     override fun onRestoreInstanceState(state: Parcelable) {
         val saved = state as Bundle
         super.onRestoreInstanceState(BundleCompat.getParcelable(saved, KEY_VIEW_STATE, Parcelable::class.java))
         lightMillis = saved.getLong(KEY_LIGHT_MILLIS)
+        shares = saved.getFloatArray(KEY_SHARES) as FloatArray
+        painter = createPainter()
         invalidate()
     }
 
@@ -162,21 +180,24 @@ public class HomeBackgroundView @JvmOverloads constructor(
         painter.draw(canvas, width, height, lightMillis)
     }
 
-    private fun scheduleNextPicture() {
+    private fun scheduleNextPicture(now: Long = SystemClock.uptimeMillis()) {
         removeCallbacks(nextPicture)
-        pictureUptime = SystemClock.uptimeMillis()
+        pictureUptime = now
         if (isShowing && moves()) postOnAnimationDelayed(nextPicture, PICTURE_DELAY_MILLIS)
     }
 
     private fun moves(): Boolean = ValueAnimator.areAnimatorsEnabled() && !powerManager.isPowerSaveMode && !isLowRamDevice
 
+    private fun currentDayLight(): DayLight = dayLight(LocalTime.now(clock))
+
     private fun createPainter() =
         DayLightPainter(
             primary = MaterialColors.getColor(this, appcompatR.attr.colorPrimary),
-            dayLight = dayLight(LocalTime.now(clock)),
+            shares = shares,
             night = resources.configuration.uiMode and UI_MODE_NIGHT_MASK == UI_MODE_NIGHT_YES,
         )
 }
 
 private const val KEY_VIEW_STATE = "viewState"
 private const val KEY_LIGHT_MILLIS = "lightMillis"
+private const val KEY_SHARES = "shares"
