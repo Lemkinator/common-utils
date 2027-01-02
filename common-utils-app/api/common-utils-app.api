@@ -388,10 +388,12 @@ public final class de/lemke/commonutils/ui/utils/ActivityUtilsKt {
 	public static synthetic fun setupCommonUtilsAboutMeActivity$default (Lkotlin/jvm/functions/Function1;ILjava/lang/Object;)V
 	public static final fun setupCommonUtilsSettingsActivity (Ljava/util/List;)V
 	public static final fun setupCommonUtilsSettingsActivity (Ljava/util/List;Z)V
+	public static final fun setupCommonUtilsSettingsActivity (Ljava/util/List;ZLjava/lang/Class;)V
 	public static final fun setupCommonUtilsSettingsActivity ([I)V
 	public static final fun setupCommonUtilsSettingsActivity ([IZ)V
-	public static synthetic fun setupCommonUtilsSettingsActivity$default (Ljava/util/List;ZILjava/lang/Object;)V
-	public static synthetic fun setupCommonUtilsSettingsActivity$default ([IZILjava/lang/Object;)V
+	public static final fun setupCommonUtilsSettingsActivity ([IZLjava/lang/Class;)V
+	public static synthetic fun setupCommonUtilsSettingsActivity$default (Ljava/util/List;ZLjava/lang/Class;ILjava/lang/Object;)V
+	public static synthetic fun setupCommonUtilsSettingsActivity$default ([IZLjava/lang/Class;ILjava/lang/Object;)V
 }
 
 public final class de/lemke/commonutils/ui/utils/AppUpdateManagerUtilsKt {
@@ -441,6 +443,8 @@ public final class de/lemke/commonutils/ui/utils/PreferenceUtilsKt {
 	public static final fun deleteAppDataAndExit (Landroidx/fragment/app/Fragment;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;)V
 	public static synthetic fun deleteAppDataAndExit$default (Landroidx/fragment/app/Fragment;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;ILjava/lang/Object;)V
 	public static final fun initCommonUtilsPreferences (Landroidx/preference/PreferenceFragmentCompat;Lde/lemke/commonutils/data/SettingsRepository;)V
+	public static final fun initCommonUtilsPreferences (Landroidx/preference/PreferenceFragmentCompat;Lde/lemke/commonutils/data/SettingsRepository;Ljava/lang/Class;)V
+	public static synthetic fun initCommonUtilsPreferences$default (Landroidx/preference/PreferenceFragmentCompat;Lde/lemke/commonutils/data/SettingsRepository;Ljava/lang/Class;ILjava/lang/Object;)V
 }
 
 public final class de/lemke/commonutils/ui/utils/SelectionUtilsKt {

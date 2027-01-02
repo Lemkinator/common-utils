@@ -15,7 +15,9 @@
  */
 package de.lemke.commonutils.ui.activity
 
+import android.app.Activity
 import android.content.Context
+import android.content.Intent
 import android.os.Looper
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.appcompat.app.AppCompatDelegate.setDefaultNightMode
@@ -83,7 +85,7 @@ class CommonUtilsSettingsActivityTest {
         // shadow — the dark-mode tests below leave it set to whatever they last triggered, which
         // would otherwise leak into whichever test runs next.
         setDefaultNightMode(AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM)
-        CommonUtilsSettingsActivity.relativeLinksCard = true
+        setupCommonUtilsSettingsActivity(CommonUtilsSettingsActivity.preferences)
     }
 
     private fun launchWithEmptyPrefs(block: (CommonUtilsSettingsActivity) -> Unit) {
@@ -94,17 +96,20 @@ class CommonUtilsSettingsActivityTest {
         ActivityScenario.launch(CommonUtilsSettingsActivity::class.java).use { it.onActivity(block) }
     }
 
-    private fun launchWithDefaultPrefs(block: (CommonUtilsSettingsActivity) -> Unit) {
+    private fun launchWithDefaultPrefs(
+        privacyActivity: Class<out Activity>? = null,
+        block: (CommonUtilsSettingsActivity) -> Unit,
+    ) {
         // Full preference XML list → onCreatePreferences inflates design + general + dev + more-info,
         // then initCommonUtilsPreferences finds the real preference objects.
-        setupCommonUtilsSettingsActivity(
+        val preferences =
             listOf(
                 R.xml.preferences_design,
                 R.xml.preferences_general_language_and_image_save_location,
                 R.xml.preferences_dev_options_delete_app_data,
                 R.xml.preferences_more_info,
-            ),
-        )
+            )
+        setupCommonUtilsSettingsActivity(preferences, privacyActivity = privacyActivity)
         ActivityScenario.launch(CommonUtilsSettingsActivity::class.java).use { it.onActivity(block) }
     }
 
@@ -410,16 +415,50 @@ class CommonUtilsSettingsActivityTest {
         fakeSettings.darkMode shouldBe false
     }
 
+    private fun CommonUtilsSettingsActivity.doubleTapPrivacyPolicy() {
+        val key = getString(R.string.commonutils_preference_key_privacy_policy)
+        val preference = checkNotNull(getSettingsFragment(this).findPreference<Preference>(key))
+        preference.triggerClick()
+        preference.triggerClick()
+    }
+
     @Test
-    fun `privacy policy preference click fires without crashing`() {
+    fun `a double tap on the privacy policy preference opens the website once`() {
         launchWithDefaultPrefs { activity ->
-            val fragment = getSettingsFragment(activity)
-            val key =
-                ApplicationProvider
-                    .getApplicationContext<Context>()
-                    .getString(R.string.commonutils_preference_key_privacy_policy)
-            val pref = fragment.findPreference<Preference>(key)
-            pref?.triggerClick()
+            activity.doubleTapPrivacyPolicy()
+
+            val started = shadowOf(activity).nextStartedActivity
+            started.action shouldBe Intent.ACTION_VIEW
+            started.dataString shouldBe "https://www.leonard-lemke.com/apps"
+            shadowOf(activity).nextStartedActivity shouldBe null
+        }
+    }
+
+    private fun CommonUtilsSettingsActivity.assertOnlyStartedScreen(screen: Class<out Activity>) {
+        shadowOf(this).nextStartedActivity.component?.className shouldBe screen.name
+        shadowOf(this).nextStartedActivity shouldBe null
+    }
+
+    @Test
+    fun `a double tap on the privacy policy preference opens the passed screen once instead of the website`() {
+        launchWithDefaultPrefs(privacyActivity = CommonUtilsAboutActivity::class.java) { activity ->
+            activity.doubleTapPrivacyPolicy()
+
+            activity.assertOnlyStartedScreen(CommonUtilsAboutActivity::class.java)
+        }
+    }
+
+    @Test
+    fun `the privacy policy preference still opens the passed screen after a recreation`() {
+        setupCommonUtilsSettingsActivity(R.xml.preferences_more_info, privacyActivity = CommonUtilsAboutActivity::class.java)
+
+        ActivityScenario.launch(CommonUtilsSettingsActivity::class.java).use { scenario ->
+            scenario.recreate()
+            scenario.onActivity { activity ->
+                activity.doubleTapPrivacyPolicy()
+
+                activity.assertOnlyStartedScreen(CommonUtilsAboutActivity::class.java)
+            }
         }
     }
 

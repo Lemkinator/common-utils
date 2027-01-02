@@ -15,6 +15,7 @@
  */
 package de.lemke.commonutils.ui.activity
 
+import android.app.Activity
 import android.os.Bundle
 import android.view.View
 import androidx.core.widget.SeslScrollable
@@ -66,6 +67,8 @@ public class CommonUtilsSettingsActivity : AbsFloatingScrollActivity() {
 
         /** Whether the share and rate card is added; configure via [setupCommonUtilsSettingsActivity]. */
         public var relativeLinksCard: Boolean = true
+
+        internal var privacyActivity: Class<out Activity>? = null
     }
 
     /** [FloatingPreferenceFragment] that inflates the configured preference XML resources. */
@@ -92,7 +95,7 @@ public class CommonUtilsSettingsActivity : AbsFloatingScrollActivity() {
 
         override fun onCreate(bundle: Bundle?) {
             super.onCreate(bundle)
-            initCommonUtilsPreferences(settings)
+            initCommonUtilsPreferences(settings, privacyActivity)
             backupScreen.orElse(null)?.let { screen ->
                 val factory = viewModelFactory { initializer { BackupViewModel(screen) } }
                 val viewModel = ViewModelProvider(this, factory)[BackupViewModel::class.java]
