@@ -5,10 +5,11 @@ on:
     branches: [main]
   pull_request:
   merge_group:
+  workflow_dispatch:
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: ${{ github.workflow }}-${{ github.ref }}${{ github.event_name == 'workflow_dispatch' && '-manual' || '' }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' || (github.event_name == 'workflow_dispatch' && github.ref != 'refs/heads/main') }}
 
 permissions:
   contents: read
@@ -34,6 +35,8 @@ jobs:
         run: mkdir -p ~/.gradle && cp .github/ci-gradle.properties ~/.gradle/gradle.properties
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.event_name == 'workflow_dispatch' || github.ref != 'refs/heads/main' }}
       - name: Run formatting and dependency checks
         run: chmod +x ./gradlew && ./gradlew spotlessCheck detektMain detektTest buildHealth --continue --stacktrace
         env:
@@ -74,6 +77,8 @@ jobs:
         run: mkdir -p ~/.gradle && cp .github/ci-gradle.properties ~/.gradle/gradle.properties
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.event_name == 'workflow_dispatch' || github.ref != 'refs/heads/main' }}
       - name: Run lint and API check
         run: chmod +x ./gradlew && ./gradlew lintDebug :common-utils-backup:lint apiCheck --stacktrace
         env:
@@ -108,6 +113,8 @@ jobs:
         run: mkdir -p ~/.gradle && cp .github/ci-gradle.properties ~/.gradle/gradle.properties
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.event_name == 'workflow_dispatch' || github.ref != 'refs/heads/main' }}
       # A step timeout fails the step so the failure() uploads below still run; a job-level cancel skips them.
       - name: Run unit tests
         timeout-minutes: 12
@@ -118,12 +125,13 @@ jobs:
       - name: Strip zero-instruction lines from coverage report
         run: python3 .github/scripts/strip-zero-instruction-lines.py common-utils-app/build/reports/kover/reportDebug.xml common-utils-android/build/reports/kover/reportDebug.xml common-utils-backup/build/reports/kover/reportJvm.xml
       - name: Upload coverage to Codecov
+        if: github.event_name != 'workflow_dispatch'
         uses: codecov/codecov-action@v7
         with:
           files: common-utils-app/build/reports/kover/reportDebug.xml,common-utils-android/build/reports/kover/reportDebug.xml,common-utils-backup/build/reports/kover/reportJvm.xml
           flags: unittests
       - name: Upload test results to Codecov
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && github.event_name != 'workflow_dispatch' }}
         uses: codecov/test-results-action@v1
         with:
           files: common-utils-app/build/test-results/testDebugUnitTest/*.xml,common-utils-android/build/test-results/testDebugUnitTest/*.xml,common-utils-backup/build/test-results/jvmTest/*.xml,common-utils-backup/build/test-results/wasmJsNodeTest/*.xml
@@ -184,6 +192,8 @@ jobs:
           verify-signature: true
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.event_name == 'workflow_dispatch' || github.ref != 'refs/heads/main' }}
       - name: Enable KVM
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' \
@@ -192,6 +202,8 @@ jobs:
           sudo udevadm trigger --name-match=kvm
       - name: Set up GMD system image
         uses: ./.github/actions/gmd-system-image
+        with:
+          save-cache: ${{ github.event_name != 'workflow_dispatch' }}
       - name: Check runner
         # /dev/kvm may legitimately be absent here; that's what this step is diagnosing.
         run: |
@@ -334,6 +346,8 @@ jobs:
         run: mkdir -p ~/.gradle && cp .github/ci-gradle.properties ~/.gradle/gradle.properties
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.event_name == 'workflow_dispatch' || github.ref != 'refs/heads/main' }}
       - name: Assemble release
         run: chmod +x ./gradlew && ./gradlew assembleRelease :common-utils-backup:assemble --stacktrace
         env:
